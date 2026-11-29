@@ -92,11 +92,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1794934204,
-        "narHash": "sha256-Nku++Y+FFvhN5XqiH1838C8HQYMNKdtuY9c4aztxWHQ=",
+        "lastModified": 1795960247,
+        "narHash": "sha256-Q6cLMO2JHBNQxGzmK5o7siRMwyqXU6Ke2g2YDhH5NXI=",
         "ref": "refs/heads/main",
-        "rev": "7ec3a680c6020de571093295e18a2ae364d0fab4",
-        "revCount": 77,
+        "rev": "a35e2bb1081c4e5d26543ba5dbdd72b6078dc753",
+        "revCount": 80,
         "type": "git",
         "url": "ssh://git@github.com/ericsharma/eternatv"
       },
