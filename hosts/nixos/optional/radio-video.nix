@@ -52,17 +52,23 @@ let
   # `kind` controls how /api/now resolves "what's playing":
   #   - "icecast": curl /status-json.xsl on serverUrl (loopback)
   #   - "nts":    curl https://www.nts.live/api/v2/live and pick by `ntsChannel`
+  #
+  # `delaySeconds`: how far behind the orchestrator's tap a browser hears the
+  # source, which is the burst the server sends on connect. Captures shift
+  # their audio by it. Not set: 0.
   audioSources = [
     {
       id = "icecast";
       label = "trigkey radio";
       publicUrl = "https://radio.ericsharma.xyz/stream";
-      serverUrl = "http://127.0.0.1:8000/stream";
+      serverUrl = "http://127.0.0.1:${toString config.services.icecast.listen.port}/stream";
       kind = "icecast";
+      delaySeconds = config.eternatv.radioBurstSeconds;
     }
     # NTS via the stable geo relay, not a radiomast edge node — edge
     # hostnames (audio-edge-xxxxx.yyz.g.radiomast.io) rotate and would
     # silently break both the browser player and the audio taps.
+    # delaySeconds: measured 2026-11-29, ~2 s of burst at 256 kbps.
     {
       id = "nts1";
       label = "NTS 1";
@@ -70,6 +76,7 @@ let
       serverUrl = "https://stream-relay-geo.ntslive.net/stream";
       kind = "nts";
       ntsChannel = "1";
+      delaySeconds = 2;
     }
     {
       id = "nts2";
@@ -78,6 +85,7 @@ let
       serverUrl = "https://stream-relay-geo.ntslive.net/stream2";
       kind = "nts";
       ntsChannel = "2";
+      delaySeconds = 2;
     }
   ]
   # Synth hub engines (hosts/nixos/optional/synths.nix): one source each. They
@@ -133,7 +141,9 @@ let
   captureS3Endpoint = "http://127.0.0.1:3900";
   captureS3Region = "garage"; # matches services.garage.settings.s3_api.s3_region
   captureCacheDir = "/var/cache/rclone-radio-video-captures";
-  captureRetention = "7d"; # objects older than this are pruned by the timer below
+  # Objects older than this are pruned by the timer below. The sidecar prunes
+  # the database rows on the same option (eternatv-options.nix).
+  captureRetention = "${toString config.eternatv.captureRetentionDays}d";
 
   # Shared rclone env so the mount unit and the prune unit configure the same
   # `captures:` remote without drifting.

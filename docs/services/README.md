@@ -28,7 +28,7 @@ Host pages: [trigkey](../fleet/trigkey.md) · [gmktec](../fleet/gmktec.md) · [d
 | p2poker dealer | Always-on p2poker dealer: opens tables, deals without a seat (`POST /tables`) | 4237 | `optional/p2poker-sequencer.nix` | `/var/lib/p2poker-sequencer` (dealer key, not backed up) |
 | PGWeb | PostgreSQL web UI, `pg.ericsharma.xyz` behind Pangolin SSO | 5435 | `optional/pgweb.nix` | — |
 | [Security checks](nuclei.md) | Weekly Nuclei scan + hourly SSO check of every public Pangolin route | — | `trigkey/nuclei.nix` | `/var/lib/nuclei/` |
-| [Radio](../media/eternatv.md) | Icecast stream | 8000 | `optional/radio.nix` | `/var/lib/radio/` |
+| [Radio](../media/eternatv.md) | Icecast stream | 8000 Icecast, 8001 public edge | `optional/radio.nix` | `/var/lib/radio/` |
 | [Radio Video](../media/eternatv.md) | HLS video channels | 8088 HLS, 8089 API (no auth) | `optional/radio-video.nix` | `/var/lib/radio-video/` |
 | [EternaTV sidecar](../media/eternatv.md) | Session gate for captures | 8090 | `optional/eternatv-sidecar.nix` | Postgres `eternatv` |
 | Belle Watson Studios | Static SPA | 4204 | `optional/belle-watson-studios.nix` | — |
