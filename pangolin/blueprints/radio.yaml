@@ -1,0 +1,16 @@
+public-resources:
+  # niceId kept from the dashboard-made resource, so this apply changes it in place.
+  blissful-campbells-dwarf-hamster:
+    name: radio
+    mode: http
+    full-domain: radio.ericsharma.xyz
+    auth:
+      # Open on purpose: a public radio stream, played by anonymous viewers.
+      sso-enabled: false
+    targets:
+      # The nginx edge (radio.nix), never Icecast's 8000: it passes only
+      # GET /stream, so the admin and status pages stay on loopback.
+      - site: zany-damaraland-mole-rat
+        hostname: 127.0.0.1
+        port: 8001
+        method: http
