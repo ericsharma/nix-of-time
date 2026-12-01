@@ -13,7 +13,10 @@
     ];
   };
 
+  # The image entrypoint chowns the data dir to 10001 and drops to that UID.
+  # Keep tmpfiles on the same owner, or every rebuild resets the dir to root
+  # and uploads fail with "permission denied".
   systemd.tmpfiles.rules = [
-    "d /srv/memos 0755 root root -"
+    "d /srv/memos 0755 10001 10001 -"
   ];
 }
