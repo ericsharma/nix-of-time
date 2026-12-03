@@ -45,6 +45,9 @@ in
 
   # ── FUSE: needed for `rclone mount --allow-other` ─────────────────────────
   # (already enabled globally by radio.nix; asserting again is harmless)
+  # NixOS 26.11 makes FUSE opt-in: without enable there is no fusermount3
+  # wrapper and no /etc/fuse.conf, so the mount fails.
+  programs.fuse.enable = true;
   programs.fuse.userAllowOther = true;
 
   # ── Mount dir, owned by jellyfin ──────────────────────────────────────────

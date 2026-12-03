@@ -206,6 +206,9 @@ in
   # The captures FUSE mount needs `--allow-other` so nginx can serve from
   # it; NixOS gates that behind this option. Set here (idempotent) so this
   # module works standalone, not just when radio.nix happens to be imported.
+  # NixOS 26.11 makes FUSE opt-in: without enable there is no fusermount3
+  # wrapper and no /etc/fuse.conf, so the mount fails.
+  programs.fuse.enable = true;
   programs.fuse.userAllowOther = true;
 
   # ── Secrets ───────────────────────────────────────────────────────────────
