@@ -7,7 +7,7 @@
 
 let
   sidecarPort = 8090;
-  sidecarPkg = eternatv.packages.${pkgs.system}.eternatv-sidecar;
+  sidecarPkg = eternatv.packages.${pkgs.stdenv.hostPlatform.system}.eternatv-sidecar;
   # The bucket prune (radio-video.nix) deletes capture MP4s on the same
   # option, so the DB rows pointing at them go on the same schedule.
   captureRetentionDays = config.eternatv.captureRetentionDays;

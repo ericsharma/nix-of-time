@@ -54,7 +54,7 @@ stdenv.mkDerivation (finalAttrs: {
     pnpm = pnpm_11;
     # nixpkgs refuses to guess this.
     fetcherVersion = 4;
-    hash = "sha256-/vSwyAE5FCvWspE8bUElSDw0oejCxrky/3FJhZerrxM=";
+    hash = "sha256-jxkNgTLTX5+Ab8Qds2qHqvgbEFbqIZIdI/S/yw6zxZk=";
   };
 
   nativeBuildInputs = [

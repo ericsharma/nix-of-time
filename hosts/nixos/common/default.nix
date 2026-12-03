@@ -42,7 +42,7 @@
 
   # ── Journal ──────────────────────────────────────────────────────────────────
   # Uncapped, trigkey's journal grew to 3.9 GiB.
-  services.journald.extraConfig = "SystemMaxUse=500M";
+  services.journald.settings.Journal.SystemMaxUse = "500M";
 
   nixpkgs.config.allowUnfreePredicate =
     pkg:

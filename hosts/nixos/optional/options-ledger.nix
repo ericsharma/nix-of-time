@@ -7,12 +7,14 @@ let
   #
   # First build will fail with a hash mismatch on pnpmDeps.hash. Copy the "got:"
   # hash printed by Nix into the value below and rebuild.
-  pnpmDeps = pkgs.pnpm.fetchDeps {
+  # pnpm 11, pinned: nixpkgs 26.11 makes pkgs.pnpm pnpm 12.
+  pnpmDeps = pkgs.fetchPnpmDeps {
+    pnpm = pkgs.pnpm_11;
     pname = "options-ledger";
     version = "0.0.0";
     src = options-ledger;
-    fetcherVersion = 2;
-    hash = "sha256-O0Osfz8FyR6FFsrv8/k9aOXWoJeQW4DGQvVxKu2c/uE=";
+    fetcherVersion = 4;
+    hash = "sha256-f0SoZe9dbR8J06XWkObpzNMQkNTt1jZUykd0Gmb8AFc=";
   };
 
   site = pkgs.stdenv.mkDerivation {
@@ -23,8 +25,8 @@ let
 
     nativeBuildInputs = [
       pkgs.nodejs
-      pkgs.pnpm
-      pkgs.pnpm.configHook
+      pkgs.pnpm_11
+      pkgs.pnpmConfigHook
     ];
 
     buildPhase = ''

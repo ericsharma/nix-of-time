@@ -160,8 +160,8 @@ let
   # Orchestrator + player live in the ericsharma/eternatv flake. We pass every
   # tunable above into orchestrator.py via a JSON config file; the orchestrator
   # reads it once at startup and uses the values as module-level constants.
-  eternatvPkg = eternatv.packages.${pkgs.system}.eternatv;
-  eternatvPlayer = eternatv.packages.${pkgs.system}.eternatv-player;
+  eternatvPkg = eternatv.packages.${pkgs.stdenv.hostPlatform.system}.eternatv;
+  eternatvPlayer = eternatv.packages.${pkgs.stdenv.hostPlatform.system}.eternatv-player;
 
   eternatvConfig = pkgs.writeText "eternatv-config.json" (
     builtins.toJSON {

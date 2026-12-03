@@ -23,7 +23,7 @@ let
       pnpm = pkgs.pnpm_11;
       inherit (finalAttrs) pname version src;
       fetcherVersion = 4;
-      hash = "sha256-Uq6xA6+hJA4PfgKGi2U86zpnD8eL3TI2jeis1BdPKCE=";
+      hash = "sha256-+QK6ztJKuHCP22n70aG5WYZgrpYXQQFKGbQzDYHvAQk=";
     };
 
     buildPhase = ''

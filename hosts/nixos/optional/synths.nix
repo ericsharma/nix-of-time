@@ -22,7 +22,7 @@
           port = 4241;
         }
       ];
-      root = "${synths.packages.${pkgs.system}.site}";
+      root = "${synths.packages.${pkgs.stdenv.hostPlatform.system}.site}";
       # Store files all have mtime 1970, so ETag and Last-Modified do not change
       # between builds. A short max-age instead; an engine is about 500 KB.
       extraConfig = ''

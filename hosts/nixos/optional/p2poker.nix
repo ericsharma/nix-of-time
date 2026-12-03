@@ -9,12 +9,14 @@ let
   # lockfile). New lockfile: set hash = lib.fakeHash, build, copy "got:".
   src = "${p2poker-native}/server";
 
-  pnpmDeps = pkgs.pnpm.fetchDeps {
+  # pnpm 11, pinned: nixpkgs 26.11 makes pkgs.pnpm pnpm 12.
+  pnpmDeps = pkgs.fetchPnpmDeps {
+    pnpm = pkgs.pnpm_11;
     pname = "p2poker-directory";
     version = "0.0.0";
     inherit src;
-    fetcherVersion = 2;
-    hash = "sha256-a0ifaYETVba+vxre24z8aC2Nbns3tsCAqnR/h0UkD4E=";
+    fetcherVersion = 4;
+    hash = "sha256-elhpJA6fXLT+p/KR55RJCdgVzUG2dPEgtriwQRpgqEM=";
   };
 
   server = pkgs.stdenv.mkDerivation {
@@ -24,8 +26,8 @@ let
 
     nativeBuildInputs = [
       pkgs.nodejs_22
-      pkgs.pnpm
-      pkgs.pnpm.configHook
+      pkgs.pnpm_11
+      pkgs.pnpmConfigHook
       pkgs.makeWrapper
     ];
 

@@ -185,16 +185,16 @@ in
     services.avahi = {
       enable = true;
       nssmdns4 = true;
-      publish = {
-        enable = true;
-        addresses = true;
-        workstation = true;
+      settings.publish = {
+        disable-publishing = false;
+        publish-addresses = true;
+        publish-workstation = true;
         # Portless runs as its own system user and publishes each name with
         # `avahi-publish-address`. Without this, avahi sets
         # `disable-user-service-publishing=yes` and every publish dies with
         # "Failed to create entry group: Not permitted" — the proxy still
         # serves, but no name ever resolves on the LAN.
-        userServices = true;
+        disable-user-service-publishing = false;
       };
     };
 

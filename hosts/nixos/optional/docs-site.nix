@@ -60,7 +60,7 @@ let
         sourceRoot
         ;
       fetcherVersion = 4;
-      hash = "sha256-XZLn0OrMyWip0Jfj9ggRDdf0dJmV7THIH/F3sE1cpmc=";
+      hash = "sha256-XqqmFRAcSfSNOT3kftuFxVOuEpxyni/uXIfHtjpGEQU=";
     };
 
     # Astro phones home unless told not to, and a sandboxed build has no

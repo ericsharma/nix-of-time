@@ -6,18 +6,20 @@
 }:
 
 let
-  # Single pnpm.fetchDeps for both derivations — they share one lockfile and
+  # Single fetchPnpmDeps for both derivations — they share one lockfile and
   # one node_modules tree, so one hash. Extracting to a `let` binding keeps
   # the SPA and server builds in lockstep across `nix flake update pirousync`.
   #
   # First build will fail with a hash mismatch. Copy the "got:" hash printed
   # by Nix into `hash` below and rebuild.
-  pnpmDeps = pkgs.pnpm.fetchDeps {
+  # pnpm 11, pinned: nixpkgs 26.11 makes pkgs.pnpm pnpm 12.
+  pnpmDeps = pkgs.fetchPnpmDeps {
+    pnpm = pkgs.pnpm_11;
     pname = "pirousync";
     version = "0.0.0";
     src = pirousync;
-    fetcherVersion = 2;
-    hash = "sha256-c4D9Y+RAOEDHZ/PrCAQ+/feTSf/2aMNCkoWcNC68spg=";
+    fetcherVersion = 4;
+    hash = "sha256-DdTXpPb7hroQyyeIkcx7PJeYEP8CLiURUX+GrHBSywM=";
   };
 
   spa = pkgs.stdenv.mkDerivation {
@@ -28,8 +30,8 @@ let
 
     nativeBuildInputs = [
       pkgs.nodejs_22
-      pkgs.pnpm
-      pkgs.pnpm.configHook
+      pkgs.pnpm_11
+      pkgs.pnpmConfigHook
     ];
 
     buildPhase = ''
@@ -53,8 +55,8 @@ let
 
     nativeBuildInputs = [
       pkgs.nodejs_22
-      pkgs.pnpm
-      pkgs.pnpm.configHook
+      pkgs.pnpm_11
+      pkgs.pnpmConfigHook
       pkgs.makeWrapper
     ];
 

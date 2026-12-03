@@ -2,7 +2,7 @@
   description = "Eric's NixOS configuration";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.05";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     # Escape hatch for individual fast-moving packages (Immich, Karakeep,
     # Dawarich, etc.). Reference as `pkgs.unstable.<name>`.
@@ -14,7 +14,7 @@
     };
 
     home-manager = {
-      url = "github:nix-community/home-manager/release-26.05";
+      url = "github:nix-community/home-manager/release-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -22,7 +22,7 @@
     # Linux boxes here. Bootstrap once on a new mini with LnL7's installer,
     # then `darwin-rebuild switch --flake .#m1-mini` on every subsequent change.
     nix-darwin = {
-      url = "github:nix-darwin/nix-darwin/nix-darwin-26.05";
+      url = "github:nix-darwin/nix-darwin/nix-darwin-26.11";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

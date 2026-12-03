@@ -38,14 +38,13 @@ in
 
   services.adguardhome = {
     enable = true;
-    # Grafana holds 3000 on trigkey.
-    host = "127.0.0.1";
-    port = 3010;
     # Nix owns every key set below and rewrites it on each start. Keys set in
     # the UI (per-client settings, blocked services) survive restarts. Custom
     # rules do not: `user_rules` is set below, so add rules here, not in the UI.
     mutableSettings = true;
     settings = {
+      # Web UI. Grafana holds 3000 on trigkey.
+      http.address = "127.0.0.1:3010";
       dns = {
         bind_hosts = bindHosts;
         port = 53;

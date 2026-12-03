@@ -426,9 +426,8 @@ in
 {
   services.home-assistant = {
     enable = true;
-    # 8123 is opened from the LAN only, below. openFirewall would open it on
-    # every interface, wg-pangolin and tailscale0 included.
-    openFirewall = false;
+    # 8123 is opened from the LAN only, below. NixOS 26.11 removed
+    # openFirewall: HA 2026.8 sets the port in the UI, not in YAML.
 
     extraComponents = [
       "tplink"
@@ -455,15 +454,11 @@ in
         };
       };
 
-      # Trust the local newt tunnel client as a reverse proxy so Pangolin
-      # requests aren't rejected with 400 Bad Request
-      http = {
-        use_x_forwarded_for = true;
-        trusted_proxies = [
-          "127.0.0.1"
-          "::1"
-        ];
-      };
+      # No `http` block: HA 2026.8 reads HTTP settings from the UI
+      # (Settings → System → Network), stored in /var/lib/hass/.storage/http.
+      # That file already trusts 127.0.0.1 and ::1 as proxies with
+      # use_x_forwarded_for, so Pangolin requests through the local newt
+      # tunnel do not get 400 Bad Request.
 
       # The kasa library logs one ERROR line per module per poll for a plug it
       # cannot authenticate against. That filled home-assistant.log with 1.3 GB
