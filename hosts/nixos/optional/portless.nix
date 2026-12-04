@@ -214,6 +214,14 @@ in
         "avahi-daemon.service"
       ];
       wants = [ "network-online.target" ];
+      # portless spawns one avahi-publish-address per name and never respawns
+      # one that exits. If avahi is not up yet, every child exits at once and
+      # all names stay dark until portless restarts (2026-12-03 switch: portless
+      # started 1 s before avahi). `after` alone does not order them, because
+      # avahi is D-Bus/socket activated and so is not always in the same
+      # transaction. `requires` pulls it in, and an avahi stop or restart now
+      # also restarts portless, which republishes every name.
+      requires = [ "avahi-daemon.service" ];
       # portless spawns avahi-publish-address to announce each name.
       path = [ pkgs.avahi ];
       environment = {

@@ -121,6 +121,7 @@ The key is the mDNS name, so keep it a slug. `name` is only the dashboard label.
 - **Multi-label names** like `trigkey.finance.local` work on Linux and Apple devices, not Windows' built-in mDNS. Use `trigkey-finance` if Windows needs it.
 - **A host can't reach its own names.** The port-80 redirect is prerouting only. On the host, use `curl -sI -H "Host: <alias>.local" http://127.0.0.1:1355/`
 - **Is it up?** Check the Grafana **Portless Services** dashboard. See [Monitoring](services/monitoring.md#portless-probes).
+- **App is up but every name fails to resolve?** Run `pgrep -c avahi-publish`. If it prints 0, the publishers died. Fix: `sudo systemctl restart portless`. Why: a comment on `requires` in the module.
 
 HTTPS is off, because every client would need portless's CA installed. Flip `services.portless.tls` to change that. `/var/lib/portless` is not backed up: routes are declared in config, and the CA regenerates.
 
