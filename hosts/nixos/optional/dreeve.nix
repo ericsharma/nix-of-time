@@ -77,6 +77,17 @@ let
       fi
     done
     echo "synced $count new activity file(s) into $DST"
+
+    # Time Endurain last pulled an activity from Garmin, for the "Garmin sync
+    # is stale" alert in monitoring.nix. Endurain does not fail when its Garmin
+    # token is lost — it logs "not linked" and skips — so this caught nothing
+    # for five days in 2026-12 before the alert existed.
+    newest=$(find "$SRC" -maxdepth 1 -name '*.fit' -printf '%T@\n' | sort -n | tail -1)
+    if [ -n "$newest" ]; then
+      f=/var/lib/node-exporter-textfile/endurain.prom
+      echo "endurain_newest_activity_file_timestamp_seconds ''${newest%.*}" > "$f.tmp"
+      mv "$f.tmp" "$f"
+    fi
   '';
 in
 {

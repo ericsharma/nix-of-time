@@ -880,6 +880,31 @@ in
                 )
               ];
             }
+            # optional/dreeve.nix writes the metric from the newest Endurain
+            # .fit file. A lost Garmin link fails nothing — Endurain logs "not
+            # linked" and skips — so freshness is the only signal. 48 h allows
+            # one rest day.
+            {
+              orgId = 1;
+              name = "fitness";
+              folder = "alerts";
+              interval = "15m";
+              rules = [
+                (
+                  (backupRule {
+                    uid = "endurain-garmin-stale";
+                    title = "Garmin sync is stale";
+                    expr = "time() - endurain_newest_activity_file_timestamp_seconds{instance=\"trigkey\"} > 48 * 3600";
+                    forDuration = "1h";
+                    summary = "Endurain has pulled no Garmin activity for over 48 h. Check Settings → Integrations → Garmin Connect; re-link if it says not linked.";
+                  })
+                  // {
+                    ruleGroup = "fitness";
+                    labels.severity = "warning";
+                  }
+                )
+              ];
+            }
             # trigkey/nuclei.nix. SSO is critical: it caught nothing for six
             # days in 2026-11 because nothing checked it.
             {
