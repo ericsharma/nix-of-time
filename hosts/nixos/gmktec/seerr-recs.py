@@ -10,12 +10,10 @@ taste-matched keyword rows, then writes them into Seerr:
 
 Nothing is requested. Requesting a pick is a click in Seerr.
 
-Feedback, given in Seerr itself and read back on every run:
-
-  - Blocklist a title (the eye-slash button) = "not for me". Works on any
-    title anywhere in Seerr. Seerr's Blocklist is the source of truth, so
-    unblocking it in Settings -> Blocklist takes the feedback back.
-  - Remove a pick from the watchlist = "already seen". Kept in state.json.
+Feedback: remove a pick from the watchlist in Seerr = "don't show me this
+again" (seen it, or not interested). The next run finds picks that left the
+watchlist without being requested and keeps them in state.json as dismissed.
+Seerr's Blocklist is not used: it also hides the title and blocks requests.
 
 Only what this script created is ever removed: state.json keeps the watchlist
 entries it added and the slider IDs it owns. Entries added by hand, or picks
@@ -153,15 +151,7 @@ def gather():
             break
         page += 1
 
-    # Manual blocks only: tag-based auto-blocks say nothing about taste.
-    blocklist = []
-    while True:
-        res = seerr("GET", f"/blocklist?take=100&skip={len(blocklist)}&filter=manual")
-        blocklist += res["results"]
-        if not res["results"] or len(blocklist) >= res["pageInfo"]["results"]:
-            break
-
-    return library, requested, watchlist, blocklist, owned
+    return library, requested, watchlist, owned
 
 
 # ── Ask Claude ─────────────────────────────────────────────────────────────────
@@ -202,7 +192,7 @@ SCHEMA = {
 }
 
 
-def ask_claude(library, requested, ai_watchlist, user_watchlist, not_for_me, seen):
+def ask_claude(library, requested, ai_watchlist, user_watchlist, dismissed):
     prompt = f"""You are choosing film and TV recommendations for one person who finds
 mainstream recommendation engines too basic. Popularity is not a reason to pick
 something. Prefer titles that match the specific tone, themes, craft and
@@ -218,25 +208,23 @@ Signals (JSON):
 - onWatchlist: titles they saved themselves.
 - lastWeeksPicks: your picks last week that they did not request. Do not
   repeat them.
-- notForMe: titles they blocked as not for them. Strong negative signal:
-  avoid titles that share what these have in common, not only these titles.
-- seen: your earlier picks they had already watched. They chose to watch
-  these, so treat them as a mild positive, and a sign of which obvious picks
-  to skip.
+- dismissed: your earlier picks they removed, meaning "don't show me this
+  again". Each one is either already seen or not interesting to them, and
+  you cannot tell which. Never pick these again. Several dismissals that
+  share a trait suggest that trait is not landing, or is too obvious.
 
 library = {json.dumps(library)}
 requested = {json.dumps(requested)}
 onWatchlist = {json.dumps(user_watchlist)}
 lastWeeksPicks = {json.dumps(ai_watchlist)}
-notForMe = {json.dumps(not_for_me)}
-seen = {json.dumps(seen)}
+dismissed = {json.dumps(dismissed)}
 
 Their own notes on their taste (may be empty):
 {TASTE or "(none)"}
 
 Return:
 1. picks: exactly {PICKS} titles, a mix of films and series, none of which are
-   in library, requested, onWatchlist, lastWeeksPicks, notForMe or seen. Use the original
+   in library, requested, onWatchlist, lastWeeksPicks or dismissed. Use the original
    release year and the title as TMDB lists it. reason: one sentence naming
    what in their history it connects to.
 2. rows: exactly {ROWS} Discover rows that capture distinct parts of their
@@ -321,24 +309,20 @@ def main():
     state = json.loads(STATE.read_text()) if STATE.exists() else {"watchlist": [], "sliders": []}
     ours = {(w["mediaType"], w["tmdbId"]) for w in state["watchlist"]}
 
-    library, requested, watchlist, blocklist, owned = gather()
+    library, requested, watchlist, owned = gather()
     on_watchlist = {(w["mediaType"], w["tmdbId"]) for w in watchlist}
-    blocked = {(b["mediaType"], b["tmdbId"]) for b in blocklist}
 
-    # A pick of ours that left the watchlist without being requested or
-    # blocked was removed by hand: already seen.
-    seen = state.get("seen", [])
-    seen_keys = {(s["type"], s["tmdbId"]) for s in seen}
+    # A pick of ours that left the watchlist without being requested was
+    # removed by hand: dismissed.
+    dismissed = state.get("dismissed", [])
+    dismissed_keys = {(d["type"], d["tmdbId"]) for d in dismissed}
     for w in state["watchlist"]:
         key = (w["mediaType"], w["tmdbId"])
-        if key in on_watchlist or key in owned or key in blocked or key in seen_keys:
+        if key in on_watchlist or key in owned or key in dismissed_keys:
             continue
         title = w.get("title") or title_of(*key)[0]
-        seen.append({"title": title, "type": key[0], "tmdbId": key[1]})
-        print(f"feedback: already seen: {title}")
-    for b in blocklist:
-        if (b["mediaType"], b["tmdbId"]) in ours:
-            print(f"feedback: not for me: {b['title']}")
+        dismissed.append({"title": title, "type": key[0], "tmdbId": key[1]})
+        print(f"feedback: dismissed: {title}")
 
     ai_watchlist = [
         {"title": w["title"], "type": w["mediaType"]}
@@ -356,14 +340,13 @@ def main():
         requested,
         ai_watchlist,
         user_watchlist,
-        [{"title": b["title"], "type": b["mediaType"]} for b in blocklist],
-        [{"title": s["title"], "type": s["type"]} for s in seen],
+        [{"title": d["title"], "type": d["type"]} for d in dismissed],
     )
 
     # Picks: resolve first, so a failed run leaves last week's picks in place.
     picks = []
     for p in recs["picks"]:
-        r = resolve_pick(p, owned | blocked | seen_keys | (on_watchlist - ours))
+        r = resolve_pick(p, owned | dismissed_keys | (on_watchlist - ours))
         if r is None:
             print(f"skip pick (not found, owned or requested): {p['title']} ({p['year']})")
             continue
@@ -429,7 +412,7 @@ def main():
     ordered = existing[:at] + created + existing[at:]
     seerr("POST", "/settings/discover", ordered)
 
-    STATE.write_text(json.dumps({"watchlist": added, "sliders": sorted(created_ids), "seen": seen}, indent=2))
+    STATE.write_text(json.dumps({"watchlist": added, "sliders": sorted(created_ids), "dismissed": dismissed}, indent=2))
     print(f"done: {len(added)} picks on the watchlist, {len(created)} rows")
 
 
