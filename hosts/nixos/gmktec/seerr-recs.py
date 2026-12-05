@@ -77,6 +77,11 @@ def jellyfin(path):
     return http("GET", JELLYFIN + path, {"Authorization": f'MediaBrowser Token="{JELLYFIN_KEY}"'})
 
 
+def q(params):
+    # Seerr rejects "+" for spaces and any unescaped reserved character.
+    return urllib.parse.urlencode(params, quote_via=urllib.parse.quote, safe="")
+
+
 def year_of(date):
     return int(date[:4]) if date and date[:4].isdigit() else None
 
@@ -248,7 +253,7 @@ Return:
 
 
 def resolve_pick(pick, skip):
-    query = urllib.parse.urlencode({"query": pick["title"], "page": 1})
+    query = q({"query": pick["title"], "page": 1})
     for r in seerr("GET", f"/search?{query}")["results"]:
         if r.get("mediaType") != pick["type"]:
             continue
@@ -267,7 +272,7 @@ def resolve_pick(pick, skip):
 def resolve_row(row):
     ids = []
     for name in row["keywords"][:2]:
-        query = urllib.parse.urlencode({"query": name})
+        query = q({"query": name})
         results = seerr("GET", f"/search/keyword?{query}")["results"]
         exact = [k for k in results if k["name"].lower() == name.lower()]
         hit = (exact or results or [None])[0]
