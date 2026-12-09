@@ -49,11 +49,11 @@ let
     "--keep-monthly 6"
   ];
 
-  # Off-site copy of the gmktec repository: an S3 bucket in us-east-2, in
-  # Standard-IA. The AWS account was made through the new (GitHub) sign-up,
-  # so an AWS-managed SCP allows buckets only in its home region (us-east-2)
-  # and denies GLACIER and DEEP_ARCHIVE uploads until the account is on the
-  # paid plan.
+  # Off-site copy of the gmktec repository: an S3 bucket in us-east-2. restic
+  # uploads in Standard-IA; a bucket lifecycle rule moves objects to Glacier
+  # Instant Retrieval after 30 days (IA's minimum). The AWS account was made
+  # through the new (GitHub) sign-up, so an AWS-managed SCP allows buckets
+  # only in its home region (us-east-2).
   offsiteRepository = "s3:s3.us-east-2.amazonaws.com/trigkey-restic-offsite-6dfab2";
 in
 {
@@ -281,14 +281,14 @@ in
     # Never prune this repository. The IAM key cannot delete anything outside
     # locks/, and the bucket is versioned (old versions expire after 30 days),
     # so a compromised trigkey that overwrites packs leaves 30 days to recover.
-    # The repository only grows, by each day's new blobs (about $12.50 per TB
+    # The repository only grows, by each day's new blobs (about $4 per TB
     # per month).
     #
     # 07:00: the 04:30 system-state job (prune + check) has finished, so the
     # read lock on gmktec does not block the prune. A daily copy takes minutes.
     #
     # On Sundays, read back 2% of the data packs, so the whole off-site copy is
-    # verified in about 50 weeks (about $0.05 of S3 retrieval per run).
+    # verified in about 50 weeks (about $0.15 of Glacier IR retrieval per run).
     {
       restic-offsite = {
         description = "restic copy from gmktec to S3";

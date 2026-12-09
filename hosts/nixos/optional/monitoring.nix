@@ -816,7 +816,7 @@ in
                 }
               ];
             }
-            # restic jobs in hosts/nixos/trigkey/backup.nix. A failed oneshot
+            # restic jobs in hosts/nixos/{trigkey,gmktec}/backup.nix. A failed oneshot
             # unit stays failed until its next good run, so the alert stays
             # firing until a backup succeeds.
             {
@@ -828,10 +828,10 @@ in
                 (backupRule {
                   uid = "trigkey-restic-failed";
                   title = "trigkey restic backup failed";
-                  expr = "node_systemd_unit_state{instance=\"trigkey\",name=~\"restic-(backups-.+|offsite)[.]service\",state=\"failed\"}";
+                  expr = "node_systemd_unit_state{instance=~\"trigkey|gmktec\",name=~\"restic-(backups-.+|offsite)[.]service\",state=\"failed\"}";
                   forDuration = "0s";
                   # $$ escapes the $ from Grafana's env-var expansion of provisioning files.
-                  summary = "{{ $$labels.name }} failed on trigkey. Read: journalctl -u {{ $$labels.name }}";
+                  summary = "{{ $$labels.name }} failed on {{ $$labels.instance }}. Read: journalctl -u {{ $$labels.name }}";
                 })
                 # A missing disk does not fail restic-backups-immich: the
                 # unit requires the mount, so its start is cancelled and it
@@ -851,20 +851,9 @@ in
                 (backupRule {
                   uid = "trigkey-restic-stale";
                   title = "trigkey restic backup is stale";
-                  expr = "time() - restic_last_success_timestamp_seconds{instance=\"trigkey\"} > 36 * 3600";
+                  expr = "time() - restic_last_success_timestamp_seconds{instance=~\"trigkey|gmktec\"} > 36 * 3600";
                   forDuration = "30m";
-                  summary = "restic job {{ $$labels.exported_job }} has not succeeded on trigkey for over 36 h.";
-                })
-                # A dated reminder, not a measurement. The AWS account behind
-                # restic-offsite is on the free plan, which ends 2027-06-09;
-                # without the upgrade AWS closes it and deletes the bucket 90
-                # days later. Fires from 2027-05-25. Delete it after upgrading.
-                (backupRule {
-                  uid = "aws-free-plan-ending";
-                  title = "AWS free plan ends 2027-06-09: upgrade it";
-                  expr = "vector(time()) > 1811217600"; # 2027-05-25 00:00 EDT
-                  forDuration = "0s";
-                  summary = "Upgrade AWS account 297681904755 to the paid plan (https://settings.aws.com, Billing, Upgrade) before 2027-06-09, or the off-site backup bucket is lost. Then delete this rule in optional/monitoring.nix.";
+                  summary = "restic job {{ $$labels.exported_job }} has not succeeded on {{ $$labels.instance }} for over 36 h.";
                 })
               ];
             }

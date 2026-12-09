@@ -53,8 +53,8 @@ LAN ports admit `192.168.0.0/24` only. LAN names: [Portless](../networking.md#po
 - **`/data` must stay one filesystem.** Sonarr and Radarr import by moving files. Across filesystems a move becomes copy plus delete, doubling IO and briefly the space.
 - **Chaptarr is the exception.** Its root folder `/mnt/kavita` is an NFSv4 mount of trigkey's `/srv/kavita/books/books/chaptarr`, so imports are copies. If trigkey was down at boot, run `sudo systemctl start mnt-kavita.mount podman-chaptarr.service`.
 - **Media services share group `media`.** `/data` is mode 2775 with setgid. Give a new media service the same absolute paths, `media` as its primary group, `UMask = 0002`, and no private bind mount or second disk.
-- **`/mnt/backup` is only for trigkey's restic repository.** No media, no model caches.
-- **Nothing on gmktec is backed up.** `/data` can be re-downloaded. Papra's documents in `/srv/papra/app-data/` are not covered either.
+- **`/mnt/backup` is only for the restic repository** (trigkey and gmktec-state snapshots). No media, no model caches.
+- **Only service state is backed up**, by `gmktec-state` at 05:45 (`hosts/nixos/gmktec/backup.nix`). `/data` can be re-downloaded. See [Backup](../services/backup.md).
 
 ## Local inference
 

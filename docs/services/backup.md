@@ -82,11 +82,11 @@ systemctl start garage
 | Item | Value |
 |------|-------|
 | Unit | `restic-offsite.service`, timer daily 07:00. On Sundays it also reads back 2% of the data (`check --read-data-subset=2%`). |
-| Repository | `s3:s3.us-east-2.amazonaws.com/trigkey-restic-offsite-6dfab2`, storage class Standard-IA |
+| Repository | `s3:s3.us-east-2.amazonaws.com/trigkey-restic-offsite-6dfab2`. Uploads are Standard-IA; the lifecycle rule `to-glacier-ir-30d` moves them to Glacier Instant Retrieval after 30 days. |
 | Password | `restic/password`, the same as the gmktec repository |
 | Credentials | `restic/offsite-env`, IAM user `restic-offsite` |
-| AWS account | 297681904755, profile `personal` (admin; sign in with `aws login --remote --profile personal`, then `aws logout --profile personal`), made through the new (GitHub) sign-up. Free plan until **2027-06-09**. |
-| Cost | About $12.50 per TB per month, now paid from the $180 free-plan credit. A full restore costs $0.01/GB to read plus $0.09/GB of transfer out after the first 100 GB a month. |
+| AWS account | 297681904755, profile `personal` (admin; sign in with `aws login --remote --profile personal`, then `aws logout --profile personal`), made through the new (GitHub) sign-up. Paid plan since 2026-12-09. |
+| Cost | About $4 per TB per month (Glacier IR), paid from the remaining sign-up credit until it expires on 2027-12-09. The budget `Monthly-5-USD` emails at $5. A full restore costs $0.03/GB to read plus $0.09/GB of transfer out after the first 100 GB a month. |
 
 `restic copy` adds every gmktec snapshot that S3 does not have yet. The IAM user can put and get objects, but it can delete only under `locks/`, and the bucket is versioned: an overwritten or deleted object keeps its old version for 30 days. A compromised trigkey cannot erase this copy without you having 30 days to notice and restore the old versions. The repository is never pruned.
 
@@ -117,8 +117,7 @@ If trigkey is gone, decrypt `restic/password` and `restic/offsite-env` from `sec
 
 ### Traps
 
-- **Upgrade the AWS account to the paid plan before 2027-06-09.** On the free plan, AWS closes the account 6 months after sign-up and deletes its data 90 days later. Upgrade at <https://settings.aws.com>: Billing, Upgrade. It cannot be undone. A Grafana alert, "AWS free plan ends 2027-06-09", fires from 2027-05-25 as a reminder; delete it after the upgrade.
-- **Glacier and Deep Archive are blocked until that upgrade.** An AWS-managed SCP denies uploads with those storage classes on the free plan. It also allows buckets only in the account's home region, us-east-2.
+- **Buckets work only in us-east-2.** The AWS-managed SCP of the new (GitHub) sign-up allows buckets only in the account's home region.
 - **`prune` and `forget` fail here on purpose.** The key cannot delete data. Prune with the `personal` profile if the bucket ever needs it.
 
 ## What is backed up
@@ -131,11 +130,12 @@ If trigkey is gone, decrypt `restic/password` and `restic/offsite-env` from `sec
 | `garage` | 03:00 | `/var/lib/garage/data` + a metadata snapshot |
 | `docker-services` | 04:00 | `/srv/docker-services`: Rybbit, Dawarich, Karakeep, Koito, Endurain |
 | `system-state` | 04:30 | Home Assistant, Grafana, Hermes, Vaultwarden, both Prometheus TSDBs, `/srv` service dirs |
+| `gmktec-state` (on gmktec) | 05:45 | Papra documents, Jellyfin users and watch state, Sonarr, Radarr, Prowlarr, Chaptarr, Seerr, seerr-recs. SQLite databases are stored as consistent copies under `/var/backup/sqlite/<original path>.backup`. Host `gmktec`, same repository. |
 
-- One repository: `/mnt/backup/restic/trigkey`, encrypted. gmktec stores blocks it can't read. Port 8000 admits trigkey only.
+- One repository: `/mnt/backup/restic/trigkey`, encrypted. Port 8000 admits trigkey only; gmktec-state connects over loopback with the same credentials.
 - Retention: `--keep-daily 7 --keep-weekly 4 --keep-monthly 6`, grouped by host and paths.
 - Only `system-state` prunes, so pruning runs once a night. It also runs `restic check --read-data-subset=2%`, covering the whole repo in about 50 days.
-- Config: `hosts/nixos/trigkey/backup.nix`, `hosts/nixos/gmktec/backup-server.nix`.
+- Config: `hosts/nixos/trigkey/backup.nix`, `hosts/nixos/gmktec/backup.nix`, `hosts/nixos/gmktec/backup-server.nix`.
 
 Not backed up, on purpose:
 
@@ -146,7 +146,9 @@ Not backed up, on purpose:
 | `/var/lib/incus` | LXC rootfs; declarative, and its data is bind-mounted |
 | `/srv/jellyfin`, `/var/lib/radio*/…` | rclone views of Garage, already in the `garage` job (skipped by `--one-file-system`) |
 
-Nothing on gmktec itself is backed up. See [gmktec](../fleet/gmktec.md#storage-rules).
+On gmktec, only `gmktec-state` is backed up. Media in `/data` and model caches are re-downloadable. See [gmktec](../fleet/gmktec.md#storage-rules).
+
+To restore a gmktec database, stop the service, restore `/var/backup/sqlite/<path>.backup` from a `--host gmktec` snapshot, and copy it over `<path>`. Delete the old `-wal` and `-shm` files first.
 
 ## Decisions
 
