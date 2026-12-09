@@ -851,17 +851,20 @@ in
                 (backupRule {
                   uid = "trigkey-restic-stale";
                   title = "trigkey restic backup is stale";
-                  expr = "time() - restic_last_success_timestamp_seconds{instance=\"trigkey\",exported_job!=\"offsite\"} > 36 * 3600";
+                  expr = "time() - restic_last_success_timestamp_seconds{instance=\"trigkey\"} > 36 * 3600";
                   forDuration = "30m";
                   summary = "restic job {{ $$labels.exported_job }} has not succeeded on trigkey for over 36 h.";
                 })
-                # The off-site copy runs weekly, so it gets 8 days, not 36 h.
+                # A dated reminder, not a measurement. The AWS account behind
+                # restic-offsite is on the free plan, which ends 2027-06-09;
+                # without the upgrade AWS closes it and deletes the bucket 90
+                # days later. Fires from 2027-05-25. Delete it after upgrading.
                 (backupRule {
-                  uid = "trigkey-restic-offsite-stale";
-                  title = "trigkey off-site backup is stale";
-                  expr = "time() - restic_last_success_timestamp_seconds{instance=\"trigkey\",exported_job=\"offsite\"} > 8 * 86400";
-                  forDuration = "30m";
-                  summary = "restic-offsite (S3 off-site copy) has not succeeded on trigkey for over 8 days. Read: journalctl -u restic-offsite";
+                  uid = "aws-free-plan-ending";
+                  title = "AWS free plan ends 2027-06-09: upgrade it";
+                  expr = "vector(time()) > 1811217600"; # 2027-05-25 00:00 EDT
+                  forDuration = "0s";
+                  summary = "Upgrade AWS account 297681904755 to the paid plan (https://settings.aws.com, Billing, Upgrade) before 2027-06-09, or the off-site backup bucket is lost. Then delete this rule in optional/monitoring.nix.";
                 })
               ];
             }

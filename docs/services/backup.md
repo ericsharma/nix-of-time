@@ -1,6 +1,6 @@
 # Backup and restore
 
-trigkey backs up nightly with restic to a REST server on gmktec's T7 SSD. Once a week, `restic-offsite` copies that repository to an S3 bucket in AWS. That is the only copy outside the house. See [Off-site copy](#off-site-copy-s3).
+trigkey backs up nightly with restic to a REST server on gmktec's T7 SSD. Every morning at 07:00, `restic-offsite` copies that repository to an S3 bucket in AWS. That is the only copy outside the house. See [Off-site copy](#off-site-copy-s3).
 
 ## Set up a shell (on trigkey)
 
@@ -81,14 +81,14 @@ systemctl start garage
 
 | Item | Value |
 |------|-------|
-| Unit | `restic-offsite.service`, timer Sundays 12:00 |
+| Unit | `restic-offsite.service`, timer daily 07:00. On Sundays it also reads back 2% of the data (`check --read-data-subset=2%`). |
 | Repository | `s3:s3.us-east-2.amazonaws.com/trigkey-restic-offsite-6dfab2`, storage class Standard-IA |
 | Password | `restic/password`, the same as the gmktec repository |
 | Credentials | `restic/offsite-env`, IAM user `restic-offsite` |
-| AWS account | 297681904755, profile `personal`, made through the new (GitHub) sign-up. Free plan until **2027-06-09**. |
+| AWS account | 297681904755, profile `personal` (admin; sign in with `aws login --remote --profile personal`, then `aws logout --profile personal`), made through the new (GitHub) sign-up. Free plan until **2027-06-09**. |
 | Cost | About $12.50 per TB per month, now paid from the $180 free-plan credit. A full restore costs $0.01/GB to read plus $0.09/GB of transfer out after the first 100 GB a month. |
 
-`restic copy` adds every gmktec snapshot that S3 does not have yet. The IAM user can put and get objects, but it can delete only under `locks/`. A compromised trigkey cannot erase this copy, and the repository is never pruned.
+`restic copy` adds every gmktec snapshot that S3 does not have yet. The IAM user can put and get objects, but it can delete only under `locks/`, and the bucket is versioned: an overwritten or deleted object keeps its old version for 30 days. A compromised trigkey cannot erase this copy without you having 30 days to notice and restore the old versions. The repository is never pruned.
 
 ### Check it
 
@@ -97,7 +97,7 @@ systemctl list-timers restic-offsite
 journalctl -u restic-offsite -n 50
 ```
 
-A failed unit raises the same critical alert as the nightly jobs. No success for 8 days raises "trigkey off-site backup is stale".
+A failed unit raises the same critical alert as the nightly jobs. So does a failed Sunday read-check. No success for 36 h raises "trigkey restic backup is stale" for job `offsite`.
 
 ### Restore from it
 
@@ -117,7 +117,7 @@ If trigkey is gone, decrypt `restic/password` and `restic/offsite-env` from `sec
 
 ### Traps
 
-- **Upgrade the AWS account to the paid plan before 2027-06-09.** On the free plan, AWS closes the account 6 months after sign-up and deletes its data 90 days later. Upgrade at <https://settings.aws.com>: Billing, Upgrade. It cannot be undone.
+- **Upgrade the AWS account to the paid plan before 2027-06-09.** On the free plan, AWS closes the account 6 months after sign-up and deletes its data 90 days later. Upgrade at <https://settings.aws.com>: Billing, Upgrade. It cannot be undone. A Grafana alert, "AWS free plan ends 2027-06-09", fires from 2027-05-25 as a reminder; delete it after the upgrade.
 - **Glacier and Deep Archive are blocked until that upgrade.** An AWS-managed SCP denies uploads with those storage classes on the free plan. It also allows buckets only in the account's home region, us-east-2.
 - **`prune` and `forget` fail here on purpose.** The key cannot delete data. Prune with the `personal` profile if the bucket ever needs it.
 
@@ -152,4 +152,4 @@ Nothing on gmktec itself is backed up. See [gmktec](../fleet/gmktec.md#storage-r
 
 - **No Garage cluster.** At `replication_factor = 2` every write fails while gmktec is down, and changing it on a live cluster is unsupported. Replication also copies deletes. Revisit at three nodes.
 - **Append-only is off.** It would protect against a compromised trigkey but blocks `forget --prune`. Turning it on is one line in `backup-server.nix`, plus manual pruning on gmktec.
-- **Off-site is a weekly `restic copy`, not a second backup.** It sends exactly the gmktec snapshots, database dumps and Garage metadata snapshots included, and trigkey reads its disks only once a night. A week of data loss is acceptable for the fire-or-theft case.
+- **Off-site is a daily `restic copy`, not a second backup.** It sends exactly the gmktec snapshots, database dumps and Garage metadata snapshots included, and trigkey reads its disks only once a night.

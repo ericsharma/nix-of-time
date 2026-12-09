@@ -273,21 +273,27 @@ in
         '';
       }
     ) config.services.restic.backups)
-    # ── Off-site copy (Sundays 12:00) ───────────────────────────────────────────
+    # ── Off-site copy (daily 07:00) ─────────────────────────────────────────────
     # `restic copy` adds every snapshot from gmktec that S3 does not have yet.
     # Same password as the gmktec repository, so restic/password restores both.
     # --copy-chunker-params keeps deduplication between the two repositories.
     #
-    # Never prune this repository: the IAM key cannot delete anything outside
-    # locks/, so a compromised trigkey cannot erase it either. The repository
-    # only grows, by the new blobs of each week (about $12.50 per TB per month).
+    # Never prune this repository. The IAM key cannot delete anything outside
+    # locks/, and the bucket is versioned (old versions expire after 30 days),
+    # so a compromised trigkey that overwrites packs leaves 30 days to recover.
+    # The repository only grows, by each day's new blobs (about $12.50 per TB
+    # per month).
     #
-    # Noon on Sunday: no nightly job runs, so the read lock on gmktec does not
-    # block the 04:30 prune. The first copy uploads all ~150 GB and can run
-    # past 04:30; that night's prune then fails once and retries the next night.
+    # 07:00: the 04:30 system-state job (prune + check) has finished, so the
+    # read lock on gmktec does not block the prune. A daily copy takes minutes.
+    #
+    # On Sundays, read back 2% of the data packs, so the whole off-site copy is
+    # verified in about 50 weeks (about $0.05 of S3 retrieval per run).
     {
       restic-offsite = {
         description = "restic copy from gmktec to S3";
+        # A deploy must not kill a copy in progress; the first one runs ~14 h.
+        restartIfChanged = false;
         wants = [ "network-online.target" ];
         after = [ "network-online.target" ];
         path = [ pkgs.restic ];
@@ -317,6 +323,9 @@ in
           restic $opts cat config >/dev/null 2>&1 \
             || restic $opts init --copy-chunker-params
           restic $opts copy
+          if [ "$(date +%u)" = 7 ]; then
+            restic $opts check --read-data-subset=2%
+          fi
         '';
       };
     }
@@ -325,7 +334,7 @@ in
   systemd.timers.restic-offsite = {
     wantedBy = [ "timers.target" ];
     timerConfig = {
-      OnCalendar = "Sun 12:00";
+      OnCalendar = "07:00";
       Persistent = true;
     };
   };
