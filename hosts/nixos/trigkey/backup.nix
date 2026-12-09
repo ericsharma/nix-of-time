@@ -213,7 +213,7 @@ in
 
     # ── 5. System and service state (04:30) ────────────────────────────────────
     # Runs last and carries the retention pass for the whole repository, so
-    # `forget --prune` walks the 150 GB repo once per night rather than five
+    # `forget --prune` walks the ~250 GB repo once per night rather than five
     # times. runCheck verifies a rolling 2% of the data each night.
     system-state = common // {
       paths = [
