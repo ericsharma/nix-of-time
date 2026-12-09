@@ -16,5 +16,6 @@
     fd
     jq
     tree
+    google-cloud-sdk # gcloud for the GCP credit project (aptos-glass-door)
   ];
 }
