@@ -48,6 +48,13 @@ let
     "--keep-weekly 4"
     "--keep-monthly 6"
   ];
+
+  # Off-site copy of the gmktec repository: an S3 bucket in us-east-2, in
+  # Standard-IA. The AWS account was made through the new (GitHub) sign-up,
+  # so an AWS-managed SCP allows buckets only in its home region (us-east-2)
+  # and denies GLACIER and DEEP_ARCHIVE uploads until the account is on the
+  # paid plan.
+  offsiteRepository = "s3:s3.us-east-2.amazonaws.com/trigkey-restic-offsite-6dfab2";
 in
 {
   # ── Secrets ──────────────────────────────────────────────────────────────────
@@ -59,8 +66,12 @@ in
   #   recovers it. Do not count the password manager as that copy. The
   #   manager is Vaultwarden on this host, and its vault is restored from
   #   this repository.
+  # restic/offsite-env — AWS_ACCESS_KEY_ID and AWS_SECRET_ACCESS_KEY of the IAM
+  #   user `restic-offsite`. Its policy allows put and get, but delete only
+  #   under locks/, so this host cannot erase the off-site copy.
   sops.secrets."restic/repository" = { };
   sops.secrets."restic/password" = { };
+  sops.secrets."restic/offsite-env" = { };
 
   systemd.tmpfiles.rules = [
     "d /var/backup   0700 root root -"
@@ -262,7 +273,62 @@ in
         '';
       }
     ) config.services.restic.backups)
+    # ── Off-site copy (Sundays 12:00) ───────────────────────────────────────────
+    # `restic copy` adds every snapshot from gmktec that S3 does not have yet.
+    # Same password as the gmktec repository, so restic/password restores both.
+    # --copy-chunker-params keeps deduplication between the two repositories.
+    #
+    # Never prune this repository: the IAM key cannot delete anything outside
+    # locks/, so a compromised trigkey cannot erase it either. The repository
+    # only grows, by the new blobs of each week (about $12.50 per TB per month).
+    #
+    # Noon on Sunday: no nightly job runs, so the read lock on gmktec does not
+    # block the 04:30 prune. The first copy uploads all ~150 GB and can run
+    # past 04:30; that night's prune then fails once and retries the next night.
+    {
+      restic-offsite = {
+        description = "restic copy from gmktec to S3";
+        wants = [ "network-online.target" ];
+        after = [ "network-online.target" ];
+        path = [ pkgs.restic ];
+        environment = {
+          RESTIC_REPOSITORY = offsiteRepository;
+          RESTIC_PASSWORD_FILE = passwordFile;
+          RESTIC_FROM_REPOSITORY_FILE = repositoryFile;
+          RESTIC_FROM_PASSWORD_FILE = passwordFile;
+          RESTIC_CACHE_DIR = "%C/restic-offsite";
+          AWS_DEFAULT_REGION = "us-east-2";
+        };
+        serviceConfig = {
+          Type = "oneshot";
+          EnvironmentFile = config.sops.secrets."restic/offsite-env".path;
+          CacheDirectory = "restic-offsite";
+          CacheDirectoryMode = "0700";
+          Nice = 10;
+          IOSchedulingClass = "idle";
+          ExecStartPost = pkgs.writeShellScript "restic-offsite-stamp" ''
+            f=/var/lib/node-exporter-textfile/restic_offsite.prom
+            echo "restic_last_success_timestamp_seconds{job=\"offsite\"} $(date +%s)" > "$f.tmp"
+            mv "$f.tmp" "$f"
+          '';
+        };
+        script = ''
+          opts="-o s3.storage-class=STANDARD_IA"
+          restic $opts cat config >/dev/null 2>&1 \
+            || restic $opts init --copy-chunker-params
+          restic $opts copy
+        '';
+      };
+    }
   ];
+
+  systemd.timers.restic-offsite = {
+    wantedBy = [ "timers.target" ];
+    timerConfig = {
+      OnCalendar = "Sun 12:00";
+      Persistent = true;
+    };
+  };
 
   # ── Deliberately not backed up ───────────────────────────────────────────────
   #   /var/lib/private/ollama  13 GB of re-downloadable model weights

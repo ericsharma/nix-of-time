@@ -828,7 +828,7 @@ in
                 (backupRule {
                   uid = "trigkey-restic-failed";
                   title = "trigkey restic backup failed";
-                  expr = "node_systemd_unit_state{instance=\"trigkey\",name=~\"restic-backups-.+[.]service\",state=\"failed\"}";
+                  expr = "node_systemd_unit_state{instance=\"trigkey\",name=~\"restic-(backups-.+|offsite)[.]service\",state=\"failed\"}";
                   forDuration = "0s";
                   # $$ escapes the $ from Grafana's env-var expansion of provisioning files.
                   summary = "{{ $$labels.name }} failed on trigkey. Read: journalctl -u {{ $$labels.name }}";
@@ -851,9 +851,17 @@ in
                 (backupRule {
                   uid = "trigkey-restic-stale";
                   title = "trigkey restic backup is stale";
-                  expr = "time() - restic_last_success_timestamp_seconds{instance=\"trigkey\"} > 36 * 3600";
+                  expr = "time() - restic_last_success_timestamp_seconds{instance=\"trigkey\",exported_job!=\"offsite\"} > 36 * 3600";
                   forDuration = "30m";
                   summary = "restic job {{ $$labels.exported_job }} has not succeeded on trigkey for over 36 h.";
+                })
+                # The off-site copy runs weekly, so it gets 8 days, not 36 h.
+                (backupRule {
+                  uid = "trigkey-restic-offsite-stale";
+                  title = "trigkey off-site backup is stale";
+                  expr = "time() - restic_last_success_timestamp_seconds{instance=\"trigkey\",exported_job=\"offsite\"} > 8 * 86400";
+                  forDuration = "30m";
+                  summary = "restic-offsite (S3 off-site copy) has not succeeded on trigkey for over 8 days. Read: journalctl -u restic-offsite";
                 })
               ];
             }
@@ -869,7 +877,7 @@ in
                   (backupRule {
                     uid = "unit-failed";
                     title = "systemd unit failed";
-                    expr = "node_systemd_unit_state{state=\"failed\",name!~\"restic-backups-.+[.]service\"} == 1"; # restic has its own critical rule
+                    expr = "node_systemd_unit_state{state=\"failed\",name!~\"restic-(backups-.+|offsite)[.]service\"} == 1"; # restic has its own critical rule
                     forDuration = "15m";
                     summary = "{{ $$labels.name }} is failed on {{ $$labels.instance }}. Read: journalctl -u {{ $$labels.name }}";
                   })
