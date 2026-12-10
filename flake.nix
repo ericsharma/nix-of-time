@@ -297,6 +297,15 @@
         racknerd-pangolin = pangolinNode ./hosts/nixos/racknerd-pangolin;
         racknerd = pangolinNode ./hosts/nixos/racknerd;
 
+        # GCP e2-micro (Always Free, us-east1-b, project aptos-glass-door):
+        # checks the homelab from outside. Reads only secrets/watchdog.yaml.
+        # Image: nix build .#nixosConfigurations.gcp-watchdog.config.system.build.googleComputeImage
+        # Apply with: nixos-rebuild switch --flake .#gcp-watchdog --target-host root@<ip>
+        gcp-watchdog = nixpkgs.lib.nixosSystem {
+          inherit system;
+          modules = commonModules ++ [ ./hosts/nixos/gcp-watchdog ];
+        };
+
         # Future hosts:
         # laptop = nixpkgs.lib.nixosSystem { ... modules = [ ./hosts/laptop ]; };
       };
@@ -356,6 +365,7 @@
         gmktec = self.nixosConfigurations.gmktec.config.system.build.toplevel;
         racknerd = self.nixosConfigurations.racknerd.config.system.build.toplevel;
         racknerd-pangolin = self.nixosConfigurations.racknerd-pangolin.config.system.build.toplevel;
+        gcp-watchdog = self.nixosConfigurations.gcp-watchdog.config.system.build.toplevel;
       };
 
       # Only fires when `nix flake check` runs on aarch64-darwin (i.e. on the
