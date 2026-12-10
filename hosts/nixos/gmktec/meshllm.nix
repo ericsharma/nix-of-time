@@ -133,6 +133,12 @@ in
       # subsequent starts hit the cache and are fast.
       TimeoutStartSec = "30min";
 
+      # Keep the model out of zram. Quantized weights do not compress: on
+      # 2026-12-10 this unit had 4.3 GB in swap, zram ran at 1.4:1 (trigkey
+      # 3.9:1), and 1.9 GB sat in zram uncompressed. Swapping it saves no RAM,
+      # costs CPU, and stalls the first request after idle.
+      MemorySwapMax = "0";
+
       # ── Hardening ────────────────────────────────────────────────────────────
       # Not MemoryDenyWriteExecute — llama.cpp maps executable pages for its
       # compute kernels and would fail to load the runtime.

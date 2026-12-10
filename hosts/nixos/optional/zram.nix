@@ -9,6 +9,19 @@
   # (Immich ML, a large build) instead of the OOM killer.
   zramSwap.enable = true;
 
+  # zswap in front of zram compresses each page twice. It is off by kernel
+  # default today; pin it off so a kernel default change cannot turn it on.
+  # Source: https://blog.bosscher.ch/posts/linux_memory_hierarchy/
+  boot.kernelParams = [ "zswap.enabled=0" ];
+
+  # No disk swap behind zram, so a full zram stalls the box in reclaim before
+  # the kernel OOM killer acts. NixOS runs systemd-oomd by default but gives
+  # it no cgroup to watch. This lets it kill the system.slice unit with the
+  # most reclaim when system.slice memory pressure stays above 80% for 30 s.
+  # Not enableUserSlices: oomd kills a whole leaf cgroup, and on trigkey every
+  # tmux pane (each Claude session) shares one, manymux.service.
+  systemd.oomd.enableSystemSlice = true;
+
   boot.kernel.sysctl = {
     # zram swap-in is a decompress, not a disk seek. Prefer to compress cold
     # anonymous pages over dropping page cache.
