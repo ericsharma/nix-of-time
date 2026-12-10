@@ -11,7 +11,6 @@ Conventions for working in this repo. Depth lives in `docs/`.
 | `hosts/nixos/docker-services/` | `rebuild-docker` (works from trigkey only) |
 | `hosts/nixos/gmktec/` | `nixos-rebuild switch --flake .#gmktec --target-host eric@192.168.0.51 --sudo` |
 | New stateful docker-services service | `rebuild` first (host dir + Incus disk mount in `hosts/nixos/trigkey/containers.nix`), then `rebuild-docker` |
-| `hosts/nixos/gcp-watchdog/` | `nixos-rebuild switch --flake .#gcp-watchdog --target-host root@<ip>` (IP: [watchdog.md](docs/services/watchdog.md)) |
 | `flake.lock` | Every host that uses the changed input. `ace-typer`: gmktec, plus trigkey while NXBT is on. `nixpkgs`: all three |
 
 - `trigkey`, `docker-services`, and `gmktec` are separate `nixosConfigurations`. Editing one changes nothing elsewhere until you deploy it.

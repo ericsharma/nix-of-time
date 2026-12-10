@@ -21,10 +21,6 @@ keys:
   - &racknerd age1aftecwmn786295d2y2l07td4vhrgem5t0sha0gy4kwt390q7u96sd8jzw7
   - &racknerd-pangolin age1vltmgwqx0wwm7k3mxhwxq4m6ygsmeerttvxmgnull2nuf6mntuvq30wuny
 
-  # GCP watchdog (e2-micro, us-east1). Host key generated on gmktec and copied
-  # to /etc/ssh before the first deploy, as for racknerd.
-  - &gcp-watchdog age1xmfzyv89fmqejagq3e3ayjsdpmtg79xlg4xfslz470tyv993su2qmq6ppa
-
 creation_rules:
   # Default secrets file for all hosts
   - path_regex: secrets/secrets\.yaml$
@@ -55,16 +51,6 @@ creation_rules:
           - *trigkey
           - *racknerd
           - *racknerd-pangolin
-
-  # The watchdog's ntfy topics. Its own file: the VM is on the internet and
-  # must not hold a key to secrets.yaml. gmktec reads the heartbeat topic.
-  - path_regex: secrets/watchdog\.yaml$
-    key_groups:
-      - age:
-          - *personal
-          - *trigkey
-          - *gmktec
-          - *gcp-watchdog
 
   # Per-host secrets (for future expansion)
   - path_regex: secrets/trigkey/.*\.yaml$

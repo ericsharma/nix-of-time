@@ -110,9 +110,3 @@ Sonarr and Radarr **move** finished downloads into the library (nothing seeds). 
 | Service | What | Port | Module | Data |
 |---------|------|------|--------|------|
 | [Pangolin](pangolin.md) | Reverse proxy + tunnel server (Gerbil, Traefik) for every public service, on racknerd-pangolin | 80, 443, 5432, UDP 443, 51820, 21820 | `pangolin-node/pangolin.nix` | `/var/lib/pangolin/` |
-
-## gcp-watchdog — GCP e2-micro
-
-| Service | What | Port | Module | Data |
-|---------|------|------|--------|------|
-| [Watchdog](watchdog.md) | Checks the edge, trigkey routes and gmktec's heartbeat from outside; alerts via ntfy.sh | — (22 from home IP + IAP) | `gcp-watchdog/default.nix`, `gmktec/watchdog-heartbeat.nix` | `/var/lib/watchdog/` |
