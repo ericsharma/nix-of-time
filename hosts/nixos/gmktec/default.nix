@@ -17,6 +17,7 @@
     ../optional/monitoring/exporters.nix # node_exporter :9100, cAdvisor :9101
     ./backup-server.nix # restic REST server on the T7 external SSD
     ./backup.nix # restic job for gmktec's own state (Papra, *arr, Jellyfin DBs) 05:45
+    ./runpod.nix # RunPod API key (sops) + runpodctl for rented GPU jobs
     ./meshllm.nix # local OpenAI-compatible inference API on :9337 (loopback)
     ./piper.nix # text-to-speech HTTP API on :5000 (LAN)
     ./newt.nix # Newt tunnel to pangolin.ericsharma.xyz
