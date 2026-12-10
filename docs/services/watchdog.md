@@ -1,6 +1,8 @@
 # Watchdog
 
-An Always Free e2-micro in GCP that checks the homelab from outside the house and pushes to ntfy.sh. Grafana and Home Assistant run on trigkey, so they can't report a power or internet outage at home. This can.
+An Always Free e2-micro in GCP that checks the homelab from outside the house, pushes to ntfy.sh, and serves a status page. Grafana and Home Assistant run on trigkey, so they can't report a power or internet outage at home. This can.
+
+**Status page:** <https://status.ericsharma.xyz>, or <https://136-108-91-145.sslip.io> (needs no DNS of ours, so it still works if Cloudflare or the record breaks). Served by Caddy on the VM, not through Pangolin.
 
 | Item | Value |
 |------|-------|
@@ -8,8 +10,10 @@ An Always Free e2-micro in GCP that checks the homelab from outside the house an
 | Address | `136.108.91.145` (static, `watchdog-ip`) |
 | Module | `hosts/nixos/gcp-watchdog/default.nix`; heartbeat sender `hosts/nixos/gmktec/watchdog-heartbeat.nix` |
 | Secrets | `secrets/watchdog.yaml`: `ntfy/alert-topic`, `ntfy/heartbeat-topic` |
-| State | `/var/lib/watchdog/` (`<check>.fails`, `<check>.down`) |
-| Firewall | GCP rule `allow-ssh-home-iap`: tcp/22 from the home IP and IAP (`35.235.240.0/20`), tag `watchdog` |
+| State | `/var/lib/watchdog/`: `<check>.fails`, `.down`, `.since`, `events.log`; the page's data is `public/status.json` |
+| Page | `hosts/nixos/gcp-watchdog/status.html` (static; reads `status.json` every 30 s) |
+| DNS | Cloudflare: `status` A `136.108.91.145`, DNS only (grey cloud). It overrides the `*` wildcard that points at the Pangolin nodes |
+| Firewall | GCP rules, tag `watchdog`: `allow-ssh-home-iap` (tcp/22 from the home IP and IAP `35.235.240.0/20`), `allow-web-watchdog` (tcp/80, 443 from anywhere) |
 
 ## What it checks (every minute)
 

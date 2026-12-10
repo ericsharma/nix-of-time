@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Homelab Status</title>
+<meta name="description" content="Live status of ericsharma.xyz services, checked every minute from outside the house.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6' fill='%2322a06b'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f6f6f3; --card: #ffffff; --ink: #1c1d1f; --muted: #6b6e74; --line: #e6e5e0;
+    --up: #1f9d63; --down: #d6453d; --warn: #c98a12; --unknown: #8a8d93;
+    --up-bg: #e8f5ee; --down-bg: #fbeceb; --warn-bg: #fbf3e2;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #121315; --card: #1b1c1f; --ink: #ecebe7; --muted: #9a9ca3; --line: #2a2c30;
+      --up: #3cc283; --down: #f06a62; --warn: #e5ad3c; --unknown: #8a8d93;
+      --up-bg: #15281f; --down-bg: #2e1817; --warn-bg: #2c2414;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font: 15px/1.5 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  }
+  main { max-width: 640px; margin: 0 auto; padding: 40px 16px 56px; }
+  h1 { font-size: 15px; font-weight: 600; letter-spacing: .02em; color: var(--muted); margin: 0 0 14px; }
+  .banner {
+    border-radius: 12px; padding: 18px 20px; margin-bottom: 28px;
+    background: var(--card); border: 1px solid var(--line);
+    display: flex; align-items: center; gap: 14px;
+  }
+  .banner.up { background: var(--up-bg); border-color: transparent; }
+  .banner.down { background: var(--down-bg); border-color: transparent; }
+  .banner.warn { background: var(--warn-bg); border-color: transparent; }
+  .banner .big { font-size: 20px; font-weight: 650; }
+  .banner .sub { color: var(--muted); font-size: 13px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; flex: none; background: var(--unknown); }
+  .banner .dot { width: 14px; height: 14px; }
+  .up .dot, .dot.up { background: var(--up); }
+  .down .dot, .dot.down { background: var(--down); }
+  .warn .dot, .dot.failing { background: var(--warn); }
+  h2 { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin: 28px 0 8px; }
+  ul { list-style: none; margin: 0; padding: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; }
+  li { display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-top: 1px solid var(--line); }
+  li:first-child { border-top: 0; }
+  .label { flex: 1; min-width: 0; }
+  .state { font-size: 13px; color: var(--muted); text-align: right; white-space: nowrap; }
+  .state b { font-weight: 600; }
+  .state b.up { color: var(--up); } .state b.down { color: var(--down); } .state b.failing { color: var(--warn); }
+  .events li { font-size: 14px; }
+  .events time { color: var(--muted); font-variant-numeric: tabular-nums; min-width: 9.5em; }
+  .empty { color: var(--muted); font-size: 14px; padding: 12px 16px; }
+  footer { margin-top: 32px; color: var(--muted); font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>ericsharma.xyz · status</h1>
+  <div id="banner" class="banner"><span class="dot"></span><div><div class="big">Loading…</div><div class="sub"></div></div></div>
+  <h2>Public edge</h2>
+  <ul id="edge"></ul>
+  <h2>Home</h2>
+  <ul id="home"></ul>
+  <h2>Recent changes</h2>
+  <ul id="events" class="events"></ul>
+  <footer>Checked every minute from Google Cloud (us-east1), outside the house. A check is marked down after 3 failures in a row.</footer>
+</main>
+<script>
+  var EDGE = ["pangolin", "racknerd-pangolin", "racknerd"];
+  var HOME = ["vault", "polygons", "gmktec"];
+  var WORDS = { up: "Up", down: "Down", failing: "Failing", unknown: "Unknown" };
+
+  function ago(sec) {
+    sec = Math.max(0, sec);
+    if (sec < 90) return "1 min";
+    var m = Math.round(sec / 60);
+    if (m < 60) return m + " min";
+    var h = Math.floor(m / 60);
+    if (h < 48) return h + " h " + (m % 60) + " min";
+    return Math.floor(h / 24) + " days";
+  }
+  function el(tag, cls, text) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  function row(c, now) {
+    var li = el("li");
+    li.appendChild(el("span", "dot " + c.status));
+    li.appendChild(el("span", "label", c.label));
+    var s = el("span", "state");
+    s.appendChild(el("b", c.status, WORDS[c.status] || c.status));
+    s.appendChild(document.createTextNode(" · " + "for " + ago(now - c.since)));
+    li.appendChild(s);
+    return li;
+  }
+  function fill(id, names, byName, now) {
+    var ul = document.getElementById(id);
+    ul.replaceChildren();
+    names.forEach(function (n) { if (byName[n]) ul.appendChild(row(byName[n], now)); });
+  }
+  function render(d) {
+    var now = Date.now() / 1000;
+    var byName = {};
+    d.checks.forEach(function (c) { byName[c.name] = c; });
+    fill("edge", EDGE, byName, now);
+    fill("home", HOME, byName, now);
+
+    var down = d.checks.filter(function (c) { return c.status === "down"; });
+    var failing = d.checks.filter(function (c) { return c.status === "failing"; });
+    var houseOut = HOME.every(function (n) { return byName[n] && byName[n].status === "down"; });
+    var stale = now - d.updated > 180;
+    var b = document.getElementById("banner");
+    var big = b.querySelector(".big"), sub = b.querySelector(".sub");
+    if (stale) {
+      b.className = "banner warn"; big.textContent = "Status is stale";
+      sub.textContent = "The watchdog last reported " + ago(now - d.updated) + " ago.";
+    } else if (houseOut) {
+      b.className = "banner down"; big.textContent = "The house is offline";
+      sub.textContent = "Power or internet at home. The public edge is checked separately below.";
+    } else if (down.length) {
+      b.className = "banner down";
+      big.textContent = down.length + (down.length === 1 ? " service down" : " services down");
+      sub.textContent = down.map(function (c) { return c.label; }).join(", ");
+    } else if (failing.length) {
+      b.className = "banner warn"; big.textContent = "Checking a possible problem";
+      sub.textContent = failing.map(function (c) { return c.label; }).join(", ");
+    } else {
+      b.className = "banner up"; big.textContent = "All systems up";
+      sub.textContent = "Last checked " + (now - d.updated < 90 ? "just now" : ago(now - d.updated) + " ago") + ".";
+    }
+
+    var ev = document.getElementById("events");
+    ev.replaceChildren();
+    if (!d.events.length) ev.appendChild(el("li", "empty", "No changes recorded yet."));
+    d.events.forEach(function (e) {
+      var li = el("li");
+      var t = new Date(e.t * 1000);
+      li.appendChild(el("time", null, t.toLocaleString([], { month: "short", day: "numeric", hour: "2-digit", minute: "2-digit" })));
+      li.appendChild(el("span", "dot " + e.change));
+      var label = byName[e.name] ? byName[e.name].label : e.name;
+      li.appendChild(el("span", "label", label + (e.change === "down" ? " went down" : " recovered")));
+      ev.appendChild(li);
+    });
+  }
+  function load() {
+    fetch("status.json", { cache: "no-store" })
+      .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+      .then(render)
+      .catch(function () {
+        var b = document.getElementById("banner");
+        b.className = "banner warn";
+        b.querySelector(".big").textContent = "Can't read status";
+        b.querySelector(".sub").textContent = "status.json did not load. Retrying.";
+      });
+  }
+  load();
+  setInterval(load, 30000);
+</script>
+</body>
+</html>
