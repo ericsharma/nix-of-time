@@ -115,4 +115,4 @@ Sonarr and Radarr **move** finished downloads into the library (nothing seeds). 
 
 | Service | What | Port | Module | Data |
 |---------|------|------|--------|------|
-| [Watchdog](watchdog.md) | Checks the edge, trigkey routes and gmktec's heartbeat from outside; alerts via ntfy.sh; status.ericsharma.xyz | 80/443 status page; 22 from home IP + IAP | `gcp-watchdog/default.nix`, `gmktec/watchdog-heartbeat.nix` | `/var/lib/watchdog/` |
+| [Watchdog](watchdog.md) | Checks the edge, trigkey routes and gmktec's heartbeat from outside; alerts via ntfy.sh | — (22 from home IP + IAP) | `gcp-watchdog/default.nix`, `gmktec/watchdog-heartbeat.nix` | `/var/lib/watchdog/` |

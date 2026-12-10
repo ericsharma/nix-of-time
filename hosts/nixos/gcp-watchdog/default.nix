@@ -8,36 +8,31 @@
 
 # Watchdog outside the house: an Always Free e2-micro in GCP project
 # aptos-glass-door (us-east1-b). Every minute it checks the public edge, a few
-# trigkey routes and gmktec's heartbeat, pushes to ntfy.sh when something goes
-# down or comes back, and publishes the result at https://status.ericsharma.xyz.
-# Grafana and Home Assistant run on trigkey, so they cannot report a house
-# outage; this can. Use and fix: docs/services/watchdog.md.
+# trigkey routes and gmktec's heartbeat, and pushes to ntfy.sh when something
+# goes down or comes back. Grafana and Home Assistant run on trigkey, so they
+# cannot report a house outage; this can. Use and fix: docs/services/watchdog.md.
 #
 # Does not import ../common: that pulls in eric's password from secrets.yaml,
 # which this internet-facing host must not be able to read. Root by key only.
 let
-  # One line per check: name|kind|target|expected|label. kind http: expected
-  # is the status code. kind tcp: host:port must accept a connection. kind
-  # heartbeat: a message on the heartbeat topic within the last `expected`
-  # minutes. `label` is what the status page shows.
+  stateDir = "/var/lib/watchdog";
+
+  # One line per check: name|kind|target|expected. kind http: expected is the
+  # status code. kind tcp: host:port must accept a connection. kind heartbeat:
+  # a message on the heartbeat topic within the last `expected` minutes.
   # flix (gmktec's only route) sits behind Pangolin SSO, which answers 401
   # before the request reaches gmktec, so gmktec is covered by the heartbeat.
   checks = [
-    "pangolin|http|https://pangolin.ericsharma.xyz/|200|Pangolin dashboard"
-    "racknerd-pangolin|tcp|172.245.86.223:443||Edge node 1"
-    "racknerd|tcp|198.46.199.125:443||Edge node 2"
-    "vault|http|https://vault.ericsharma.xyz/alive|200|trigkey: Vaultwarden"
-    "polygons|http|https://polygons.ericsharma.xyz/|200|trigkey: Polygons site"
-    "gmktec|heartbeat||45|gmktec heartbeat" # 3 missed 15-minute beats (gmktec/watchdog-heartbeat.nix)
+    "pangolin|http|https://pangolin.ericsharma.xyz/|200" # dashboard on node 1
+    "racknerd-pangolin|tcp|172.245.86.223:443|"
+    "racknerd|tcp|198.46.199.125:443|"
+    "vault|http|https://vault.ericsharma.xyz/alive|200" # trigkey via Newt
+    "polygons|http|https://polygons.ericsharma.xyz/|200" # trigkey, static
+    "gmktec|heartbeat||45" # 3 missed 15-minute beats (gmktec/watchdog-heartbeat.nix)
   ];
 
   # Consecutive failed runs before an alert. One run per minute.
   failThreshold = 3;
-
-  statusUrl = "https://status.ericsharma.xyz";
-
-  # The page is static; it reads status.json, which the check writes each run.
-  page = pkgs.writeTextDir "index.html" (builtins.readFile ./status.html);
 
   watchdog = pkgs.writeShellScript "watchdog" ''
     set -uo pipefail
@@ -47,15 +42,12 @@ let
         pkgs.curl
         pkgs.gnugrep
         pkgs.bash
-        pkgs.jq
       ]
     }
     alert_topic=$(cat "$CREDENTIALS_DIRECTORY/alert-topic")
     hb_topic=$(cat "$CREDENTIALS_DIRECTORY/heartbeat-topic")
     now=$(date +%s)
-    pub="$STATE_DIRECTORY/public" events="$STATE_DIRECTORY/events.log"
-    mkdir -p "$pub"
-    down_new=() up_new=() rows=()
+    down_new=() up_new=()
 
     # Returns 0 up, 1 down, 2 unknown (the watchdog could not ask).
     probe() {
@@ -76,11 +68,9 @@ let
       esac
     }
 
-    while IFS='|' read -r name kind target expected label; do
+    while IFS='|' read -r name kind target expected; do
       [ -n "$name" ] || continue
       fails_f="$STATE_DIRECTORY/$name.fails" down_f="$STATE_DIRECTORY/$name.down"
-      since_f="$STATE_DIRECTORY/$name.since"
-      [ -f "$since_f" ] || echo "$now" > "$since_f"
       probe "$kind" "$target" "$expected"; rc=$?
       if [ $rc -eq 0 ]; then
         rm -f "$fails_f"
@@ -88,10 +78,7 @@ let
           mins=$(( (now - $(cat "$down_f")) / 60 ))
           up_new+=("$name (down ~$mins min)")
           rm -f "$down_f"
-          echo "$now" > "$since_f"
-          echo "$now $name up" >> "$events"
         fi
-        status=up
       elif [ $rc -eq 1 ]; then
         fails=$(( $(cat "$fails_f" 2>/dev/null || echo 0) + 1 ))
         echo $fails > "$fails_f"
@@ -100,38 +87,17 @@ let
         [ "$kind" = heartbeat ] && threshold=1
         if [ $fails -ge $threshold ] && [ ! -f "$down_f" ]; then
           echo "$now" > "$down_f"
-          echo "$now" > "$since_f"
-          echo "$now $name down" >> "$events"
           down_new+=("$name")
         fi
         echo "$name: down ($fails)" >&2
-        if [ -f "$down_f" ]; then status=down; else status=failing; fi
-      else
-        if [ -f "$down_f" ]; then status=down; else status=unknown; fi
       fi
-      rows+=("$name|$label|$status|$(cat "$since_f")")
     done <<'EOF'
     ${lib.concatStringsSep "\n" checks}
     EOF
 
-    # Keep the last 200 changes; the page shows the newest 30.
-    if [ -f "$events" ]; then
-      tail -n 200 "$events" > "$events.tmp" && mv "$events.tmp" "$events"
-    fi
-    printf '%s\n' "''${rows[@]}" | jq -R -s \
-      --argjson now "$now" \
-      --rawfile ev <(tail -n 30 "$events" 2>/dev/null || true) '
-      { updated: $now,
-        checks: (split("\n") | map(select(length > 0) | split("|")
-          | {name: .[0], label: .[1], status: .[2], since: (.[3] | tonumber)})),
-        events: ($ev | split("\n") | map(select(length > 0) | split(" ")
-          | {t: (.[0] | tonumber), name: .[1], change: .[2]}) | reverse) }' \
-      > "$pub/status.json.tmp" && mv "$pub/status.json.tmp" "$pub/status.json"
-
     send() { # title priority tags body
       curl -s -m 15 -o /dev/null -H "Title: $1" -H "Priority: $2" -H "Tags: $3" \
-        -H "Click: ${statusUrl}" -d "$4" "https://ntfy.sh/$alert_topic" \
-        || echo "ntfy send failed" >&2
+        -d "$4" "https://ntfy.sh/$alert_topic" || echo "ntfy send failed" >&2
     }
     if [ ''${#down_new[@]} -gt 0 ]; then
       send "DOWN: ''${down_new[*]}" high rotating_light \
@@ -156,19 +122,14 @@ let
     }
     down=$(cd "$STATE_DIRECTORY" && ls *.down 2>/dev/null | sed 's/\.down$//' | tr '\n' ' ')
     curl -s -m 15 -o /dev/null -H "Title: Watchdog alive" -H "Priority: low" -H "Tags: dog" \
-      -H "Click: ${statusUrl}" -d "Weekly check-in. Down now: ''${down:-nothing}" \
+      -d "Weekly check-in. Down now: ''${down:-nothing}" \
       "https://ntfy.sh/$(cat "$CREDENTIALS_DIRECTORY/alert-topic")"
   '';
 
-  # A static user, not DynamicUser: Caddy has to read public/status.json, and
-  # a DynamicUser state directory sits under the 0700 /var/lib/private.
   unitDefaults = {
     Type = "oneshot";
-    User = "watchdog";
-    Group = "watchdog";
+    DynamicUser = true;
     StateDirectory = "watchdog";
-    StateDirectoryMode = "0755";
-    UMask = "0022";
     LoadCredential = [
       "alert-topic:${config.sops.secrets."ntfy/alert-topic".path}"
       "heartbeat-topic:${config.sops.secrets."ntfy/heartbeat-topic".path}"
@@ -192,12 +153,6 @@ in
   sops.secrets."ntfy/heartbeat-topic" = { };
 
   # ── Checks ───────────────────────────────────────────────────────────────────
-  users.users.watchdog = {
-    isSystemUser = true;
-    group = "watchdog";
-  };
-  users.groups.watchdog = { };
-
   systemd.services.watchdog = {
     description = "Check the homelab from outside and push changes to ntfy";
     after = [ "network-online.target" ];
@@ -225,34 +180,6 @@ in
     };
   };
 
-  # ── Status page ──────────────────────────────────────────────────────────────
-  # Served from this VM, not through Pangolin, so it stays up when the house or
-  # the edge is down. DNS: a grey-cloud (DNS only) A record in Cloudflare,
-  # status.ericsharma.xyz → this VM's static IP; it overrides the wildcard that
-  # points at the Pangolin nodes. The sslip.io name needs no DNS of ours, so it
-  # still works if Cloudflare or the record is the thing that broke.
-  services.caddy = {
-    enable = true;
-    email = "contact@ericsharma.xyz";
-    virtualHosts."status.ericsharma.xyz, 136-108-91-145.sslip.io".extraConfig = ''
-      encode gzip
-      header {
-        X-Content-Type-Options nosniff
-        Referrer-Policy no-referrer
-        -Server
-      }
-      handle /status.json {
-        root * /var/lib/watchdog/public
-        header Cache-Control no-store
-        file_server
-      }
-      handle {
-        root * ${page}
-        file_server
-      }
-    '';
-  };
-
   # ── Nix ──────────────────────────────────────────────────────────────────────
   nix.settings.experimental-features = [
     "nix-command"
@@ -276,20 +203,15 @@ in
     memoryPercent = 100;
   };
 
-  # ── SSH and firewall ─────────────────────────────────────────────────────────
-  # GCP's firewall admits 22 from the home IP and IAP only, and 80/443 from
-  # anywhere (docs/services/watchdog.md). Deploys run as root from gmktec or
-  # trigkey.
+  # ── SSH ──────────────────────────────────────────────────────────────────────
+  # GCP's firewall admits 22 from the home IP and IAP only (docs/services/watchdog.md).
+  # Deploys run as root from gmktec or trigkey.
   # The GCE profile turns OS Login on. Its PAM account module refuses root
   # ("Access denied for user root by PAM account configuration"), so deploys
   # could not log in. Root keys come from this file instead.
   security.googleOsLogin.enable = lib.mkForce false;
   networking.firewall.enable = true;
-  networking.firewall.allowedTCPPorts = [
-    22
-    80 # ACME HTTP-01 and the redirect to HTTPS
-    443
-  ];
+  networking.firewall.allowedTCPPorts = [ 22 ];
   services.openssh.settings.PasswordAuthentication = false;
   users.users.root.openssh.authorizedKeys.keys = [
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO5VwnSo02kL3IXOVayB8NGXykpqML1aysXuxX5iLhjS trigkey"
