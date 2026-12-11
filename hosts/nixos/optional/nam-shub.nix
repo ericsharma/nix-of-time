@@ -3,6 +3,28 @@
 let
   checkout = "/home/eric/nam-shub";
   port = 4220;
+
+  # The calibre plugin "KFX Input" (John Howell, GPL-3). nam-shub uses only
+  # its kfxlib, to read the text of a Kindle highlight from the book file.
+  # The URL always gives the newest version; this hash pins 2.35.0. A new
+  # machine then fails to fetch it: update the hash.
+  kfxInput = pkgs.fetchzip {
+    url = "https://plugins.calibre-ebook.com/291290.zip";
+    hash = "sha256-kr7idFbMGJMU8CtTIBAgJWC/vAWkmYUHPyWq4OP/c40=";
+    stripRoot = false;
+  };
+  kindlePython = pkgs.python3.withPackages (p: [
+    p.lxml
+    p.pillow
+    p.pypdf
+    p.beautifulsoup4
+  ]);
+  # Exit 1 (skip the run) when the last run ended less than 5 minutes ago.
+  # When the MTP session closes, the Kindle resets and connects again, and
+  # udev starts the unit again.
+  kindleRanRecently = pkgs.writeShellScript "nam-shub-kindle-ran-recently" ''
+    [[ -z $(${pkgs.findutils}/bin/find data/kindle/last-run -mmin -5 2>/dev/null) ]]
+  '';
 in
 {
   # ── nam-shub (personal wisdom index) ─────────────────────────────────────────
@@ -118,6 +140,65 @@ in
       PrivateTmp = true;
       PrivateDevices = true;
       # The embed step calls m1-mini on the LAN.
+      RestrictAddressFamilies = [
+        "AF_INET"
+        "AF_INET6"
+        "AF_UNIX"
+      ];
+    };
+  };
+
+  # ── Kindle import ────────────────────────────────────────────────────────────
+  # Connect the Kindle to trigkey with USB and unlock it: udev starts the unit.
+  # Since April 2026 the Kindle does not update My Clippings.txt. It keeps
+  # each highlight as positions in an annotation database, with no text.
+  #   1. scripts/kindle-copy.sh, as root ("+"): MTP needs the USB device and
+  #      FUSE. It copies the database and the changed book files to data/kindle/.
+  #   2. scripts/kindle-annotations.py gets the text of each highlight (kfxlib).
+  #   3. import:kindle-annotations stores it. Then the vectors for new excerpts.
+  # The result: journalctl -u nam-shub-kindle, and the Import page of nam-shub.
+  services.udev.extraRules = ''
+    ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", ATTR{idVendor}=="1949", TAG+="systemd", ENV{SYSTEMD_WANTS}+="nam-shub-kindle.service"
+  '';
+
+  systemd.services.nam-shub-kindle = {
+    description = "nam-shub: import the highlights of a connected Kindle";
+    path = [
+      pkgs.util-linux
+      pkgs.coreutils
+      pkgs.findutils
+      pkgs.gnugrep
+    ];
+    environment = {
+      NS_DB_FILE = "${checkout}/data/nam-shub.db";
+      KFXLIB_DIR = "${kfxInput}";
+      NODE_NO_WARNINGS = "1";
+    };
+    serviceConfig = {
+      Type = "oneshot";
+      User = "eric";
+      Group = "users";
+      WorkingDirectory = checkout;
+      EnvironmentFile = config.sops.templates."nam-shub.env".path;
+      ExecCondition = "${kindleRanRecently}";
+      # The Kindle needs a few seconds after it connects before MTP answers.
+      ExecStartPre = "${pkgs.coreutils}/bin/sleep 5";
+      ExecStart = [
+        "+${pkgs.bash}/bin/bash scripts/kindle-copy.sh ${checkout}/data ${pkgs.go-mtpfs}/bin/go-mtpfs"
+        "${kindlePython}/bin/python3 -I scripts/kindle-annotations.py data/kindle data/kindle/annotations.json"
+        "${pkgs.nodejs_22}/bin/node apps/server/src/cli/import-kindle-annotations.ts data/kindle/annotations.json"
+        "-${pkgs.nodejs_22}/bin/node apps/server/src/cli/embed.ts"
+        "${pkgs.coreutils}/bin/touch data/kindle/last-run"
+      ];
+      TimeoutStartSec = "30min";
+
+      # The "+" step is not limited by these.
+      NoNewPrivileges = true;
+      ProtectSystem = "strict";
+      ProtectHome = "read-only";
+      ReadWritePaths = [ "${checkout}/data" ];
+      PrivateTmp = true;
+      PrivateDevices = true;
       RestrictAddressFamilies = [
         "AF_INET"
         "AF_INET6"
