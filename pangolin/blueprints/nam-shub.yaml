@@ -1,0 +1,22 @@
+public-resources:
+  nam-shub:
+    name: nam-shub
+    mode: http
+    full-domain: nam-shub.ericsharma.xyz
+    auth:
+      # nam-shub has no login of its own: the reads, the delete, and the
+      # Kindle import are open to anyone who reaches it. Never turn this off.
+      sso-enabled: true
+    rules:
+      # The capture API skips the Pangolin login. nam-shub checks its own
+      # client token (nsc_...) there, so the browser extension and the iOS
+      # share extension need only that token. A "*" segment matches zero or
+      # more segments, so this also matches "/api/capture".
+      - action: allow
+        match: path
+        value: /api/capture/*
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 127.0.0.1
+        port: 4220
+        method: http

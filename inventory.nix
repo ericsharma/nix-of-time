@@ -51,8 +51,8 @@
           port = 3010;
           name = "AdGuard Home";
         };
-        # hosts/nixos/optional/nam-shub.nix. Binds 127.0.0.1; no auth, so the
-        # LAN name is its only way in.
+        # hosts/nixos/optional/nam-shub.nix. Binds 127.0.0.1; no auth of its
+        # own. Away from home: nam-shub.ericsharma.xyz (Pangolin, SSO).
         nam-shub = {
           port = 4220;
           name = "nam-shub";
