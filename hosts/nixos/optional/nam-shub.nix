@@ -192,13 +192,14 @@ in
       ];
       TimeoutStartSec = "30min";
 
-      # The "+" step is not limited by these.
+      # The "+" step is not limited by these. No PrivateDevices: its device
+      # filter is on the cgroup of the whole unit, so the "+" step could then
+      # not open the USB device ("no MTP devices found").
       NoNewPrivileges = true;
       ProtectSystem = "strict";
       ProtectHome = "read-only";
       ReadWritePaths = [ "${checkout}/data" ];
       PrivateTmp = true;
-      PrivateDevices = true;
       RestrictAddressFamilies = [
         "AF_INET"
         "AF_INET6"
