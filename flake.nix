@@ -141,32 +141,31 @@
   };
 
   outputs =
-    {
+    inputs@{
       self,
       nixpkgs,
       nixpkgs-unstable,
       sops-nix,
       home-manager,
       nix-darwin,
-      pirousync,
-      p2poker-native,
       ace-typer,
-      belle-watson-studios,
-      ericsharma-xyz,
-      options-ledger,
-      polygon-dynamics,
-      dub-rip,
-      eternatv,
-      synths,
-      hermes-agent,
-      i-have-adhd,
-      etd,
       manymux,
       vpn-confinement,
+      ...
     }:
     let
       system = "x86_64-linux";
       pkgs = nixpkgs.legacyPackages.${system};
+      inherit (nixpkgs) lib;
+
+      inventory = import ./inventory.nix;
+
+      # Every module (NixOS, nix-darwin, home-manager) gets each flake input as
+      # an argument under its own name — `{ eternatv, synths, ... }:` — plus
+      # `inventory`. A new input is one edit: add it to `inputs` above.
+      specialArgs = inputs // {
+        inherit inventory;
+      };
 
       # Inject `pkgs.unstable.*` into every module's pkgs argument so any
       # service can reach into nixos-unstable for a single package without
@@ -195,132 +194,86 @@
         manymux = final.callPackage ./pkgs/manymux.nix { src = manymux; };
       };
 
-      commonModules = [
-        sops-nix.nixosModules.sops
+      # Shared by NixOS and nix-darwin hosts.
+      overlays = {
+        nixpkgs.overlays = [
+          unstableOverlay
+          localPackagesOverlay
+        ];
+      };
+
+      # One NixOS host. `home` is the home-manager entry for user eric, or null
+      # for a host without home-manager. `modules` go between the common
+      # modules and the host's own directory.
+      mkNixos =
         {
-          nixpkgs.overlays = [
-            unstableOverlay
-            localPackagesOverlay
-          ];
-        }
-      ];
-
-      inventory = import ./inventory.nix;
-
-      # A Pangolin node: lean on purpose, home = etd only (home/pangolin-node).
-      pangolinNode =
-        hostModule:
-        nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = { inherit etd; };
-          modules = commonModules ++ [
+          host,
+          home ? null,
+          modules ? [ ],
+        }:
+        lib.nixosSystem {
+          inherit system specialArgs;
+          modules = [
+            sops-nix.nixosModules.sops
+            overlays
+          ]
+          ++ lib.optionals (home != null) [
             home-manager.nixosModules.home-manager
             {
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
               home-manager.backupFileExtension = "backup";
-              home-manager.extraSpecialArgs = { inherit etd; };
-              home-manager.users.eric = import ./home/pangolin-node;
+              home-manager.extraSpecialArgs = specialArgs;
+              home-manager.users.eric = import home;
             }
-            hostModule
-          ];
+          ]
+          ++ modules
+          ++ [ host ];
         };
     in
     {
+      # Deploy commands: README.md#deploy.
       nixosConfigurations = {
-        # Apply with: sudo nixos-rebuild switch --flake .#trigkey
-        trigkey = nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = {
-            inherit
-              pirousync
-              p2poker-native
-              belle-watson-studios
-              ericsharma-xyz
-              options-ledger
-              polygon-dynamics
-              eternatv
-              synths
-              hermes-agent
-              inventory
-              ;
-          };
-          modules = commonModules ++ [
-            home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.backupFileExtension = "backup";
-              home-manager.extraSpecialArgs = { inherit i-have-adhd inventory etd; };
-              home-manager.users.eric = import ./home/trigkey;
-            }
-            ./hosts/nixos/trigkey
-          ];
+        trigkey = mkNixos {
+          host = ./hosts/nixos/trigkey;
+          home = ./home/trigkey;
         };
 
-        # docker-services Incus LXC container running on trigkey
-        # Deploy: nixos-rebuild switch --flake .#docker-services --target-host root@10.0.100.10 --build-host localhost
-        docker-services = nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = { inherit dub-rip inventory; };
-          modules = commonModules ++ [
-            ./hosts/nixos/docker-services
-          ];
-        };
+        # The Incus LXC on trigkey that runs the Docker stacks.
+        docker-services = mkNixos { host = ./hosts/nixos/docker-services; };
 
         # GMKtec mini PC (Ryzen 7 5825U, 32 GB, 1 TB). Imports an explicit
         # subset of hosts/nixos/optional/ — see hosts/nixos/gmktec/default.nix.
-        # Apply with: sudo nixos-rebuild switch --flake .#gmktec
-        gmktec = nixpkgs.lib.nixosSystem {
-          inherit system;
-          specialArgs = { inherit inventory; };
-          modules = commonModules ++ [
-            home-manager.nixosModules.home-manager
-            {
-              home-manager.useGlobalPkgs = true;
-              home-manager.useUserPackages = true;
-              home-manager.backupFileExtension = "backup";
-              home-manager.extraSpecialArgs = { inherit i-have-adhd etd; };
-              home-manager.users.eric = import ./home/gmktec;
-            }
-            vpn-confinement.nixosModules.default
-            ./hosts/nixos/gmktec
-          ];
+        gmktec = mkNixos {
+          host = ./hosts/nixos/gmktec;
+          home = ./home/gmktec;
+          modules = [ vpn-confinement.nixosModules.default ];
         };
 
         # RackNerd VPSs (1 vCPU, 1 GB, 20 GB, BIOS): the Pangolin nodes. Not on
         # the LAN; they read only secrets/pangolin.yaml. Installed in place over
-        # Ubuntu (docs/fleet/pangolin-nodes.md#reinstall).
-        # Apply with: nixos-rebuild switch --flake .#<host> --target-host root@<ip>
-        #   racknerd-pangolin  172.245.86.223  node 1, runs the stack
-        #   racknerd           198.46.199.125  node 2, spare until the cluster
-        racknerd-pangolin = pangolinNode ./hosts/nixos/racknerd-pangolin;
-        racknerd = pangolinNode ./hosts/nixos/racknerd;
-
-        # Future hosts:
-        # laptop = nixpkgs.lib.nixosSystem { ... modules = [ ./hosts/laptop ]; };
+        # Ubuntu (docs/fleet/pangolin-nodes.md#reinstall). home = etd only.
+        racknerd-pangolin = mkNixos {
+          host = ./hosts/nixos/racknerd-pangolin;
+          home = ./home/pangolin-node;
+        };
+        racknerd = mkNixos {
+          host = ./hosts/nixos/racknerd;
+          home = ./home/pangolin-node;
+        };
       };
 
-      # Apple Silicon hosts, built by nix-darwin. Same flake, same repo, same
-      # unstable overlay — but the module system is nix-darwin's, not NixOS's,
-      # so commonModules (which pulls in sops-nix.nixosModules.sops) is not
-      # reused here. Only the unstable overlay carries over.
-      # Apply with: darwin-rebuild switch --flake .#m1-mini
+      # Apple Silicon hosts, built by nix-darwin. Same specialArgs and overlays
+      # as the NixOS hosts, but nix-darwin's own sops module: the NixOS one
+      # (sops-nix.nixosModules.sops) does not evaluate under nix-darwin.
+      # Apply on the mini: darwin-rebuild switch --flake .#m1-mini
       darwinConfigurations = {
         m1-mini = nix-darwin.lib.darwinSystem {
           system = "aarch64-darwin";
-          specialArgs = { inherit inventory i-have-adhd etd; };
+          inherit specialArgs;
           modules = [
-            # nix-darwin's own sops module — *not* sops-nix.nixosModules.sops,
-            # which is what commonModules carries and which will not evaluate
-            # under this module system.
             sops-nix.darwinModules.sops
-            {
-              nixpkgs.overlays = [
-                unstableOverlay
-                localPackagesOverlay
-              ];
-            }
+            overlays
             ./hosts/darwin/m1-mini
           ];
         };
@@ -349,14 +302,10 @@
       };
 
       # `nix flake check` evaluates each host's toplevel — catches eval errors
-      # in any module before you `rebuild` against the live system.
-      checks.${system} = {
-        trigkey = self.nixosConfigurations.trigkey.config.system.build.toplevel;
-        docker-services = self.nixosConfigurations.docker-services.config.system.build.toplevel;
-        gmktec = self.nixosConfigurations.gmktec.config.system.build.toplevel;
-        racknerd = self.nixosConfigurations.racknerd.config.system.build.toplevel;
-        racknerd-pangolin = self.nixosConfigurations.racknerd-pangolin.config.system.build.toplevel;
-      };
+      # in any module before you deploy. Every NixOS host is a check.
+      checks.${system} = lib.mapAttrs (
+        _: host: host.config.system.build.toplevel
+      ) self.nixosConfigurations;
 
       # Only fires when `nix flake check` runs on aarch64-darwin (i.e. on the
       # mini itself). CI is Linux-only and skips this key.
