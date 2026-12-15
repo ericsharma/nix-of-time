@@ -16,10 +16,10 @@ your row when done.
 | 003 | [Stop the Incus LXC forwarding into LAN/tailnet/wg](003-incus-forward-isolation.md) | P1 | S | — | DONE (own nftables table; extraForwardRules were inert) |
 | 004 | [Drop Tailscale SSH on trigkey](004-tailscale-ssh.md) | P1 | S | — | DONE |
 | 005 | [Silent-failure fixes (launcher, tmpfiles, pg ordering, waits, sops edges, komodo)](005-silent-failure-fixes.md) | P2 | S | — | DONE (network-oneshot item deferred) |
-| 006 | [Every flake input reaches every module by name; `mkNixos` builds each host](006-flake-inputs-mknixos.md) | P1 | S | — | TODO |
+| 006 | [Every flake input reaches every module by name; `mkNixos` builds each host](006-flake-inputs-mknixos.md) | P1 | S | — | DONE (`5f7f5ae`; all 6 host system paths unchanged, re-verified by reviewer) |
 | 007 | [trigkey lists its modules by hand, like gmktec](007-trigkey-explicit-imports.md) | P1 | S | — | TODO |
 | 008 | [One `deploy [host…]` command for every NixOS host](008-deploy-command.md) | P1 | S | 006 | TODO |
-| 009 | [cargo-target-cap sees nested cargo target folders (~58 GB on trigkey)](009-cargo-target-cap-nested.md) | P1 | S | — | TODO |
+| 009 | [cargo-target-cap sees nested cargo target folders (~58 GB on trigkey)](009-cargo-target-cap-nested.md) | P1 | S | — | REJECTED: a p2poker problem, not a NixOS one (owner, 2026-12-15). Fix it in p2poker: one cargo workspace, one shared `target/` |
 | 010 | [Remove config that no longer does anything](010-remove-dead-weight.md) | P2 | S | 006 | TODO |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
@@ -29,7 +29,7 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJE
 - 001 and 005 touch `monitoring.nix` and `backup.nix` in different places; do them one after the other, not in parallel.
 - 008 needs 006: the `deploy` module reads `inventory`, which gmktec's home-manager gets only after 006.
 - 010 needs 006: after 006, the `dub-rip` input appears only in the `inputs` block.
-- 006, 007 and 009 are independent. 006 and 007 are pure refactors: each proves the system paths are unchanged (the advisor tested both on a copy at `e59c897`: identical).
+- 006 and 007 are independent. 006 and 007 are pure refactors: each proves the system paths are unchanged (the advisor tested both on a copy at `e59c897`: identical).
 - 010 Part F (delete the CE `pangolin.nix`) and Part C's `incus delete` need the operator's yes.
 
 ## Audited but not planned yet (next candidates)
