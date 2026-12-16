@@ -156,7 +156,8 @@ let
 
       load_errors() {
         local bad
-        bad=$(grep 'ERROR:' "$D/load.err" | grep -v 'does not exist' | grep -v 'current user cannot be dropped')
+        # The dump has CREATE ROLE postgres, which a fresh cluster already has.
+        bad=$(grep 'ERROR:' "$D/load.err" | grep -v 'does not exist' | grep -v 'current user cannot be dropped' | grep -v 'role "postgres" already exists')
         if [ -n "$bad" ]; then
           echo "$bad" | head -n 5
           return 1
@@ -195,9 +196,9 @@ let
       immich_sample() {
         local files=() args=() f n=0 bad=0 skipped=0
         mapfile -t files < <(restic ls latest --path /mnt/immich-data/immich --json \
-          | jq -r 'select(.struct_type == "node" and .type == "file") | .path' \
-          | grep '^/mnt/immich-data/immich/library/' | shuf -n 5)
-        [ "''${#files[@]}" -gt 0 ] || { echo "listing returned no library files"; return 1; }
+          | jq -r 'select(((.struct_type // .message_type) == "node") and .type == "file") | .path' \
+          | grep '^/mnt/immich-data/immich/upload/' | grep -v '/\.immich$' | shuf -n 5)
+        [ "''${#files[@]}" -gt 0 ] || { echo "listing returned no upload files"; return 1; }
         for f in "''${files[@]}"; do args+=(--include "$f"); done
         mkdir -m 700 "$D/immich"
         restic restore latest --path /mnt/immich-data/immich --target "$D/immich" "''${args[@]}" >/dev/null || return 1
