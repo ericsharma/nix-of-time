@@ -50,7 +50,7 @@ Docker stack in the LXC. Declare the secret in `hosts/nixos/docker-services/sops
 
 - **Add the secret value:** `sops secrets/secrets.yaml`. Shapes: [Secrets](secrets.md).
 - **Pin the image tag.** An unpinned tag turns every rebuild into a silent upgrade.
-- **Stateful LXC service:** first add the host data directory and an Incus disk device in `hosts/nixos/trigkey/containers.nix`, and `rebuild` trigkey.
+- **Stateful LXC service:** first add the host data directory and an Incus disk device in `hosts/nixos/trigkey/containers.nix`, and `deploy` trigkey.
 
 ## 3. Decide backup and exposure
 
@@ -63,7 +63,7 @@ Docker stack in the LXC. Declare the secret in `hosts/nixos/docker-services/sops
 git add hosts/          # the flake ignores untracked files
 nix fmt
 nix flake check
-rebuild                 # or rebuild-docker, or the gmktec command
+deploy                  # or deploy docker-services, or deploy gmktec
 ```
 
 Verify: `systemctl status podman-<name>` (Docker in the LXC: `docker-<name>`), then `curl -sI http://127.0.0.1:<port>`.

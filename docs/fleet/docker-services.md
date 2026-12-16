@@ -3,7 +3,7 @@
 A NixOS LXC in Incus on trigkey, with nested Docker. It exists so multi-container stacks can find each other by name through Docker's built-in DNS.
 
 ```bash
-rebuild-docker    # deploy; works from trigkey only
+deploy docker-services    # works from trigkey only
 ```
 
 | | |
@@ -33,8 +33,8 @@ A single container with no sidecar database belongs on Podman on trigkey instead
 
 Deploy trigkey **first**, or the container starts against a directory that doesn't exist.
 
-1. In `hosts/nixos/trigkey/containers.nix`, add the host data directory and the Incus disk device. Run `rebuild`.
-2. Add `hosts/nixos/docker-services/services/<svc>.nix`. Run `rebuild-docker`.
+1. In `hosts/nixos/trigkey/containers.nix`, add the host data directory and the Incus disk device. Run `deploy`.
+2. Add `hosts/nixos/docker-services/services/<svc>.nix`. Run `deploy docker-services`.
 
 ## How it works
 
@@ -48,6 +48,6 @@ Deploy trigkey **first**, or the container starts against a directory that doesn
 
 ## Notes
 
-- Sudo needs a password inside the LXC, but `rebuild-docker` connects as `root`, so deploys stay non-interactive.
+- Sudo needs a password inside the LXC, but `deploy docker-services` connects as `root`, so deploys stay non-interactive.
 - `/srv/docker-services` has its own restic job at 04:00. See [Backup and restore](../services/backup.md).
 - Pin every image. An unpinned tag turns a rebuild into a silent upgrade.

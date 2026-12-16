@@ -69,6 +69,6 @@ ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
 ```
 
 - Before trusting the last line, confirm GitHub's ed25519 fingerprint is `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU` ([published keys](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)).
-- Then put the new public key in `hosts/nixos/trigkey/default.nix` and `rebuild` trigkey.
+- Then put the new public key in `hosts/nixos/trigkey/default.nix` and `deploy` trigkey.
 
-`rebuild-docker` does not work from gmktec. `10.0.100.10` is on `incusbr0`, a bridge that exists only on trigkey.
+`deploy docker-services` does not work from gmktec. `10.0.100.10` is on `incusbr0`, a bridge that exists only on trigkey.

@@ -3,8 +3,8 @@
 The second machine: trigkey's backup target, the `/data` media library, local LLM inference, and remote play of a physical Switch.
 
 ```bash
-nixos-rebuild switch --flake .#gmktec --target-host eric@192.168.0.51 --sudo   # from trigkey
-rebuild                                                                        # on gmktec itself
+deploy gmktec    # from trigkey
+deploy           # on gmktec itself
 ```
 
 The `/gmktec` Claude Code skill covers operating it in detail.

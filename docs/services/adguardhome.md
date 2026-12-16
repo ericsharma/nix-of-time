@@ -25,7 +25,7 @@ AdGuard serves only the clients that these settings send to it. If you replace o
 
 ## Change blocklists or rules
 
-Edit `filters` or `user_rules` in the module. Then deploy **both** hosts (`rebuild` on trigkey, and the gmktec deploy command in `CLAUDE.md`). Rules that you add in the web UI are lost on the next restart, because Nix owns `user_rules`.
+Edit `filters` or `user_rules` in the module. Then deploy **both** hosts (`deploy` and `deploy gmktec`, both on trigkey). Rules that you add in the web UI are lost on the next restart, because Nix owns `user_rules`.
 
 To pause blocking for a short time, use **Disable protection** on the dashboard. Do it on both instances, because clients use either one.
 

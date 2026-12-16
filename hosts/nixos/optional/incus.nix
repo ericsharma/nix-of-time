@@ -18,7 +18,7 @@
   # else on this host. Not trustedInterfaces: that let the LXC, which runs
   # internet-facing containers, reach every port on trigkey (Postgres,
   # garage-webui). trigkey's own connections into the LXC (Newt,
-  # Prometheus, rebuild-docker) are outbound and need no rule.
+  # Prometheus, deploy docker-services) are outbound and need no rule.
   networking.firewall.interfaces.incusbr0 = {
     allowedUDPPorts = [
       53

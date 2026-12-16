@@ -3,7 +3,7 @@
 The anchor of the fleet. Most services, all three runtime tiers, and the `docker-services` LXC run here.
 
 ```bash
-rebuild                                      # deploy
+deploy                                       # deploy
 sudo nixos-rebuild test --flake .#trigkey    # try it without changing the boot default
 ```
 
@@ -16,7 +16,7 @@ sudo nixos-rebuild test --flake .#trigkey    # try it without changing the boot 
 
 ## Rules
 
-- **`git add` new `.nix` files before `rebuild`.** The flake skips untracked modules without any error.
+- **`git add` new `.nix` files before `deploy`.** The flake skips untracked modules without any error.
 - **trigkey imports all of `hosts/nixos/optional/`.** Never copy that import block to another host.
 - **Editing `optional/` can change gmktec too.** If gmktec imports the module, deploy both.
 - **Machine-agnostic services go in `optional/`**, even if only trigkey runs them. Hardware- or storage-bound ones (Immich, Garage, backup, the Incus launcher) go in `hosts/nixos/trigkey/`.

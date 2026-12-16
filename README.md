@@ -6,11 +6,11 @@ NixOS configuration for a self-hosted homelab: two mini PCs, one LXC, ~35 servic
 
 ## Deploy
 
-| Host | Run |
-|------|-----|
-| trigkey | `rebuild` |
-| docker-services | `rebuild-docker` (from trigkey only) |
-| gmktec | `nixos-rebuild switch --flake .#gmktec --target-host eric@192.168.0.51 --sudo` |
+```bash
+deploy                     # this machine
+deploy gmktec              # another host, over ssh (targets: inventory.nix)
+deploy all                 # every NixOS host; run on trigkey
+```
 
 Try a change on trigkey without changing the boot default: `sudo nixos-rebuild test --flake .#trigkey`
 

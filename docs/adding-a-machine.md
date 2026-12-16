@@ -152,13 +152,9 @@ tar czf - --exclude=result --exclude=graphify-out --exclude=.direnv --exclude=.c
 ssh eric@<ip> 'cd ~/nixos-config && sudo nixos-rebuild switch --flake .#<name>'
 ```
 
-After this, `rebuild` works on the host (`programs.nh.flake` points at `~/nixos-config`). Later deploys from trigkey need no copy:
+After this, `deploy` works on the host. Add the host to `deployTargets` in `inventory.nix`. Later deploys from trigkey: `deploy <name>`.
 
-```bash
-nixos-rebuild switch --flake .#<name> --target-host eric@<ip> --sudo
-```
-
-Run `rebuild` on trigkey last. That applies the `inventory.nix` change and adds the scrape targets.
+Run `deploy` on trigkey last. That applies the `inventory.nix` change and adds the scrape targets.
 
 ## Check
 

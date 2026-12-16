@@ -3,8 +3,8 @@
 The public edge: two RackNerd VPSs for the [Pangolin](../services/pangolin.md) stack. Not on the LAN. Only node 1 runs the stack until the cluster (Enterprise Edition + PostgreSQL + Redis); then each public name gets a second A record for node 2.
 
 ```bash
-nixos-rebuild switch --flake .#racknerd-pangolin --target-host root@172.245.86.223   # node 1, from trigkey
-nixos-rebuild switch --flake .#racknerd --target-host root@198.46.199.125            # node 2
+deploy racknerd-pangolin   # node 1, from trigkey
+deploy racknerd            # node 2
 etd-ssh racknerd-pangolin '<command>'                                                # a shell command, no ssh key needed
 ```
 

@@ -4,18 +4,25 @@ Conventions for working in this repo. Depth lives in `docs/`.
 
 ## Deploy what you touched
 
+`deploy` switches this machine. `deploy <host>...` deploys other hosts over
+ssh; `deploy all` does every NixOS host (run it on trigkey). Hosts and
+addresses: `deployTargets` in `inventory.nix`. m1-mini deploys itself:
+`darwin-rebuild switch --flake .#m1-mini`.
+
 | Touched | Run |
 |---------|-----|
-| `hosts/nixos/trigkey/`, `hosts/nixos/common/`, `inventory.nix` | `rebuild` |
-| `hosts/nixos/optional/` | `rebuild`, plus gmktec if it imports the changed module |
-| `hosts/nixos/docker-services/` | `rebuild-docker` (works from trigkey only) |
-| `hosts/nixos/gmktec/` | `nixos-rebuild switch --flake .#gmktec --target-host eric@192.168.0.51 --sudo` |
-| New stateful docker-services service | `rebuild` first (host dir + Incus disk mount in `hosts/nixos/trigkey/containers.nix`), then `rebuild-docker` |
-| `flake.lock` | Every host that uses the changed input. `ace-typer`: gmktec, plus trigkey while NXBT is on. `nixpkgs`: all three |
+| `hosts/nixos/trigkey/`, `hosts/nixos/common/`, `home/` | `deploy` on trigkey, plus `deploy gmktec` for `common/` and `home/common/` |
+| `inventory.nix` | `deploy` and `deploy gmktec` |
+| `hosts/nixos/optional/` | `deploy`, plus `deploy gmktec` if gmktec imports the changed module |
+| `hosts/nixos/docker-services/` | `deploy docker-services` |
+| `hosts/nixos/gmktec/` | `deploy gmktec` |
+| `hosts/nixos/pangolin-node/`, `hosts/nixos/racknerd*/` | `deploy racknerd-pangolin racknerd` |
+| New stateful docker-services service | `deploy trigkey docker-services`, in that order (host dir + Incus disk mount first) |
+| `flake.lock` | Every host that uses the changed input. `nixpkgs`: `deploy all`. `ace-typer`: gmktec, plus trigkey while NXBT is on |
 
 - `trigkey`, `docker-services`, and `gmktec` are separate `nixosConfigurations`. Editing one changes nothing elsewhere until you deploy it.
 - `git add` new files before building. The flake ignores untracked files.
-- Sudo is passwordless for `eric` on trigkey and gmktec. Run `rebuild`, `nh os switch`, `systemctl`, `journalctl` directly. `rebuild-docker` reaches the LXC as `root@10.0.100.10`, so it is non-interactive too.
+- Sudo is passwordless for `eric` on trigkey and gmktec, so `deploy`, `systemctl` and `journalctl` run non-interactively.
 
 ## Where a service goes
 

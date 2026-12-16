@@ -4,9 +4,9 @@ One flake builds three NixOS systems. Each deploys on its own, so a change to on
 
 | Host | Address | What it is | Deploy |
 |------|---------|------------|--------|
-| `trigkey` | 192.168.0.202 | Trigkey mini PC. Most services. | `rebuild` |
-| `docker-services` | 10.0.100.10 | NixOS LXC in Incus on trigkey. Docker stacks. | `rebuild-docker` |
-| `gmktec` | 192.168.0.51 | GMKtec mini PC. Backup target, media library, inference. | `nixos-rebuild switch --flake .#gmktec --target-host eric@192.168.0.51 --sudo` |
+| `trigkey` | 192.168.0.202 | Trigkey mini PC. Most services. | `deploy` |
+| `docker-services` | 10.0.100.10 | NixOS LXC in Incus on trigkey. Docker stacks. | `deploy docker-services` |
+| `gmktec` | 192.168.0.51 | GMKtec mini PC. Backup target, media library, inference. | `deploy gmktec` |
 
 The same flake also builds `m1-mini`, a nix-darwin host in `hosts/darwin/`.
 
