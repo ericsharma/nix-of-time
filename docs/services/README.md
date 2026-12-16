@@ -105,4 +105,4 @@ Sonarr and Radarr **move** finished downloads into the library (nothing seeds). 
 
 | Service | What | Port | Module | Data |
 |---------|------|------|--------|------|
-| [Pangolin](pangolin.md) | Reverse proxy + tunnel server (Gerbil, Traefik) for every public service, on racknerd-pangolin | 80, 443, 5432, UDP 443, 51820, 21820 | `pangolin-node/pangolin.nix` | `/var/lib/pangolin/` |
+| [Pangolin](pangolin.md) | Reverse proxy + tunnel server (Gerbil, Traefik) for every public service, EE cluster on both nodes | 80, 443, UDP 443, 51820, 21820 | `pangolin-node/cluster.nix` | `/var/lib/pangolin-cluster/`, DB on trigkey |

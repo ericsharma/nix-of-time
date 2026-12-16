@@ -77,7 +77,7 @@ Rollback: `nixos-rebuild` node 2 back to the spare config; delete the 2 DNS reco
 ## Phase D — clean up, 1 h
 
 1. PostgreSQL dump on a timer into trigkey's restic set.
-2. Remove `pangolin.nix` (CE) and SQLite notes; `docs/services/pangolin.md` describes the cluster; `docs/fleet/pangolin-nodes.md` updated.
+2. Remove `pangolin.nix` (CE) and SQLite notes; `docs/services/pangolin.md` describes the cluster; `docs/fleet/pangolin-nodes.md` updated. — module removed by plans/010 (docs rewrite still open)
 3. Delete `/old-root` on both nodes.
 
 ## Owner actions, in order of need

@@ -5,7 +5,7 @@
 
 # Base for the RackNerd VPSs that are (or will be) Pangolin nodes: the public
 # edge. Not on the LAN and not homelab peers — see docs/fleet/pangolin-nodes.md.
-# The stack itself is ./pangolin.nix, imported by the host that runs it.
+# The stack itself is ./cluster.nix, imported by each node.
 {
   imports = [
     ../common

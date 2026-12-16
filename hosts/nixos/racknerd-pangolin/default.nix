@@ -1,8 +1,8 @@
 { ... }:
 
 # Pangolin node 1 (172.245.86.223): every public DNS record points here.
-# A cluster node since 2026-10-27; the CE data it ran on until then is kept
-# in /var/lib/pangolin (rollback: import ../pangolin-node/pangolin.nix again).
+# A cluster node since 2026-10-27. The CE data from before is still in
+# /var/lib/pangolin; the CE module is in git history (before plan 010).
 {
   imports = [
     ./hardware-configuration.nix

@@ -363,7 +363,7 @@ in
         sleep 2
       done
     '';
-    # Same stale-UDP problem as the CE node (pangolin.nix).
+    # Stale conntrack entries for the WireGuard ports outlive a restart; drop them.
     postStart = ''
       ${pkgs.conntrack-tools}/bin/conntrack -D -p udp --orig-port-dst 51820 || true
       ${pkgs.conntrack-tools}/bin/conntrack -D -p udp --orig-port-dst 21820 || true

@@ -4,11 +4,11 @@ Reverse proxy and tunnel server for every public service. Newt on trigkey and gm
 
 | | |
 |---|---|
-| Host | racknerd-pangolin, `172.245.86.223` ([Pangolin nodes](../fleet/pangolin-nodes.md)) |
+| Host | racknerd-pangolin `172.245.86.223` and racknerd `198.46.199.125` ([Pangolin nodes](../fleet/pangolin-nodes.md)) |
 | Dashboard | <https://pangolin.ericsharma.xyz> |
-| Module | `hosts/nixos/pangolin-node/pangolin.nix` |
-| Edition | Community (`fosrl/pangolin:<version>`) |
-| Data | `/var/lib/pangolin`: `db/db.sqlite`, `key` (Gerbil WireGuard key), `letsencrypt/` |
+| Module | `hosts/nixos/pangolin-node/cluster.nix` (both nodes) |
+| Edition | Enterprise, two-node cluster ([plan](../plans/pangolin-cluster.md)) |
+| Data | PostgreSQL + Valkey on trigkey over wg-pangolin (`hosts/nixos/trigkey/pangolin-db.nix`); per node `/var/lib/pangolin-cluster` |
 | Secrets | `secrets/pangolin.yaml`: `pangolin.env` (`SERVER_SECRET`), `traefik.env` (`CLOUDFLARE_DNS_API_TOKEN`) |
 
 ## Use
