@@ -25,7 +25,7 @@ sudo nixos-rebuild test --flake .#trigkey    # try it without changing the boot 
 ## Tiers on this host
 
 1. **Native:** Immich, Vaultwarden, Garage, Home Assistant, Prometheus, Grafana, Syncthing, TapMap, Jellyfin, Icecast, EternaTV.
-2. **Podman:** Kavita, Memos, Multi-Scrobbler, Termix, WhisperX, PiroueSync, Dreeve, Networking Tools, Ladder, FlareSolverr.
+2. **Podman:** Kavita, Memos, Multi-Scrobbler, Termix, WhisperX, PiroueSync, Dreeve, Networking Tools.
 3. **Docker in the LXC:** see [docker-services](docker-services.md).
 
 To choose a tier: [Architecture](../architecture.md#when-to-use-which).

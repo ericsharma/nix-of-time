@@ -26,7 +26,7 @@ No NixOS change is needed. Newt dials out to `https://pangolin.ericsharma.xyz`, 
 | trigkey | `hosts/nixos/trigkey/newt.nix` | `newt/env` |
 | gmktec | `hosts/nixos/gmktec/newt.nix` | `newt-gmktec/env` |
 
-**Never publish a service that has no login.** SABnzbd, Prowlarr, Sonarr, Radarr, Ladder, and FlareSolverr have none. The only thing keeping them private is that no Pangolin route exists.
+**Never publish a service that has no login.** SABnzbd, Prowlarr, Sonarr, and Radarr have none. The only thing keeping them private is that no Pangolin route exists.
 
 ### Public routes
 
@@ -107,8 +107,6 @@ The key is the mDNS name, so keep it a slug. `name` is only the dashboard label.
 | `papra.local` | gmktec | 1221 | Papra |
 | `gmktec.adguard.local` | gmktec | 3010 | AdGuard Home web UI (secondary) |
 | `trigkey.finance.local` | trigkey | 5174 | local-finance dev server, started by hand |
-| `ladder.local` | trigkey | 4210 | Ladder |
-| `flaresolverr.local` | trigkey | 8191 | FlareSolverr |
 | `adguard.local` | trigkey | 3010 | AdGuard Home web UI |
 | `nam-shub.local` | trigkey | 4220 | nam-shub wisdom index |
 | `resume.local` | trigkey | 4208 | ericsharma.xyz personal site |

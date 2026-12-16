@@ -32,19 +32,6 @@
           port = 5174;
           name = "Local Finance (trigkey)";
         };
-        # hosts/nixos/optional/ladder.nix. The container binds 127.0.0.1 only;
-        # this alias is what puts it on the LAN, via the portless proxy.
-        ladder = {
-          port = 4210;
-          name = "Ladder";
-        };
-        # hosts/nixos/optional/flaresolverr.nix. No UI — the root path answers a
-        # JSON readiness line, which is enough for the probe and for a manual
-        # check that it is alive.
-        flaresolverr = {
-          port = 8191;
-          name = "FlareSolverr";
-        };
         # hosts/nixos/optional/adguardhome.nix. The web UI binds 127.0.0.1;
         # DNS itself is on :53 and needs no alias.
         adguard = {

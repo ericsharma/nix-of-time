@@ -33,8 +33,8 @@ in
   # it through the Tailscale admin console (DNS → nameserver 100.73.1.39).
   # See docs/services/adguardhome.md.
   #
-  # The web UI has no login. It is LAN-only through portless, the same tier as
-  # Ladder. Anyone on the LAN can pause blocking; nothing more.
+  # The web UI has no login. It is LAN-only through portless. Anyone on the
+  # LAN can pause blocking; nothing more.
 
   services.adguardhome = {
     enable = true;

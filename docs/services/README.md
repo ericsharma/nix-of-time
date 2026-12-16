@@ -47,8 +47,6 @@ Host pages: [trigkey](../fleet/trigkey.md) · [gmktec](../fleet/gmktec.md) · [d
 |---------|------|------|--------|------|
 | [Dreeve](https://github.com/dreeveapp/dreeve) | Activity analytics; pulls Endurain files every 15 min | 7080 | `optional/dreeve.nix` | `/srv/strava/` |
 | [Kavita](https://www.kavitareader.com/) | Books, manga, comics | 5000 | `optional/kavita.nix` | `/srv/kavita/` |
-| [Ladder](ladder.md) | Paywall-stripping proxy, `ladder.local`, no auth | 4210 | `optional/ladder.nix` | stateless |
-| [FlareSolverr](ladder.md) | Cloudflare solver for Ladder, no auth | 8191 | `optional/flaresolverr.nix` | stateless |
 | [Memos](https://www.usememos.com/) | Notes (SQLite) | 5230 | `optional/memos.nix` | `/srv/memos` |
 | [Multi-Scrobbler](https://github.com/FoxxMD/multi-scrobbler) | Scrobble aggregator | 9078 | `optional/scrobbler.nix` | `/srv/multi-scrobbler/` |
 | [Networking Tools](https://github.com/Lissy93/networking-toolbox) | DNS, ping, traceroute in a browser | 3069 | `optional/networking-tools.nix` | — |
