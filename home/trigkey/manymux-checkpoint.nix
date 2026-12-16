@@ -45,7 +45,11 @@ let
   };
   restore = pkgs.writeShellApplication {
     name = "manymux-restore";
-    runtimeInputs = [ pkgs.manymux ];
+    runtimeInputs = [
+      pkgs.manymux
+      pkgs.coreutils
+      pkgs.gnugrep
+    ];
     text = ''
       # The node and etd (for the other machines) may still be starting.
       for _ in $(seq 30); do
@@ -57,7 +61,27 @@ let
         sleep 1
       done
       mm checkpoint show
-      mm checkpoint restore
+      # One machine at a time. Only trigkey's own sessions decide success: a
+      # laptop that sleeps used to fail the whole unit on every boot and every
+      # deploy (2026-12). Another machine gets three tries a minute apart, so
+      # after a power cut gmktec has time to come up, then a warning.
+      status=0
+      mapfile -t hosts < <(grep -oP '^host = "\K[^"]+' "$HOME/.config/manymux/checkpoint.toml" | sort -u)
+      for host in "''${hosts[@]}"; do
+        if [ "$host" = trigkey ]; then
+          mm checkpoint restore --host trigkey || status=1
+          continue
+        fi
+        for try in 1 2 3; do
+          mm checkpoint restore --host "$host" && break
+          if [ "$try" = 3 ]; then
+            echo "warning: $host not reachable, its sessions were not restored. Later: mm checkpoint restore --host $host"
+          else
+            sleep 60
+          fi
+        done
+      done
+      exit "$status"
     '';
   };
   # The units reach the other machines through etd (etd-ssh), not ssh.
