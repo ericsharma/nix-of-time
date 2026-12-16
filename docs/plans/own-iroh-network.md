@@ -15,8 +15,8 @@ Started 2026-12-16. Goal: every machine and the phone reach each other over etd 
 | # | What | Where | Size | Status |
 |---|------|-------|------|--------|
 | 1a | iroh-relay on both nodes: own Let's Encrypt cert (Cloudflare DNS-01), HTTPS :3341, QUIC address discovery UDP :7842 | nixos-config `pangolin-node/iroh-relay.nix` | 2 h | done 2026-12-16: both serve HTTPS with Let's Encrypt certs (to 2027-03-16) |
-| 1b | DNS: `relay1`/`relay2` A records (owner's yes needed: public DNS) | Cloudflare | 5 min | todo |
-| 1c | etd on every machine and the app on the relays, one machine at a time | `home/optional/etd.nix`, m1-mini launchd, MacBook `etd install`, E.T. | 1 h | todo |
+| 1b | DNS: `relay1`/`relay2` A records, not proxied, TTL 300 | Cloudflare (API, from node 1: the token works only from the nodes' IPs) | 5 min | done 2026-12-16 |
+| 1c | etd on every machine and the app on the relays, one machine at a time. First: the iPhone and iPad run an E.T. build from 2026-11-07 or later (et-ios `e2fc4ec`, etd v0.0.26); older builds cannot read a network document with relays. Machines: all on etd 0.0.26 except the MacBook Air (not checked: asleep) | `home/optional/etd.nix`, m1-mini launchd, MacBook `etd install`, E.T. | 1 h | todo |
 | 2 | LAN web access from the phone: E.T. gets an in-app browser whose traffic goes through an in-app proxy, over iroh, to etd, which opens the connection on its LAN. etd forwards only to targets its owner allows | etd + et-ios (own PLAN there) | 4–5 days | todo |
 | 3 | Remove Tailscale: module, `tailscale0` firewall rules, AdGuard's tailnet address, the sops key, docs; delete the devices in the admin console | nixos-config | 1 h | todo |
 | 4 | Later: relay access for network members only (iroh-relay `access = http`, answered by etd) | etd + nodes | 1 day | idea |
