@@ -127,4 +127,16 @@
   # installed in prerouting only, so it does not apply to a request a host
   # makes to itself.
   portlessPort = 1355;
+
+  # Where `deploy <host>` (home/common/deploy.nix) sends each
+  # nixosConfiguration. null: deploy only on the host itself — trigkey does
+  # not trust pushed closures. A user other than root gets --sudo.
+  # Not in `hosts` above on purpose: monitoring.nix scrapes every entry there.
+  deployTargets = {
+    trigkey = null;
+    docker-services = "root@10.0.100.10";
+    gmktec = "eric@192.168.0.51";
+    racknerd-pangolin = "root@172.245.86.223";
+    racknerd = "root@198.46.199.125";
+  };
 }

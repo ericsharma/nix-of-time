@@ -45,10 +45,6 @@
     '';
 
     shellAliases = {
-      # NixOS management (nh = Nix Helper; shows nvd diff before activation)
-      rebuild = "nh os switch";
-      rebuild-docker = "nixos-rebuild switch --flake ~/nixos-config#docker-services --target-host root@10.0.100.10";
-
       # Common shortcuts (ls/ll/la/lt are aliased to eza by programs.eza)
       cat = "bat";
 

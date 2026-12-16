@@ -5,6 +5,7 @@
     ./packages.nix
     ./git.nix
     ./shell.nix
+    ./deploy.nix
     ./nano.nix
     ./prompt.nix
     ./tmux.nix
