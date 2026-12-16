@@ -90,10 +90,6 @@ in
   # ── Instances ─────────────────────────────────────────────────────────────
   systemd.services = lib.mkMerge [
     (mkInstance {
-      name = "alpine";
-      image = "images:alpine/edge";
-    })
-    (mkInstance {
       name = "docker-services";
       image = "images:nixos/25.11";
       extraArgs = "-c security.nesting=true";

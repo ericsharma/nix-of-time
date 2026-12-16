@@ -12,9 +12,6 @@
   # Incus requires nftables (not iptables)
   networking.nftables.enable = true;
 
-  # KVM support for VMs (kvm-amd already loaded in hardware-configuration.nix)
-  virtualisation.libvirtd.enable = true;
-
   users.users.eric.extraGroups = [ "incus-admin" ];
 
   # The LXC gets DHCP and DNS from Incus's dnsmasq on the bridge, and nothing
