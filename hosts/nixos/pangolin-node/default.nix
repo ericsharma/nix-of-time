@@ -11,6 +11,7 @@
   imports = [
     ../common
     ../optional/wg-pangolin.nix # cluster network to trigkey and the other node
+    ./iroh-relay.nix # etd's own relay: relay1/relay2.ericsharma.xyz, HTTPS :3341, UDP :7842
   ];
 
   # ── Secrets ──────────────────────────────────────────────────────────────────

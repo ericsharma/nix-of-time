@@ -1,32 +1,8 @@
 { pkgs, ... }:
 
 let
-  # nixpkgs has iroh-relay 1.3.0 (unstable); the p2poker clients use iroh 1.4,
-  # so build the matching relay from the upstream tag. First build with a new
-  # version: set cargoHash = lib.fakeHash, then copy the "got:" hash.
-  iroh-relay = pkgs.rustPlatform.buildRustPackage rec {
-    pname = "iroh-relay";
-    version = "1.4.0";
-
-    src = pkgs.fetchFromGitHub {
-      owner = "n0-computer";
-      repo = "iroh";
-      rev = "v${version}";
-      hash = "sha256-m2U3jtIsBWV2zp2myudCQ3PN/tDMWTlDfhEeELHRDPc=";
-    };
-
-    cargoHash = "sha256-hlf/DNoWrxWdPccDpIGP3LY+RphJJXX94EXGhCblRn4=";
-
-    buildFeatures = [ "server" ];
-    cargoBuildFlags = [
-      "--bin"
-      "iroh-relay"
-    ];
-    nativeBuildInputs = [ pkgs.lld ];
-    # Tests need network access, which the build sandbox does not have.
-    doCheck = false;
-  };
-
+  # Built in pkgs/iroh-relay.nix, shared with the etd relays on the Pangolin nodes.
+  inherit (pkgs) iroh-relay;
   config = (pkgs.formats.toml { }).generate "iroh-relay.toml" {
     enable_relay = true;
     # Plain HTTP: Pangolin terminates TLS and forwards the WebSocket upgrade.
