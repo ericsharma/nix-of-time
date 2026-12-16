@@ -89,7 +89,9 @@ Air quality history starts 2026-05-23; ten earlier weeks were lost and the cause
 
 ## Alert groups
 
-All in folder `alerts`, sent to Home Assistant: `storage`, `backups`, `units`, and `security` ([security checks](nuclei.md)).
+All in folder `alerts`, sent to Home Assistant: `storage`, `backups`, `units`, `pangolin` (the two nodes and the daily route check, [Pangolin](pangolin.md)), and `security` ([security checks](nuclei.md)).
+
+In a summary, name a label as `{{ index .Labels "name" }}`. `{{ $$labels.name }}` does not render: Grafana keeps the `$$`.
 
 ## Trap: pinned datasource uids
 

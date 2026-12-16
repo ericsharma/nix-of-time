@@ -22,6 +22,7 @@ Both: KVM, 1 vCPU, BIOS boot, 957 MB + zram + 1 GB swap partition, 20 GB virtio 
 |---------|------|---------|
 | [Pangolin](../services/pangolin.md) + Gerbil + Traefik (node 1) | 80, 443 (TCP+UDP), 5432, 51820/udp, 21820/udp | Reverse proxy and tunnels for every public service |
 | etd + manymux node | — | E.T. app and `etd-ssh` reach the box |
+| node_exporter | 9100 on the `wg-pangolin` address only | trigkey's Prometheus scrapes it (job `node`); alerts in group `pangolin` |
 
 ## How they differ from the other hosts
 

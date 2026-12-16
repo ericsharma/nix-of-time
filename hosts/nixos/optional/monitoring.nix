@@ -119,6 +119,11 @@ let
       ];
     };
 
+  # Summaries name labels as {{ index .Labels \"name\" }}, never {{ $labels.name }}.
+  # Grafana does not turn $$ back into $ in provisioned rules, so "$$labels"
+  # broke every summary that used it ("bad character U+0024", 8,998 times in
+  # the 30 days to 2026-12-16), and a single $ is not safe from Nix either.
+  #
   # A trigkey backup alert: fires while the query returns a value above 0.
   # "No data" means healthy here — each query below returns nothing when all
   # is well — so noDataState is OK. Multi-dimensional: one alert per series,
@@ -871,7 +876,7 @@ in
                   expr = "node_systemd_unit_state{instance=~\"trigkey|gmktec\",name=~\"restic-(backups-.+|offsite)[.]service\",state=\"failed\"}";
                   forDuration = "0s";
                   # $$ escapes the $ from Grafana's env-var expansion of provisioning files.
-                  summary = "{{ $$labels.name }} failed on {{ $$labels.instance }}. Read: journalctl -u {{ $$labels.name }}";
+                  summary = "{{ index .Labels \"name\" }} failed on {{ index .Labels \"instance\" }}. Read: journalctl -u {{ index .Labels \"name\" }}";
                 })
                 # A missing disk does not fail restic-backups-immich: the
                 # unit requires the mount, so its start is cancelled and it
@@ -893,7 +898,7 @@ in
                   title = "trigkey restic backup is stale";
                   expr = "time() - restic_last_success_timestamp_seconds{instance=~\"trigkey|gmktec\"} > 36 * 3600";
                   forDuration = "30m";
-                  summary = "restic job {{ $$labels.exported_job }} has not succeeded on {{ $$labels.instance }} for over 36 h.";
+                  summary = "restic job {{ index .Labels \"exported_job\" }} has not succeeded on {{ index .Labels \"instance\" }} for over 36 h.";
                 })
               ];
             }
@@ -911,7 +916,7 @@ in
                     title = "systemd unit failed";
                     expr = "node_systemd_unit_state{state=\"failed\",name!~\"restic-(backups-.+|offsite)[.]service\"} == 1"; # restic has its own critical rule
                     forDuration = "15m";
-                    summary = "{{ $$labels.name }} is failed on {{ $$labels.instance }}. Read: journalctl -u {{ $$labels.name }}";
+                    summary = "{{ index .Labels \"name\" }} is failed on {{ index .Labels \"instance\" }}. Read: journalctl -u {{ index .Labels \"name\" }}";
                   })
                   // {
                     ruleGroup = "units";
@@ -961,7 +966,7 @@ in
                     # 1 while the scrape fails, 0 while it works.
                     expr = "1 - up{job=\"node\",instance=~\"racknerd|racknerd-pangolin\"}";
                     forDuration = "10m";
-                    summary = "Prometheus cannot reach {{ $$labels.instance }} over wg-pangolin. Either the node is down (its half of the public traffic fails) or the WireGuard link is. Check: ssh root@<node> systemctl status wireguard-wg-pangolin podman-pangolin";
+                    summary = "Prometheus cannot reach {{ index .Labels \"instance\" }} over wg-pangolin. Either the node is down (its half of the public traffic fails) or the WireGuard link is. On that node: systemctl status wireguard-wg-pangolin podman-pangolin";
                   })
                   // {
                     ruleGroup = "pangolin";
@@ -974,7 +979,7 @@ in
                     title = "Pangolin route problem";
                     expr = "pangolin_route_problem == 1";
                     forDuration = "0s";
-                    summary = "{{ $$labels.host }}: {{ $$labels.kind }}. Run pangolin/check.sh on trigkey, then fix the route or its file with /pangolin-expose.";
+                    summary = "{{ index .Labels \"host\" }}: {{ index .Labels \"kind\" }}. Run pangolin/check.sh on trigkey, then fix the route or its file with /pangolin-expose.";
                   })
                   // {
                     ruleGroup = "pangolin";
@@ -1010,7 +1015,7 @@ in
                     title = "Pangolin SSO not enforced";
                     expr = "pangolin_sso_enforced == 0";
                     forDuration = "10m";
-                    summary = "{{ $$labels.host }} answers anonymous requests (HTTP {{ $$labels.code }}) although its Pangolin policy has SSO on. Check the badger middleware on both nodes.";
+                    summary = "{{ index .Labels \"host\" }} answers anonymous requests (HTTP {{ index .Labels \"code\" }}) although its Pangolin policy has SSO on. Check the badger middleware on both nodes.";
                   })
                   // {
                     ruleGroup = "security";
@@ -1022,7 +1027,7 @@ in
                     title = "Nuclei finding";
                     expr = "nuclei_finding{severity=~\"medium|high|critical\"} == 1";
                     forDuration = "0s";
-                    summary = "{{ $$labels.template }} ({{ $$labels.severity }}) on {{ $$labels.host }}. Triage: docs/services/nuclei.md";
+                    summary = "{{ index .Labels \"template\" }} ({{ index .Labels \"severity\" }}) on {{ index .Labels \"host\" }}. Triage: docs/services/nuclei.md";
                   })
                   // {
                     ruleGroup = "security";
