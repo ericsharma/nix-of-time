@@ -1,4 +1,5 @@
 {
+  config,
   lib,
   ...
 }:
@@ -40,6 +41,27 @@
 
   networking.firewall.enable = true;
   networking.firewall.allowedTCPPorts = [ 22 ];
+
+  # ── Metrics ──────────────────────────────────────────────────────────────────
+  # node_exporter for trigkey's Prometheus (job "node", alerts in
+  # optional/monitoring.nix, group "pangolin"). It listens on this node's
+  # wg-pangolin address only, and the firewall admits :9100 on that interface
+  # only, so the public internet never reaches it. The systemd collector feeds
+  # the "systemd unit failed" alert (podman-pangolin, gerbil, traefik).
+  services.prometheus.exporters.node = {
+    enable = true;
+    listenAddress = lib.head (
+      lib.splitString "/" (lib.head config.networking.wireguard.interfaces.wg-pangolin.ips)
+    );
+    port = 9100;
+    enabledCollectors = [ "systemd" ];
+  };
+  # The address exists only once the WireGuard interface is up.
+  systemd.services.prometheus-node-exporter = {
+    after = [ "wireguard-wg-pangolin.service" ];
+    requires = [ "wireguard-wg-pangolin.service" ];
+  };
+  networking.firewall.interfaces.wg-pangolin.allowedTCPPorts = [ 9100 ];
 
   # ── SSH ──────────────────────────────────────────────────────────────────────
   # Deploys run as root from trigkey (nixos-rebuild --target-host root@…), key

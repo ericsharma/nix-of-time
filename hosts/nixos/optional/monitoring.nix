@@ -330,6 +330,20 @@ let
       }
     ) inventory.hosts;
 
+  # The Pangolin nodes, scraped over wg-pangolin (their addresses are the
+  # `members` in optional/wg-pangolin.nix). Not in inventory.hosts: they run no
+  # cAdvisor and publish no portless names. Node job only.
+  pangolinNodeTargets =
+    lib.mapAttrsToList
+      (name: ip: {
+        targets = [ "${ip}:9100" ];
+        labels.instance = name;
+      })
+      {
+        racknerd-pangolin = "10.100.0.11";
+        racknerd = "10.100.0.12";
+      };
+
   # ── Portless probes ───────────────────────────────────────────────────────
   # One entry per `<alias>.local` name published anywhere in the fleet, flattened
   # out of inventory.hosts.*.portlessAliases. Adding an alias there adds the
@@ -434,7 +448,7 @@ in
       {
         job_name = "node";
         scrape_interval = "15s";
-        static_configs = mkTargets 9100;
+        static_configs = mkTargets 9100 ++ pangolinNodeTargets;
       }
       {
         job_name = "cadvisor";
@@ -731,6 +745,20 @@ in
                   ])
                   [
                     {
+                      id = "racknerd-pangolin-root";
+                      label = "racknerd-pangolin /";
+                      instance = "racknerd-pangolin";
+                      mountpoint = "/";
+                      impact = "Pangolin node 1 (20 GB VPS) stops, and its half of the public traffic fails.";
+                    }
+                    {
+                      id = "racknerd-root";
+                      label = "racknerd /";
+                      instance = "racknerd";
+                      mountpoint = "/";
+                      impact = "Pangolin node 2 (20 GB VPS) stops, and its half of the public traffic fails.";
+                    }
+                    {
                       id = "trigkey-root";
                       label = "trigkey /";
                       instance = "trigkey";
@@ -912,6 +940,57 @@ in
                   })
                   // {
                     ruleGroup = "fitness";
+                    labels.severity = "warning";
+                  }
+                )
+              ];
+            }
+            # The public edge: both Pangolin nodes (pangolin-node/default.nix)
+            # and the daily route check (trigkey/pangolin-routes.nix). Their
+            # failed units are covered by the "units" group above.
+            {
+              orgId = 1;
+              name = "pangolin";
+              folder = "alerts";
+              interval = "5m";
+              rules = [
+                (
+                  (backupRule {
+                    uid = "pangolin-node-down";
+                    title = "Pangolin node not reporting";
+                    # 1 while the scrape fails, 0 while it works.
+                    expr = "1 - up{job=\"node\",instance=~\"racknerd|racknerd-pangolin\"}";
+                    forDuration = "10m";
+                    summary = "Prometheus cannot reach {{ $$labels.instance }} over wg-pangolin. Either the node is down (its half of the public traffic fails) or the WireGuard link is. Check: ssh root@<node> systemctl status wireguard-wg-pangolin podman-pangolin";
+                  })
+                  // {
+                    ruleGroup = "pangolin";
+                    labels.severity = "critical";
+                  }
+                )
+                (
+                  (backupRule {
+                    uid = "pangolin-route-problem";
+                    title = "Pangolin route problem";
+                    expr = "pangolin_route_problem == 1";
+                    forDuration = "0s";
+                    summary = "{{ $$labels.host }}: {{ $$labels.kind }}. Run pangolin/check.sh on trigkey, then fix the route or its file with /pangolin-expose.";
+                  })
+                  // {
+                    ruleGroup = "pangolin";
+                    labels.severity = "warning";
+                  }
+                )
+                (
+                  (backupRule {
+                    uid = "pangolin-route-check-stale";
+                    title = "Pangolin route check not running";
+                    expr = "time() - pangolin_route_check_last_run_seconds > 2 * 86400";
+                    forDuration = "30m";
+                    summary = "The daily Pangolin route check on trigkey has stopped running. systemctl list-timers pangolin-routes-check";
+                  })
+                  // {
+                    ruleGroup = "pangolin";
                     labels.severity = "warning";
                   }
                 )
