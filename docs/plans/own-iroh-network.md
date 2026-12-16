@@ -16,9 +16,20 @@ Started 2026-12-16. Goal: every machine and the phone reach each other over etd 
 |---|------|-------|------|--------|
 | 1a | iroh-relay on both nodes: own Let's Encrypt cert (Cloudflare DNS-01), HTTPS :3341, QUIC address discovery UDP :7842 | nixos-config `pangolin-node/iroh-relay.nix` | 2 h | done 2026-12-16: both serve HTTPS with Let's Encrypt certs (to 2027-03-16) |
 | 1b | DNS: `relay1`/`relay2` A records, not proxied, TTL 300 | Cloudflare (API, from node 1: the token works only from the nodes' IPs) | 5 min | done 2026-12-16 |
-| 1c | etd on every machine and the app on the relays, one machine at a time. First: the iPhone and iPad run an E.T. build from 2026-11-07 or later (et-ios `e2fc4ec`, etd v0.0.26); older builds cannot read a network document with relays. Machines: all on etd 0.0.26 except the MacBook Air (not checked: asleep) | `home/optional/etd.nix`, m1-mini launchd, MacBook `etd install`, E.T. | 1 h | todo |
+| 1c | etd on every machine and the app on the relays | `home/optional/etd.nix`, m1-mini launchd, MacBook `etd install`, E.T. | 1 h | BLOCKED on an etd fix (below). Tried on racknerd 2026-12-16, reverted (`4aad5dd`) |
 | 2 | LAN web access from the phone: E.T. gets an in-app browser whose traffic goes through an in-app proxy, over iroh, to etd, which opens the connection on its LAN. etd forwards only to targets its owner allows | etd + et-ios (own PLAN there) | 4–5 days | todo |
 | 3 | Remove Tailscale: module, `tailscale0` firewall rules, AdGuard's tailnet address, the sops key, docs; delete the devices in the admin console | nixos-config | 1 h | todo |
 | 4 | Later: relay access for network members only (iroh-relay `access = http`, answered by etd) | etd + nodes | 1 day | idea |
 
 Decision taken for phase 2 (change it before the work starts if wrong): an in-app browser first (WKWebView with a proxy, iOS 17+), not a system-wide VPN. A Network Extension routes every app, but it is weeks of work (a packet tunnel, a user-space TCP stack) and an extra Apple entitlement. The in-app browser covers every web UI (Seerr, Sonarr, AdGuard, nam-shub, cam) with the names they have today.
+
+## Blocker found in phase 1c (2026-12-16): etd has no way from n0 to its own relays
+
+etd dials a member at the relays in its record (`network::addr_of`); a member on n0 has none, and a machine on its own relays does no address lookup. So the first machine to switch reaches nobody ("No addressing information available"), and the members on n0 never learn its new record, because only that machine could send it. The app does the same (`et-link` `adopt`/`addr`): once the document lists relays it drops n0. README's "one at a time" cannot work; all at once leaves every machine without the others' records.
+
+Fix options (etd is a public project, so this is the owner's call):
+
+1. **Fallback dial (etd only, half a day).** A machine on its own relays dials a member whose record has no relays at its own relays (README already requires one list everywhere). Then: release etd, switch every machine within a few minutes, and pair the iPhone, iPad and the MacBook's E.T. again (`etd invite`), because they lose all machines at once.
+2. **Transition mode (etd + et-link + app build, 1 to 2 days).** While any member's record has no relays, keep n0's address lookup for those members only; stop contacting n0 once every machine lists relays. Any order works, the phone follows by itself, nothing to pair again.
+
+The relays themselves (1a, 1b) are up and stay up; they cost nothing while unused.
