@@ -911,6 +911,16 @@ in
                   forDuration = "30m";
                   summary = "restic job {{ index .Labels \"exported_job\" }} has not succeeded on {{ index .Labels \"instance\" }} for over 36 h.";
                 })
+                # The monthly restore drill (trigkey/restore-drill.nix). A failed drill
+                # also fails its unit (unit-failed alert); this catches a drill that stopped
+                # running, or one whose last run failed.
+                (backupRule {
+                  uid = "restore-drill-stale";
+                  title = "Restore drill failing or not run";
+                  expr = "(time() - restore_drill_last_success_timestamp_seconds > 35 * 86400) or (restore_drill_success == 0)";
+                  forDuration = "1h";
+                  summary = "The {{ index .Labels \"repo\" }} restore drill has not passed in 35 days, or its last run failed. Read: journalctl -u restore-drill";
+                })
               ];
             }
             # Any failed unit on any host. 15m lets Restart= loops settle.
