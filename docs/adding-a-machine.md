@@ -92,7 +92,7 @@ sudo nixos-generate-config --root /mnt --show-hardware-config                   
 }
 ```
 
-- **Never copy trigkey's import block.** It globs all of `optional/`, and those modules start unconditionally. List the modules you want.
+- **List only the modules you want.** Modules in `optional/` start unconditionally, so import each one by name.
 - `../common` authorises only the `eric@ericsharma.xyz` workstation key. Add others per host:
 
 ```nix

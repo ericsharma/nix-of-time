@@ -7,10 +7,9 @@
 }:
 
 {
-  # Unlike trigkey, this host does NOT glob all of ../optional. Those modules
-  # carry no enable flags — each one turns its service on unconditionally, and
-  # many are bound to trigkey's hardware (Immich mount, Garage, Newt tunnel,
-  # the Incus LXC). List the wanted modules explicitly instead.
+  # The modules in ../optional have no enable flags — each one turns its
+  # service on — and many are bound to trigkey's hardware. List only the
+  # ones this host runs.
   imports = [
     ./hardware-configuration.nix
     ../common

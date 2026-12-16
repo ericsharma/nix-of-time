@@ -3,9 +3,7 @@
 # MeshLLM — local OpenAI-compatible inference endpoint.
 #
 # This module lives in hosts/nixos/gmktec/ rather than hosts/nixos/optional/ on
-# purpose. trigkey globs every file under optional/ with listFilesRecursive and
-# those modules carry no enable flags, so a file there would silently start
-# MeshLLM on trigkey too. Nothing here is wanted on that host.
+# purpose: only gmktec runs it. Nothing here is wanted on trigkey.
 #
 # Mesh participation is deliberately OFF: no --publish, no --auto, no --join, so
 # this host neither advertises its compute nor discovers peers. It is a private

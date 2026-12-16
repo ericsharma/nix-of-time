@@ -27,7 +27,7 @@ Both: KVM, 1 vCPU, BIOS boot, 957 MB + zram + 1 GB swap partition, 20 GB virtio 
 
 - **Own sops file.** Their age keys open `secrets/pangolin.yaml` and nothing else. Never add a node to the `secrets.yaml` rule in `.sops.yaml`: these hosts face the internet.
 - **Root login by key, from trigkey only.** Deploys run as root. `eric` keeps a sudo password, because every etd network member can run commands as `eric`.
-- **No `listFilesRecursive` of `optional/`.** Imports are explicit, as on gmktec.
+- **Imports are explicit**, as on every host.
 
 ## Reinstall
 

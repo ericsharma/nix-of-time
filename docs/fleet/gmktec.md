@@ -39,7 +39,7 @@ LAN ports admit `192.168.0.0/24` only. LAN names: [Portless](../networking.md#po
 
 ## How it differs from trigkey
 
-1. **Imports are explicit.** Never glob `optional/`. Host-only services live in `hosts/nixos/gmktec/`.
+1. **Imports are explicit**, as on every host. Host-only services live in `hosts/nixos/gmktec/`.
 2. **Firewall rules name a source.** Use `extraInputRules` with `ip saddr`, never `openFirewall`. See [Networking](../networking.md#firewall).
 3. **Hardware video.** The Vega iGPU does VAAPI for Jellyfin and for Sunshine's encoder. Both use `/dev/dri/renderD128`, so a stream and a transcode compete. trigkey has no GPU config.
 4. **It has a graphical session.** `gmktec/sunshine.nix` runs headless sway as a user service purely so Sunshine has something to capture. It is the only compositor in the fleet, and the only reason this host has PipeWire. `users.users.eric.linger` in `../common` is what starts eric's user manager at boot with nobody logged in — Sunshine and sway both depend on that.

@@ -12,7 +12,7 @@ The same flake also builds `m1-mini`, a nix-darwin host in `hosts/darwin/`.
 
 ## The import rule
 
-- trigkey imports every file in `hosts/nixos/optional/` with `lib.filesystem.listFilesRecursive`.
+- Each host, trigkey included, lists the files it imports from `hosts/nixos/optional/` by hand.
 - Those modules have no enable flags. Importing one starts its service.
 - Every other host lists its imports by name. Copy `hosts/nixos/gmktec/default.nix`, never trigkey's.
 - A service meant for one host only goes in that host's directory, not `optional/`. Example: `hosts/nixos/gmktec/papra.nix`.

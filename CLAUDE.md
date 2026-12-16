@@ -27,7 +27,7 @@ Criteria: [docs/architecture.md](docs/architecture.md#when-to-use-which). First 
 4. Bound to trigkey's hardware or storage (Immich, Garage, backup, the Incus launcher) → `hosts/nixos/trigkey/`
 5. Meant for gmktec only → `hosts/nixos/gmktec/`
 
-**Never** copy trigkey's `listFilesRecursive` import of `optional/` to another host. Those modules have no enable flags. List imports explicitly, as `hosts/nixos/gmktec/default.nix` does.
+Modules in `hosts/nixos/optional/` have no enable flags: importing one turns its service on. Each host lists its imports by hand (see `hosts/nixos/trigkey/default.nix`); add the new module to the host's list.
 
 Grafana dashboard JSON: `hosts/nixos/optional/dashboards/`. Exporters: `hosts/nixos/optional/monitoring/`.
 

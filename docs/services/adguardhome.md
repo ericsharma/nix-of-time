@@ -7,7 +7,7 @@ AdGuard Home is the DNS server for the LAN and the tailnet. It blocks ads, track
 | trigkey | `192.168.0.202:53`, `100.73.1.39:53` (tailnet) | `http://adguard.local` | Primary DNS for the LAN; only DNS for the tailnet |
 | gmktec | `192.168.0.51:53` | `http://gmktec.adguard.local` | Secondary DNS for the LAN |
 
-- Module: `hosts/nixos/optional/adguardhome.nix`. trigkey imports it through the `optional/` glob. gmktec imports it explicitly.
+- Module: `hosts/nixos/optional/adguardhome.nix`. trigkey and gmktec import it.
 - Web UI: `127.0.0.1:3010` on each host, put on the LAN by portless. No login.
 - Data: `/var/lib/AdGuardHome` on each host. It holds only the query log and stats. Not backed up.
 - Each instance has its own query log. To see all queries from a device, look in both web UIs.

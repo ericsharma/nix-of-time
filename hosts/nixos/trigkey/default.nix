@@ -6,15 +6,52 @@
   ...
 }:
 
-let
-  # Pull in every *.nix under hosts/optional/. trigkey opts into the entire
-  # shared library; future hosts can import a subset by listing files manually.
-  optionalModules = lib.filter (p: lib.hasSuffix ".nix" (toString p)) (
-    lib.filesystem.listFilesRecursive ../optional
-  );
-in
 {
-  imports = optionalModules ++ [
+  # Every module this host runs, listed by hand, the same way gmktec does it.
+  # The modules in ../optional have no enable flags: importing one turns its
+  # service on. A new file there does nothing until a host lists it here.
+  imports = [
+    # ── Shared modules (../optional), alphabetical ──
+    ../optional/adguardhome.nix # primary DNS ad blocker (gmktec runs the secondary)
+    ../optional/belle-watson-studios.nix # bellewatsonstudio.com, static (nginx)
+    ../optional/dawarich.nix # LAN proxy to the Dawarich stack in the LXC
+    ../optional/docs-site.nix # docs.ericsharma.xyz, built from docs/ (nginx)
+    ../optional/dreeve.nix # Dreeve activity analytics (Podman)
+    ../optional/ericsharma-xyz.nix # ericsharma.xyz, static (nginx); GitHub token for private inputs
+    ../optional/et-push.nix # APNs key for E.T. push notifications
+    ../optional/et-summary.nix # E.T. read-aloud summaries through the m1-mini models
+    ../optional/eternatv-options.nix # options the radio and EternaTV modules share
+    ../optional/eternatv-sidecar.nix # EternaTV sidecar API and its Postgres database
+    ../optional/hermes-agent.nix # Nous Research Hermes Agent
+    ../optional/homeassistant.nix # Home Assistant
+    ../optional/incus.nix # Incus, its bridge, and the LXC forward isolation
+    ../optional/iroh-cam.nix # ESP32-CAM viewer over iroh (cam.local)
+    ../optional/jellyfin.nix # Jellyfin with Garage-backed libraries
+    ../optional/kavita-epub-fix.nix # timer that repairs EPUBs for Kavita
+    ../optional/kavita.nix # Kavita reader (Podman)
+    ../optional/memos.nix # Memos notes (Podman)
+    ../optional/monitoring/exporters.nix # node_exporter and cAdvisor
+    ../optional/monitoring.nix # Prometheus, Grafana, alerts, AirGradient store
+    ../optional/nam-shub.nix # nam-shub wisdom index
+    ../optional/options-ledger.nix # Options Ledger SPA and its API proxy
+    ../optional/p2poker-relay.nix # iroh relay for the p2poker clients
+    ../optional/p2poker-sequencer.nix # p2poker always-on dealer
+    ../optional/p2poker.nix # p2poker room directory
+    ../optional/pgweb.nix # pgweb Postgres browser
+    ../optional/pirousync.nix # PiroueSync server and database
+    ../optional/podman.nix # Podman as the oci-containers backend
+    ../optional/polygon-dynamics.nix # polygons.ericsharma.xyz, static (nginx)
+    ../optional/portless.nix # *.local names on the LAN (aliases in inventory.nix)
+    ../optional/radio-video.nix # EternaTV HLS video channels
+    ../optional/radio.nix # Icecast and Liquidsoap radio
+    ../optional/scrobbler.nix # Multi-Scrobbler (Podman)
+    ../optional/synths.nix # synths.ericsharma.xyz, static (nginx)
+    ../optional/tailscale.nix # Tailscale
+    ../optional/vaultwarden.nix # Vaultwarden
+    ../optional/wg-pangolin.nix # WireGuard to the Pangolin nodes
+    ../optional/zram.nix # zram swap and zram-tuned vm sysctls
+
+    # ── This host only ──
     ./hardware-configuration.nix
     ../common
     ./containers.nix

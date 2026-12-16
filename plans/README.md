@@ -17,7 +17,7 @@ your row when done.
 | 004 | [Drop Tailscale SSH on trigkey](004-tailscale-ssh.md) | P1 | S | — | DONE |
 | 005 | [Silent-failure fixes (launcher, tmpfiles, pg ordering, waits, sops edges, komodo)](005-silent-failure-fixes.md) | P2 | S | — | DONE (network-oneshot item deferred) |
 | 006 | [Every flake input reaches every module by name; `mkNixos` builds each host](006-flake-inputs-mknixos.md) | P1 | S | — | DONE (`5f7f5ae`; all 6 host system paths unchanged, re-verified by reviewer) |
-| 007 | [trigkey lists its modules by hand, like gmktec](007-trigkey-explicit-imports.md) | P1 | S | — | TODO |
+| 007 | [trigkey lists its modules by hand, like gmktec](007-trigkey-explicit-imports.md) | P1 | S | — | DONE 2026-12-16 (38 modules after today's removals; system path identical; new-service and gmktec skills updated) |
 | 008 | [One `deploy [host…]` command for every NixOS host](008-deploy-command.md) | P1 | S | 006 | TODO |
 | 009 | [cargo-target-cap sees nested cargo target folders (~58 GB on trigkey)](009-cargo-target-cap-nested.md) | P1 | S | — | REJECTED: a p2poker problem, not a NixOS one (owner, 2026-12-15). Fix it in p2poker: one cargo workspace, one shared `target/` |
 | 010 | [Remove config that no longer does anything](010-remove-dead-weight.md) | P2 | S | 006 | IN PROGRESS: B, C (config only, `incus delete alpine` pending), F done 2026-12-16; A, D, E open |

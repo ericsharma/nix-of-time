@@ -8,7 +8,7 @@ Choose the tier with [When to use which](architecture.md#when-to-use-which), the
 
 | Case | File | Imported how |
 |------|------|--------------|
-| Native or Podman, any host could run it | `hosts/nixos/optional/<name>.nix` | Automatic on trigkey; gmktec must list it |
+| Native or Podman, any host could run it | `hosts/nixos/optional/<name>.nix` | Add it to each host's `imports` |
 | Only one host should run it | `hosts/nixos/<host>/<name>.nix` | Add it to that host's `imports` |
 | Docker stack | `hosts/nixos/docker-services/services/<name>.nix` | Automatic |
 

@@ -9,12 +9,11 @@
   # stack — no sidecar DB, which is why this is a plain Podman module here
   # rather than a docker-services/ entry. See docs/architecture.md.
   #
-  # It lives in gmktec/ and NOT in ../optional/ on purpose. trigkey imports
-  # every file under optional/ with listFilesRecursive and those modules carry
-  # no enable flag, so a papra.nix there would silently start a second Papra on
-  # trigkey — same AUTH_SECRET, same APP_BASE_URL pointing back at gmktec, and
-  # its own empty /srv/papra/app-data. Host-specific services belong in the
-  # host directory, next to jellyfin.nix and sabnzbd.nix.
+  # It lives in gmktec/ and NOT in ../optional/ on purpose: only gmktec runs
+  # it. A second Papra on trigkey would share AUTH_SECRET and an APP_BASE_URL
+  # that points back at gmktec, with its own empty /srv/papra/app-data.
+  # Host-specific services belong in the host directory, next to jellyfin.nix
+  # and sabnzbd.nix.
   #
   # AUTH_SECRET signs session cookies and must stay stable across restarts, or
   # every user is silently logged out on rebuild. It comes from sops as a full
