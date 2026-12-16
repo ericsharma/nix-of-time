@@ -67,7 +67,8 @@ in
     };
 
     rybbit-backend = {
-      image = "ghcr.io/rybbit-io/rybbit-backend:latest";
+      # v2.5.0, pinned by digest. Bump with rybbit-client: they ship together.
+      image = "ghcr.io/rybbit-io/rybbit-backend@sha256:fd00f61abe592f872a0e4ac13f8c7b190ab2810e72f898faea4809d7ced46eef";
       ports = [ "3001:3001" ];
       environmentFiles = [ config.sops.secrets."docker-services/rybbit/env".path ];
       environment = sharedDbEnv // {
@@ -91,7 +92,8 @@ in
     };
 
     rybbit-client = {
-      image = "ghcr.io/rybbit-io/rybbit-client:latest";
+      # v2.5.0, pinned by digest. Bump with rybbit-backend.
+      image = "ghcr.io/rybbit-io/rybbit-client@sha256:741908be311a23ee4e58c5f82c6740bf75bbe4f7430ff2aec420f6189b1378b8";
       ports = [ "3002:3002" ];
       environmentFiles = [ config.sops.secrets."docker-services/rybbit/env".path ];
       environment = {

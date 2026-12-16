@@ -27,7 +27,9 @@
     };
 
     karakeep-web = {
-      image = "ghcr.io/karakeep-app/karakeep:release";
+      # Pinned by digest: the :release image built 2026-02-22 (it has no version
+      # label). Bump deliberately.
+      image = "ghcr.io/karakeep-app/karakeep@sha256:20754dbdafb11dfe288bbb1c2342a7855081b08ea069e86fcf2d4a2d945d3653";
       ports = [ "3088:3000" ];
       volumes = [ "/srv/karakeep/data:/data" ];
       environmentFiles = [ config.sops.secrets."docker-services/karakeep/env".path ];

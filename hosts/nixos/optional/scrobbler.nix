@@ -12,7 +12,8 @@
   # so it does not depend on Newt and Pangolin.
 
   virtualisation.oci-containers.containers.multi-scrobbler = {
-    image = "foxxmd/multi-scrobbler";
+    # 0.11.5, pinned by digest.
+    image = "docker.io/foxxmd/multi-scrobbler@sha256:53c7e6dc574ac339fb682619ed514623d6c7d879a2b866ec8ac24b03a8eeb524";
     ports = [ "127.0.0.1:9078:9078" ];
     volumes = [
       "/srv/multi-scrobbler/config:/config"

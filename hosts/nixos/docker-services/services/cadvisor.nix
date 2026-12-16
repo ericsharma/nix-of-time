@@ -2,7 +2,8 @@
 
 {
   virtualisation.oci-containers.containers.cadvisor = {
-    image = "gcr.io/cadvisor/cadvisor:latest";
+    # v0.55.1, pinned by digest.
+    image = "gcr.io/cadvisor/cadvisor@sha256:3de2bd5203120b866d74a9b283b2ffb8ec382fbf9dc321814700c6ea6f44ec57";
     ports = [ "9101:8080" ];
     volumes = [
       "/:/rootfs:ro"
