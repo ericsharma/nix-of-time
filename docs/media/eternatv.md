@@ -49,6 +49,8 @@ The orchestrator and player come from the `eternatv` flake input, built from `/h
 
 The orchestrator downloads public-domain film from the Library of Congress, normalizes it to MP4, and writes HLS per channel. Channels are always mid-programme, like broadcast TV.
 
+Each item is normalized once and kept in `/var/lib/radio-video/library/` (one MP4 per LoC item, LRU-capped at `libraryMaxBytes`, 10 GiB). Later airings hardlink the library copy into the channel cache instead of downloading and re-encoding. The catalogue is about 70 items, about 3 GB. Before this, 68 unique items cost 1482 encodes a day. To force a fresh encode, delete the item's file there. Not backed up: it is re-derivable.
+
 | Channel | URL | Source |
 |---------|-----|--------|
 | `main` | `video.ericsharma.xyz/` | Every collection below, random with a seen-history. The only channel taking submissions. |
