@@ -50,7 +50,7 @@ What this proves: a peer reaches another at a relay that is not in its own list,
 ## Rollout (2026-12-16)
 
 1. etd 0.0.27 on `main` (`bb73afa`): own relays keep n0's lookup; `relays::Failover` adds n0's relays after ~1 min with none of ours answering. Done.
-2. Tag `v0.0.27` (GitHub release for `install.sh`: MacBook, m1-mini). Todo (owner).
-3. nixos-config etd input at 0.0.27 (`fa1f33a`); deploy to all NixOS hosts, still on n0's. Built for gmktec; deploy todo (owner).
+2. Tag `v0.0.27` (GitHub release for `install.sh`: MacBook, m1-mini). Done: released 2026-12-16 17:59 UTC.
+3. nixos-config etd input at 0.0.27 (`fa1f33a`); deploy to all NixOS hosts, still on n0's. Done: trigkey, gmktec, racknerd, racknerd-pangolin run 0.0.27, all connected. Left: m1-mini (`sudo darwin-rebuild switch --flake .#m1-mini` on the mini, owner's sudo) and the MacBook Air (install.sh, when awake).
 4. E.T. iOS + Mac on etd 0.0.27: handed to the Mac mini agent. In progress.
 5. Switch: `git revert 4aad5dd` (brings back `inventory.etdRelays`), deploy; MacBook/m1-mini get `ETD_RELAYS`. Only after 2–4.
