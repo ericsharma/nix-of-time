@@ -115,6 +115,42 @@ restic restore <snapshot-id> --target /restore
 
 If trigkey is gone, decrypt `restic/password` and `restic/offsite-env` from `secrets/secrets.yaml` with the personal age key on any machine.
 
+### Restore drill (last run 2026-12-16)
+
+Proves the S3 copy alone is enough. Run it on gmktec, which can decrypt sops with its host key. It never touches live data.
+
+```bash
+D=/var/tmp/restore-drill; sudo mkdir -m 700 -p $D; cd ~/nixos-config
+sudo nix shell nixpkgs#sops nixpkgs#ssh-to-age -c sh -c '
+  export SOPS_AGE_KEY="$(ssh-to-age -private-key -i /etc/ssh/ssh_host_ed25519_key)"; umask 077
+  sops -d --extract "[\"restic\"][\"offsite-env\"]" secrets/secrets.yaml > '$D'/offsite-env
+  sops -d --extract "[\"restic\"][\"password\"]"    secrets/secrets.yaml > '$D'/password'
+sudo -s   # then, in the root shell:
+export RESTIC_REPOSITORY=s3:s3.us-east-2.amazonaws.com/trigkey-restic-offsite-6dfab2 \
+  RESTIC_PASSWORD_FILE=$D/password AWS_DEFAULT_REGION=us-east-2
+set -a; . $D/offsite-env; set +a
+restic snapshots --latest 1                     # pick the dumps and system-state IDs
+restic restore <dumps-id> --target $D/out
+restic restore <state-id> --target $D/out --include /var/lib/vaultwarden
+```
+
+Verify, then `rm -rf $D` (it holds the vault and the decrypted keys):
+
+- `zstd -t` on `postgresql.sql.zst`; its last line is `-- PostgreSQL database cluster dump complete`.
+- Copy `vaultwarden/` aside, then `sqlite3 db.sqlite3 'pragma integrity_check'` returns `ok`.
+- Row counts match live: `count(*) from ciphers` (Vaultwarden), `count(*) from asset` and `album` in the `immich` database.
+
+Result on 2026-12-16, from the 01:30 and 04:30 snapshots:
+
+| Step | Time | Result |
+|------|------|--------|
+| Decrypt both secrets from `secrets.yaml` | ~1 min (nix shell) | password identical to `/run/secrets/restic/password` |
+| `restic snapshots` against S3 | 3 s | 12 path sets, newest from that night |
+| Restore Postgres dumps (65 MB) | 6 s | zstd OK, all 8 databases, `asset` 8812 and `album` 40 = live |
+| Restore Vaultwarden (1.3 MB) | 2 s | integrity `ok`, 1 user, 49 ciphers = live |
+
+Not covered: the Immich originals (103 GB) and Garage (53 GB). At S3 rates, a full restore of both costs about $5 and is bounded by the home download speed.
+
 ### Traps
 
 - **Buckets work only in us-east-2.** The AWS-managed SCP of the new (GitHub) sign-up allows buckets only in the account's home region.
