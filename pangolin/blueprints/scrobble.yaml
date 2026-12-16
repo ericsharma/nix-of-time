@@ -5,9 +5,8 @@ public-resources:
     mode: http
     full-domain: scrobble.ericsharma.xyz
     auth:
-      # WARNING: open, but Multi-Scrobbler has NO login of its own: anyone can
-      # read its dashboard and API. Candidate for sso-enabled: true
-      # (2026-12-16).
+      # Open by the owner's choice (2026-12-16), although Multi-Scrobbler has no
+      # login of its own: anyone can read its dashboard and API.
       sso-enabled: false
     targets:
       - site: zany-damaraland-mole-rat
