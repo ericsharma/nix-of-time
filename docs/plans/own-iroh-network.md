@@ -1,6 +1,6 @@
 # Plan: your own iroh network instead of Tailscale
 
-Started 2026-12-16. **Stopped the same day by the owner: etd stays on n0's relays.** Moving off n0 needs etd changes (below) that are not worth their complexity. Goal was: every machine and the phone reach each other over etd on relays you run, the phone reaches LAN web services by name from anywhere, and Tailscale goes.
+Started 2026-12-16. Paused, then resumed the same day with a simpler design: our relays first, n0's address lookup kept, n0's relays as failover (etd 0.0.27). Goal: every machine and the phone reach each other over etd on relays you run, the phone reaches LAN web services by name from anywhere, and Tailscale goes.
 
 ## Facts that shape it (2026-12-16)
 
@@ -53,4 +53,4 @@ What this proves: a peer reaches another at a relay that is not in its own list,
 2. Tag `v0.0.27` (GitHub release for `install.sh`: MacBook, m1-mini). Done: released 2026-12-16 17:59 UTC.
 3. nixos-config etd input at 0.0.27 (`fa1f33a`); deploy to all NixOS hosts, still on n0's. Done: trigkey, gmktec, racknerd, racknerd-pangolin run 0.0.27, all connected. Left: m1-mini (`sudo darwin-rebuild switch --flake .#m1-mini` on the mini, owner's sudo) and the MacBook Air (install.sh, when awake).
 4. E.T. iOS + Mac on etd 0.0.27: handed to the Mac mini agent. In progress.
-5. Switch: `git revert 4aad5dd` (brings back `inventory.etdRelays`), deploy; MacBook/m1-mini get `ETD_RELAYS`. Only after 2–4.
+5. Switch: `git revert 4aad5dd` (brings back `inventory.etdRelays`), deploy; MacBook/m1-mini get `ETD_RELAYS`. Done for the NixOS hosts 2026-12-16 (`5084b57`): racknerd, racknerd-pangolin, gmktec, trigkey show `relays own (2), n0's address lookup`, home relays relay1/relay2, all connected to each other and to the m1-mini still on n0. Left: m1-mini (its darwin-rebuild brings 0.0.27 and `ETD_RELAYS` together), MacBook Air (`ETD_RELAYS=https://relay1.ericsharma.xyz:3341,https://relay2.ericsharma.xyz:3341 etd install` after updating), and a check from the phone (TestFlight build with 0.0.27 installed).
