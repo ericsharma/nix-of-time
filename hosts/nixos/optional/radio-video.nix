@@ -105,9 +105,14 @@ let
   # routes and allowlists the handful of deliberately-public endpoints.
   apiListenPort = 8089;
   cacheTarget = 3; # how many normalised mp4s to keep ready PER channel
+  # Encoded-clip library: each catalogue item is encoded once and hardlinked
+  # into channel caches on replay (same filesystem as cacheRoot, so free).
+  # The whole catalogue is ~70 items, ~3 GB. Re-derivable, so not backed up.
+  libraryMaxBytes = 10 * 1024 * 1024 * 1024;
 
   stateDir = "/var/lib/radio-video";
   cacheRoot = "${stateDir}/cache"; # per-channel subdirs: cache/<ch>/*.mp4
+  libraryDir = "${stateDir}/library"; # one normalized mp4 per LoC item, LRU
   priorityDir = "${stateDir}/priority"; # main-only, user-submitted clips, FIFO
   hlsRoot = "${stateDir}/hls"; # per-channel subdirs: hls/<ch>/stream.m3u8
   capturesDir = "${stateDir}/captures"; # user "instant replay" clips, kept 7d
@@ -177,6 +182,8 @@ let
         fillerPath
         defaultAudio
         cacheTarget
+        libraryDir
+        libraryMaxBytes
         hlsListSize
         captureMaxSeconds
         audioSegSeconds
@@ -230,6 +237,7 @@ in
   systemd.tmpfiles.rules = [
     "d ${stateDir}      0755 radio-video radio-video -"
     "d ${cacheRoot}     0755 radio-video radio-video -"
+    "d ${libraryDir}   0755 radio-video radio-video -"
     "d ${priorityDir}   0755 radio-video radio-video -"
     "d ${hlsRoot}       0755 radio-video radio-video -"
     "d ${capturesDir}   0755 radio-video radio-video -"
