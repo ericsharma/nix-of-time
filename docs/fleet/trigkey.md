@@ -48,6 +48,20 @@ Nightly restic jobs push to gmktec between 01:30 and 04:30. The last job prunes 
 
 The USB optical drive for `/dvd-rip` is at `/dev/sr0`. See [the guitar library](../media/guitar-library.md).
 
+## PostgreSQL after a glibc change
+
+One PostgreSQL serves Immich, Pangolin, PiroueSync, EternaTV and `eric_portfolio`. A nixpkgs update that changes glibc changes how text sorts. Postgres then prints `collation version mismatch` on every connection, and text indexes can give wrong results until they are rebuilt. Done last on 2026-12-16 (glibc 2.40 → 2.44). To fix:
+
+1. Dump every database: `sudo -u postgres pg_dump -Fc <db> > <file>`.
+2. In each database, rebuild the indexes that use the default collation (tables stay usable):
+   ```sh
+   echo "select format('REINDEX INDEX CONCURRENTLY %I.%I', n.nspname, c.relname) from pg_index i join pg_class c on c.oid=i.indexrelid join pg_namespace n on n.oid=c.relnamespace where 100::oid = any(i.indcollation::oid[]) and n.nspname not in ('pg_catalog','information_schema','pg_toast') \gexec" | sudo -u postgres psql -d <db>
+   ```
+3. Check: `select count(*) from pg_index where not indisvalid` gives `0` in each database.
+4. Record the new version: `ALTER DATABASE "<db>" REFRESH COLLATION VERSION;` for each database, `template1` included. `template0` gives "invalid collation version change"; it has no version to change.
+
+The LXC's Postgres containers use their image's glibc, not trigkey's. On 2026-12-16 none had a mismatch; a new image can cause one there.
+
 ## tmux workspace
 
 trigkey keeps one tmux session, `main`, with a shell window and a claude window for each host. You attach to it from the laptop or from E.T. on the iPhone.
