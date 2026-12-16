@@ -9,7 +9,10 @@
     ./workspace.nix
     ./manymux-checkpoint.nix
     ./et-notify.nix
-    ./etd.nix
+    # trigkey is the first machine of the etd network (it made the network
+    # key) and the one that sends pushes (./et-notify.nix sets
+    # ETD_NOTIFY_COMMAND).
+    ../optional/etd.nix
     ./cargo-target-cap.nix
     ../optional/manymux.nix
   ];

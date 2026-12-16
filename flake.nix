@@ -108,7 +108,7 @@
     hermes-agent.url = "github:NousResearch/hermes-agent";
 
     # etd: lets the E.T. iOS app reach tmux on trigkey over iroh (no VPN).
-    # Exposes homeManagerModules.default, used by home/trigkey/etd.nix.
+    # Exposes homeManagerModules.default, used by home/optional/etd.nix.
     # Follows nixpkgs-unstable: its Rust deps (iroh 1.4) want a recent rustc.
     # Update with: nix flake update etd
     etd = {
