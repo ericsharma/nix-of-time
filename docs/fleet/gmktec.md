@@ -26,7 +26,6 @@ The `/gmktec` Claude Code skill covers operating it in detail.
 | SABnzbd, Prowlarr, Sonarr, Radarr | 8080, 9696, 8989, 7878 | Fill `/data/media` |
 | Seerr | 5055 (loopback), `seerr.local` | Requests into Sonarr and Radarr |
 | Chaptarr | 8789, `chaptarr.local` | Ebooks, copied into trigkey's Kavita library over NFS |
-| MeshLLM | 9337, 3131 (loopback) | Local OpenAI-compatible inference |
 | Piper | 5000 | Text to speech |
 | Papra | 1221, `papra.local` | Document management (SQLite) |
 | [Sunshine](../services/sunshine.md) | 47990 UI, + stream ports | Moonlight stream host for the Switch capture card and Steam |
@@ -58,7 +57,5 @@ LAN ports admit `192.168.0.0/24` only. LAN names: [Portless](../networking.md#po
 
 ## Local inference
 
-- **MeshLLM** serves Qwen3-4B on `127.0.0.1:9337`. Reach it by SSH tunnel. See [MeshLLM](../services/meshllm.md).
 - **`llama-cpp` CLI** comes from nixpkgs-unstable, because 25.11's build can't load `gemma4` GGUFs. Start `llama-server` with `--host 0.0.0.0` to use the LAN rule on 8081.
 - Both are CPU builds. The iGPU shares DDR4 bandwidth with the CPU, so Vulkan rarely beats 8 threads.
-- `eric` is in the `mesh-llm` group, so `llama-cpp` can reuse MeshLLM's 2.5 GB GGUF instead of downloading another copy.

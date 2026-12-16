@@ -180,7 +180,6 @@
         grok-build = final.callPackage ./pkgs/grok-build.nix { };
         pai-sho = final.callPackage ./pkgs/pai-sho.nix { };
         media-to-ascii = final.callPackage ./pkgs/media-to-ascii.nix { };
-        mesh-llm = final.callPackage ./pkgs/mesh-llm.nix { };
         portless = final.callPackage ./pkgs/portless.nix { };
         ace-typer = final.python3Packages.callPackage ./pkgs/ace-typer.nix { src = ace-typer; };
         manymux = final.callPackage ./pkgs/manymux.nix { src = manymux; };

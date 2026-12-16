@@ -37,7 +37,7 @@ Per-host pages: [trigkey](docs/fleet/trigkey.md) · [gmktec](docs/fleet/gmktec.m
 | Reading, music | Kavita · Multi-Scrobbler · Koito |
 | Fitness, location | Dreeve · Endurain · Dawarich |
 | Home | Home Assistant · AirGradient ONE |
-| AI, automation | MeshLLM · Hermes Agent · PiroueSync |
+| AI, automation | Hermes Agent · PiroueSync |
 | Notes, documents | Memos · Karakeep · Vaultwarden · Papra |
 | Infrastructure | Prometheus · Grafana · Newt · Tailscale · Portless · Rybbit · PGWeb |
 | Sites | ericsharma.xyz · Belle Watson Studios · Options Ledger · docs.ericsharma.xyz |
@@ -74,7 +74,7 @@ Browse them at **[docs.ericsharma.xyz](https://docs.ericsharma.xyz)**, or here:
 - **Start:** [Architecture](docs/architecture.md) · [Networking](docs/networking.md) · [Secrets](docs/secrets.md) · [Service inventory](docs/services/README.md)
 - **Do:** [Add a service](docs/adding-a-service.md) · [Add a machine](docs/adding-a-machine.md) · [Backup and restore](docs/services/backup.md) · [Claude Code skills](docs/claude-skills.md)
 - **Media:** [Overview](docs/media/README.md) · [Garage](docs/media/garage.md) · [Guitar library](docs/media/guitar-library.md) · [Jellyfin](docs/media/jellyfin.md) · [EternaTV](docs/media/eternatv.md)
-- **Services:** [Monitoring](docs/services/monitoring.md) · [MeshLLM](docs/services/meshllm.md)
+- **Services:** [Monitoring](docs/services/monitoring.md)
 
 ## Documentation site
 

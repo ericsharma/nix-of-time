@@ -32,6 +32,10 @@ let
     # Full}" instead of keeping the release name. Off by default in Radarr.
     set_config naming '.renameMovies = true'
 
+    # Refuse to import when / would drop below 50 GB free. /data shares the root
+    # disk with every service's state, so a full disk breaks more than media.
+    set_config mediamanagement '.minimumFreeSpaceWhenImporting = 51200'
+
     sab="$(
       api GET /downloadclient/schema \
         | jq -e 'map(select(.implementation == "Sabnzbd")) | .[0] // empty'
