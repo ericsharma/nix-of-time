@@ -149,7 +149,18 @@ Result on 2026-12-16, from the 01:30 and 04:30 snapshots:
 | Restore Postgres dumps (65 MB) | 6 s | zstd OK, all 8 databases, `asset` 8812 and `album` 40 = live |
 | Restore Vaultwarden (1.3 MB) | 2 s | integrity `ok`, 1 user, 49 ciphers = live |
 
-Not covered: the Immich originals (103 GB) and Garage (53 GB). At S3 rates, a full restore of both costs about $10 ($0.03/GB read, plus $0.09/GB transfer past the first 100 GB) and is bounded by the home download speed.
+#### Automated (monthly)
+
+`restore-drill` (`hosts/nixos/trigkey/restore-drill.nix`) repeats the drill on the 8th at 10:00, against both the gmktec repository and the S3 copy. It never writes to a live path; its temp dir under `/var/tmp` is always deleted.
+
+- Dumps: `zstd -t` passes and the last line says the cluster dump is complete.
+- Postgres: the local dump loads into a throwaway Postgres (same package, with `vchord` and `vector`), every live database exists in it, and Immich `asset` and `album` counts are within 5% of live.
+- Vaultwarden: `pragma integrity_check` is `ok` and the `ciphers` count is within 5% of live.
+- Immich originals: 5 random files from the local repository checksum equal to the live files.
+
+Run it now: `sudo systemctl start restore-drill` (a few minutes). Results: `journalctl -u restore-drill` (`PASS` and `FAIL` lines). Metrics: `restore_drill_success{repo}` and `restore_drill_last_success_timestamp_seconds{repo}`. A failed run fails the unit; the Grafana alert "Restore drill failing or not run" also fires if no run passed in 35 days.
+
+Not covered by the manual drill: the Immich originals (103 GB; the automated drill samples 5) and Garage (53 GB). At S3 rates, a full restore of both costs about $10 ($0.03/GB read, plus $0.09/GB transfer past the first 100 GB) and is bounded by the home download speed.
 
 ### Traps
 
