@@ -2,7 +2,6 @@
   config,
   pkgs,
   etd,
-  inventory,
   ...
 }:
 
@@ -34,11 +33,7 @@ in
   launchd.user.agents.etd.serviceConfig = {
     ProgramArguments = [ "${package}/bin/etd" ];
     # Keep manymux's hosts.toml equal to the network's machines.
-    EnvironmentVariables = {
-      ETD_MANYMUX_HOSTS = "1";
-      # Our relays on the Pangolin nodes, not n0's (inventory.nix).
-      ETD_RELAYS = builtins.concatStringsSep "," inventory.etdRelays;
-    };
+    EnvironmentVariables.ETD_MANYMUX_HOSTS = "1";
     RunAtLoad = true;
     KeepAlive = true;
     StandardOutPath = "${home}/Library/Logs/etd.log";
