@@ -22,7 +22,7 @@ your row when done.
 | 008 | [One `deploy [host…]` command for every NixOS host](008-deploy-command.md) | P1 | S | 006 | DONE 2026-12-16 (plus a guard: deploy refuses a checkout behind its upstream) |
 | 009 | [cargo-target-cap sees nested cargo target folders (~58 GB on trigkey)](009-cargo-target-cap-nested.md) | P1 | S | — | REJECTED: a p2poker problem, not a NixOS one (owner, 2026-12-15). Fix it in p2poker: one cargo workspace, one shared `target/` |
 | 010 | [Remove config that no longer does anything](010-remove-dead-weight.md) | P2 | S | 006 | DONE 2026-12-16 (all parts; alpine container deleted, CE module removed) |
-| 011 | [A `/fleet` skill points every Claude session at the fleet agent's read-only tools](011-fleet-cli-skill.md) | P2 | S | — | TODO (rewritten 2026-12-16 at `bcd17e0`: skill only; the CLI was superseded by `aa7d769`) |
+| 011 | [A `/fleet` skill points every Claude session at the fleet agent's read-only tools](011-fleet-cli-skill.md) | P2 | S | — | APPROVED 2026-12-16, not installed: skill staged on branch `worktree-agent-ace7a12c7b87a41d7` (`890cb92`, docs row `4260530`) |
 | 012 | [Firing alerts arrive on the phone already diagnosed, one tap from the fix](012-alert-triage.md) | P2 | M | 011 | REJECTED: built independently as the fleet agent in `aa7d769` (home/trigkey/fleet-agent.nix, port 4260, daily 07:30 sweep). Not deployed on trigkey as of 2026-12-16 |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
