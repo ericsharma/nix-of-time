@@ -4,6 +4,12 @@ on:
   push:
   pull_request:
 
+# A newer push to the same branch cancels the run still going for an older
+# one. Runs take 30-50 min, and a burst of pushes used to queue 8 at once.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   check:
     runs-on: ubuntu-latest
@@ -38,6 +44,9 @@ jobs:
       - uses: DeterminateSystems/nix-installer-action@v23
         with:
           determinate: false
+          # Build independent derivations in parallel on every runner core.
+          extra-conf: |
+            max-jobs = auto
 
       # GitHub Actions cache only. v8 spoke the retired cache API (HTTP 400)
       # and tried FlakeHub Cache by default ("Unable to authenticate to
@@ -50,23 +59,9 @@ jobs:
       - name: Check formatting (nixfmt-rfc-style)
         run: nix fmt -- --check .
 
-      - name: Check flake (syntax + evaluation)
-        run: nix flake check --no-build
-
-      - name: Build docker-services config
-        run: nix build .#nixosConfigurations.docker-services.config.system.build.toplevel --no-link
-
-      - name: Build trigkey config
-        run: nix build .#nixosConfigurations.trigkey.config.system.build.toplevel --no-link
-
-      # `nix flake check --no-build` only evaluates these. Build them too, so a
-      # failure shows here and not mid-deploy on the remote host. m1-mini
-      # (aarch64-darwin) cannot build on this Linux runner.
-      - name: Build gmktec config
-        run: nix build .#nixosConfigurations.gmktec.config.system.build.toplevel --no-link
-
-      - name: Build racknerd config
-        run: nix build .#nixosConfigurations.racknerd.config.system.build.toplevel --no-link
-
-      - name: Build racknerd-pangolin config
-        run: nix build .#nixosConfigurations.racknerd-pangolin.config.system.build.toplevel --no-link
+      # `checks.x86_64-linux` in flake.nix is the toplevel of every NixOS host,
+      # so this evaluates and builds all five in one Nix run (parallel, shared
+      # dependencies built once). m1-mini (aarch64-darwin) cannot build on this
+      # Linux runner; flake check skips other systems.
+      - name: Check flake (evaluate and build every NixOS host)
+        run: nix flake check -L
