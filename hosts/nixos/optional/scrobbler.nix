@@ -1,9 +1,15 @@
-{ ... }:
+{ pkgs, ... }:
 
 {
   # ── Multi-Scrobbler (music scrobbling) ───────────────────────────────────────
   # Data dir: /srv/multi-scrobbler/config
   # Port: 9078
+  #
+  # ListenBrainz.org (source, user blindjoe) → Koito (client "koitoClient").
+  # Both live in /srv/multi-scrobbler/config/listenbrainz.json, written by
+  # hand because it holds the two tokens. koitoClient points at the LXC
+  # (http://10.0.100.10:4110/apis/listenbrainz/), not koito.ericsharma.xyz,
+  # so it does not depend on Newt and Pangolin.
 
   virtualisation.oci-containers.containers.multi-scrobbler = {
     image = "foxxmd/multi-scrobbler";
@@ -15,6 +21,16 @@
       TZ = "America/New_York";
     };
   };
+
+  # Multi-Scrobbler checks Koito's token once at start. If Koito does not
+  # answer, it marks the client "Authentication Failed" and never retries
+  # until a restart: on 2026-12-03 a host-wide restart did this, and nothing
+  # reached Koito for two weeks. Wait for Koito (a 401 to a bare request
+  # means it is up). Bounded: oci-containers sets TimeoutStartSec=0, and the
+  # unit's Restart=always tries again after a timeout.
+  systemd.services.podman-multi-scrobbler.preStart = ''
+    timeout 300 ${pkgs.runtimeShell} -c "until ${pkgs.curl}/bin/curl -s -o /dev/null -m 5 -w '%{http_code}' http://10.0.100.10:4110/apis/listenbrainz/1/validate-token | grep -q 401; do sleep 5; done"
+  '';
 
   systemd.tmpfiles.rules = [
     "d /srv/multi-scrobbler 0755 root root -"
