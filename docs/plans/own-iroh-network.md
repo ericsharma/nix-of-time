@@ -33,3 +33,16 @@ Fix options (etd is a public project, so this is the owner's call):
 2. **Transition mode (etd + et-link + app build, 1 to 2 days).** While any member's record has no relays, keep n0's address lookup for those members only; stop contacting n0 once every machine lists relays. Any order works, the phone follows by itself, nothing to pair again.
 
 The relays themselves (1a, 1b) are up and stay up; they cost nothing while unused.
+
+## Spike: own relays + n0's lookup (2026-12-16) — all 4 tests pass
+
+Test program: `iroh-spike` (iroh 1.4.1) on racknerd (`/root/iroh-spike`), dialed from trigkey. Both sides bind 127.0.0.1, so they meet only through a relay. Modes: `n0` = today's etd; `transition` = our relays + n0's address lookup; `own` = our relays, no lookup (today's `ETD_RELAYS`).
+
+| # | Server → dialer | Result |
+|---|-----------------|--------|
+| 1 | transition → n0 | OK, 433 ms, via relay2 |
+| 2 | n0 → transition | OK, 356 ms, via n0's `use1-1` |
+| 3 | transition → transition | OK, 394 ms, via relay2 |
+| 4 | own → own (baseline) | OK, 366 ms, via relay2 |
+
+What this proves: a peer reaches another at a relay that is not in its own list, as long as n0's lookup is on. So the blocker above goes away with a smaller fix than option 2: **etd and the app list only our relays and always keep n0's lookup on**; if both our relays are down, add n0's relays, and drop them when ours return. Any switch order works, nothing to pair again. Still the owner's call to restart phase 1c.
