@@ -48,8 +48,6 @@ Each module opens what it needs, and nothing more.
 |------|---------|--------|
 | 22 | SSH | LAN, tailnet |
 | 53 TCP/UDP | AdGuard Home DNS | LAN, tailnet |
-| 22000 TCP/UDP | Syncthing sync | LAN, tailnet |
-| UDP 21027 | Syncthing discovery | LAN |
 | 3030 | Dawarich nginx proxy | LAN |
 | 3900 | Garage S3 API | LAN |
 | 8096 | Jellyfin (guitar library) | LAN |
@@ -61,7 +59,7 @@ Each module opens what it needs, and nothing more.
 | 53 TCP/UDP, UDP 67 | Incus dnsmasq (DNS, DHCP) | `incusbr0` only |
 | UDP 41641 | Tailscale | any |
 
-Loopback only, no rule: Syncthing UI (8384, reach it with `ssh -L`), Prometheus (9090), garage-webui (3909).
+Loopback only, no rule: Prometheus (9090), garage-webui (3909).
 
 **gmktec** uses scoped `extraInputRules`, except SSH:
 

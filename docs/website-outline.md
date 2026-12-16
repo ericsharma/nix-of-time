@@ -12,13 +12,13 @@ Design brief for docs.ericsharma.xyz. This is not documentation, and `sync-docs.
 2. **The fleet.** trigkey (the anchor), gmktec (backup, media, inference), docker-services (the LXC), m1-mini (nix-darwin). Leave room for more: every machine uses the same `hosts/` layout.
 3. **The three realms.** A layered diagram of the runtime tiers. Services as cards with config path and public status.
    - Native NixOS: Immich, Vaultwarden, Garage, Home Assistant, Grafana
-   - Podman: Kavita, Memos, Multi-Scrobbler, WhisperX, Dreeve
+   - Podman: Kavita, Memos, Multi-Scrobbler, Dreeve
    - Docker in LXC: Koito, Karakeep, Dawarich, Rybbit, Endurain
 4. **Public gateways.** Live links to every Pangolin route. Later: which host serves each one.
 5. **The source.** A repo explorer ("the spellbook") highlighting `hosts/nixos/common/`, `hosts/nixos/optional/`, `hosts/nixos/<host>/`, `hosts/darwin/`, and how to add a machine.
 
 ## Later
 
-- **Data flows:** Syncthing → WhisperX transcription · Scrobbler → Koito · Immich and Garage storage · Dawarich location.
+- **Data flows:** Scrobbler → Koito · Immich and Garage storage · Dawarich location.
 - **Observatory:** Prometheus, Grafana, TapMap, per-machine views.
 - **Footer:** "Declared with Nix • 2 Linux hosts + 1 Mac • Built to grow"

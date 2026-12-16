@@ -93,7 +93,7 @@
             "uid": "Prometheus"
           },
           "editorMode": "code",
-          "expr": "node_systemd_unit_state{state=\"active\",name=~\"immich.*|garage.*|syncthing.*|home-assistant.*|vaultwarden.*|newt.*|whisper.*\"}",
+          "expr": "node_systemd_unit_state{state=\"active\",name=~\"immich.*|garage.*|home-assistant.*|vaultwarden.*|newt.*\"}",
           "legendFormat": "{{name}}",
           "range": true,
           "refId": "A"

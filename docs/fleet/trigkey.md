@@ -24,8 +24,8 @@ sudo nixos-rebuild test --flake .#trigkey    # try it without changing the boot 
 
 ## Tiers on this host
 
-1. **Native:** Immich, Vaultwarden, Garage, Home Assistant, Prometheus, Grafana, Syncthing, TapMap, Jellyfin, Icecast, EternaTV.
-2. **Podman:** Kavita, Memos, Multi-Scrobbler, Termix, WhisperX, PiroueSync, Dreeve, Networking Tools.
+1. **Native:** Immich, Vaultwarden, Garage, Home Assistant, Prometheus, Grafana, TapMap, Jellyfin, Icecast, EternaTV.
+2. **Podman:** Kavita, Memos, Multi-Scrobbler, Termix, PiroueSync, Dreeve, Networking Tools.
 3. **Docker in the LXC:** see [docker-services](docker-services.md).
 
 To choose a tier: [Architecture](../architecture.md#when-to-use-which).
@@ -39,7 +39,7 @@ To choose a tier: [Architecture](../architecture.md#when-to-use-which).
 | `/srv/docker-services/` | LXC data, mounted in with UID shifting |
 | `/srv/<service>/` | Podman service data |
 | `/srv/jellyfin/media` | FUSE view of the `guitar` bucket, not real storage |
-| `/srv/obsidian/` | Syncthing vaults |
+| `/srv/obsidian/` | Obsidian vaults, no longer synced (Syncthing removed 2026-12-16). Kept as an archive |
 | `~/site-mirrors/` | Offline `wget` copies of websites. Not in a backup job |
 
 ## Backup

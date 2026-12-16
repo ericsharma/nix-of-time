@@ -16,7 +16,6 @@ Host pages: [trigkey](../fleet/trigkey.md) · [gmktec](../fleet/gmktec.md) · [d
 | [Home Assistant](https://www.home-assistant.io/) | Home automation, AirGradient sensor | 8123 | `optional/homeassistant.nix` | `/var/lib/hass` |
 | [Prometheus](monitoring.md) | Metrics, 90d; air quality 100y | 9090, 9091 | `optional/monitoring.nix` | `/var/lib/prometheus2`, `/var/lib/prometheus-airgradient` |
 | [Grafana](monitoring.md) | Dashboards | 3000 | `optional/monitoring.nix` | `/var/lib/grafana` |
-| [Syncthing](syncthing.md) | Vault sync, feeds transcription | 8384 UI (loopback), 22000 | `optional/syncthing.nix` | `/srv/obsidian/` |
 | [TapMap](https://github.com/olalie/tapmap) | Live network connection map | 8050 | `optional/tapmap.nix` | `/srv/tapmap/` |
 | [Hermes Agent](hermes-agent.md) | AI agent, CLI + gateway | — | `optional/hermes-agent.nix` | `/var/lib/hermes/.hermes` |
 | [Tailscale](tailscale.md) | Mesh VPN with SSH | UDP 41641 | `optional/tailscale.nix` | — |
@@ -52,7 +51,6 @@ Host pages: [trigkey](../fleet/trigkey.md) · [gmktec](../fleet/gmktec.md) · [d
 | [Networking Tools](https://github.com/Lissy93/networking-toolbox) | DNS, ping, traceroute in a browser | 3069 | `optional/networking-tools.nix` | — |
 | [PiroueSync](https://github.com/ericsharma/PiroueSync) | Synced music playback for ballet class | 4203 | `optional/pirousync.nix` | — |
 | [Termix](https://github.com/LukeGus/Termix) | Browser terminal | 8080 | `optional/termix.nix` | `/srv/termix/` |
-| [WhisperX](transcription.md) | Watched-folder transcription | — | `optional/whisper-transcription.nix` | `/srv/transcription/` |
 
 ## docker-services LXC
 

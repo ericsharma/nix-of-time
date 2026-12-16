@@ -233,6 +233,8 @@ in
         "/var/lib/private/tapmap"
         "/srv/kavita"
         "/srv/memos"
+        # Obsidian vaults and old transcripts. Nothing syncs or writes them since
+        # Syncthing and WhisperX went (2026-12-16); this keeps the archive copy.
         "/srv/obsidian"
         "/srv/tapmap"
         "/srv/strava"

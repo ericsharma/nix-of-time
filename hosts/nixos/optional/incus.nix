@@ -20,7 +20,7 @@
   # The LXC gets DHCP and DNS from Incus's dnsmasq on the bridge, and nothing
   # else on this host. Not trustedInterfaces: that let the LXC, which runs
   # internet-facing containers, reach every port on trigkey (Postgres,
-  # garage-webui, Syncthing). trigkey's own connections into the LXC (Newt,
+  # garage-webui). trigkey's own connections into the LXC (Newt,
   # Prometheus, rebuild-docker) are outbound and need no rule.
   networking.firewall.interfaces.incusbr0 = {
     allowedUDPPorts = [
