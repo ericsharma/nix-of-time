@@ -1,0 +1,14 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  flat-woodland-vole:
+    name: Belle Watson Studio
+    mode: http
+    full-domain: bellewatsonstudio.com
+    auth:
+      # Open on purpose: the studio's public website.
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 127.0.0.1
+        port: 4204
+        method: http

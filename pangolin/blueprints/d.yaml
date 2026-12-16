@@ -1,0 +1,14 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  simple-franklins-ground-squirrel:
+    name: Dawarich
+    mode: http
+    full-domain: d.ericsharma.xyz
+    auth:
+      # Dawarich has its own login, and its phone app cannot pass SSO.
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 10.0.100.10
+        port: 3000
+        method: http

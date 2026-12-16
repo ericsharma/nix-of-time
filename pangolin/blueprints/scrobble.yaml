@@ -1,0 +1,16 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  silver-eastern-mole:
+    name: scrobbler
+    mode: http
+    full-domain: scrobble.ericsharma.xyz
+    auth:
+      # WARNING: open, but Multi-Scrobbler has NO login of its own: anyone can
+      # read its dashboard and API. Candidate for sso-enabled: true
+      # (2026-12-16).
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: localhost
+        port: 9078
+        method: http

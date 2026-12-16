@@ -1,0 +1,13 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  soggy-merriams-shrew:
+    name: options
+    mode: http
+    full-domain: options.ericsharma.xyz
+    auth:
+      sso-enabled: true
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 127.0.0.1
+        port: 4205
+        method: http

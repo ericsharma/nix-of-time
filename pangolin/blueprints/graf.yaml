@@ -1,0 +1,14 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  rich-thirteen-lined-ground-squirrel:
+    name: grafana
+    mode: http
+    full-domain: graf.ericsharma.xyz
+    auth:
+      # Grafana has its own login (anonymous access is off).
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: localhost
+        port: 3000
+        method: http

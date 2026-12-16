@@ -1,0 +1,15 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  useless-ommatoiulus-moreleti:
+    # trigkey's Jellyfin (guitar library), the same server as
+    # guitar.ericsharma.xyz.
+    name: flix
+    mode: http
+    full-domain: flix.ericsharma.xyz
+    auth:
+      sso-enabled: true
+    targets:
+      - site: lustrous-trinidad-worm-snake
+        hostname: localhost
+        port: 8096
+        method: http

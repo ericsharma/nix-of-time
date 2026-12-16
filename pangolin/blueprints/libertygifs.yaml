@@ -1,0 +1,14 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  sardonic-pied-kingfisher:
+    name: Alehouse
+    mode: http
+    full-domain: libertygifs.xyz
+    auth:
+      # Open on purpose: a public GIF gallery with no accounts (city-gifs).
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 10.0.100.10
+        port: 3070
+        method: http

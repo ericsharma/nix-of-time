@@ -1,0 +1,13 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  short-asian-badger:
+    name: nix-strava
+    mode: http
+    full-domain: r.ericsharma.xyz
+    auth:
+      sso-enabled: true
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: localhost
+        port: 7080
+        method: http

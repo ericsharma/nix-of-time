@@ -1,0 +1,14 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  portly-greater-bilby:
+    # Grafana again (port 3000): a second name for the media storage dashboard.
+    name: media storage
+    mode: http
+    full-domain: storage.ericsharma.xyz
+    auth:
+      sso-enabled: true
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: localhost
+        port: 3000
+        method: http

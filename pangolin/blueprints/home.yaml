@@ -1,0 +1,14 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  gloomy-bush-rat:
+    name: home assistant
+    mode: http
+    full-domain: home.ericsharma.xyz
+    auth:
+      # Home Assistant has its own login, and the companion app cannot pass SSO.
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: localhost
+        port: 8123
+        method: http

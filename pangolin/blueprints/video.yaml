@@ -1,0 +1,14 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  distant-rhombophryne-coudreaui:
+    name: video
+    mode: http
+    full-domain: video.ericsharma.xyz
+    auth:
+      # Open on purpose: EternaTV's public HLS channels (radio-video.nix nginx).
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 127.0.0.1
+        port: 8088
+        method: http

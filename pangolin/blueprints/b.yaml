@@ -1,0 +1,13 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  sweet-plains-rat:
+    name: nix-kavita
+    mode: http
+    full-domain: b.ericsharma.xyz
+    auth:
+      sso-enabled: true
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: localhost
+        port: 5000
+        method: http

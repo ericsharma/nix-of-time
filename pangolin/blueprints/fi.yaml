@@ -1,0 +1,16 @@
+# check: may-be-down
+# local-finance's dev server, started by hand from ~/local-finance (inventory.nix:
+# trigkey.finance). Down whenever nobody is running it.
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  shrill-ichthyophis-mindanaoensis:
+    name: finance
+    mode: http
+    full-domain: fi.ericsharma.xyz
+    auth:
+      sso-enabled: true
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 127.0.0.1
+        port: 5174
+        method: http

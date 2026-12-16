@@ -13,7 +13,8 @@ Reverse proxy and tunnel server for every public service. Newt on trigkey and gm
 
 ## Use
 
-- Resources, sites and users: in the dashboard. They live in the database, not in Nix.
+- Resources (routes): one file per route in `pangolin/blueprints/`, applied through the Integration API with the `/pangolin-expose` skill. They live in the database, so the files are the record, not the source: `pangolin/check.sh` finds routes without a file, files without a route, and targets that no longer answer.
+- Sites and users: in the dashboard.
 - Domains, ACME resolvers, ports, Traefik static config: in the module. A domain in Pangolin must name a resolver that exists in the module's `traefikStatic`.
 
 ## Upgrade

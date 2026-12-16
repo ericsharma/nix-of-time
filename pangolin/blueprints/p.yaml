@@ -1,0 +1,14 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  punctual-northeast-african-mole-rat:
+    name: New immich
+    mode: http
+    full-domain: p.ericsharma.xyz
+    auth:
+      # Immich has its own login, and the mobile app cannot pass SSO.
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: localhost
+        port: 2283
+        method: http

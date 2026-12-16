@@ -1,0 +1,14 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  kooky-southern-three-banded-armadillo:
+    name: Koito
+    mode: http
+    full-domain: koito.ericsharma.xyz
+    auth:
+      # Koito has its own login.
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 10.0.100.10
+        port: 4110
+        method: http

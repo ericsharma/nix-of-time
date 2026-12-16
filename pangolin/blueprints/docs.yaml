@@ -1,0 +1,13 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  misguided-florida-box-turtle:
+    name: documentation
+    mode: http
+    full-domain: docs.ericsharma.xyz
+    auth:
+      sso-enabled: true
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 127.0.0.1
+        port: 4209
+        method: http

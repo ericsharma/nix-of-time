@@ -1,0 +1,28 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  conventional-acontias-breviceps:
+    name: Rybbit
+    mode: http
+    full-domain: tracking.ericsharma.xyz
+    request-headers:
+      - name: x-forwarded-proto
+        value: https
+      - name: x-forwarded-host
+        value: tracking.ericsharma.xyz
+    auth:
+      # Rybbit: visitors' browsers send analytics events here, so it must be
+      # open. The dashboard has its own login.
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 10.0.100.10
+        port: 3001
+        method: http
+        path: /api
+        path-match: prefix
+      - site: zany-damaraland-mole-rat
+        hostname: 10.0.100.10
+        port: 3002
+        method: http
+        path: /
+        path-match: prefix

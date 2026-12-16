@@ -1,0 +1,15 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  unkempt-caecilia-nigricans:
+    name: Ballet
+    mode: http
+    full-domain: dance.bellewatsonstudio.com
+    auth:
+      # PiroueSync has its own sign-in (better-auth); students open it without a
+      # Pangolin account.
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: localhost
+        port: 4203
+        method: http

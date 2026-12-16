@@ -1,0 +1,14 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  jubilant-nile-monitor:
+    name: poker relay
+    mode: http
+    full-domain: poker-relay.ericsharma.xyz
+    auth:
+      # iroh relay for the p2poker apps: no browser, so no SSO.
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: localhost
+        port: 4227
+        method: http

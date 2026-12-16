@@ -1,0 +1,13 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  nonstop-barbados-threadsnake:
+    name: nix-garage
+    mode: http
+    full-domain: g.ericsharma.xyz
+    auth:
+      sso-enabled: true
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: localhost
+        port: 3909
+        method: http

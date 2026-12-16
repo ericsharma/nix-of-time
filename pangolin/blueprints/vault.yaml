@@ -1,0 +1,14 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  curvy-spotted-ground-squirrel:
+    name: vault-warden
+    mode: http
+    full-domain: vault.ericsharma.xyz
+    auth:
+      # Vaultwarden has its own login, and Bitwarden clients cannot pass SSO.
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: localhost
+        port: 8222
+        method: http

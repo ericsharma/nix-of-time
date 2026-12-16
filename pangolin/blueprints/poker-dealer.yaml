@@ -1,0 +1,15 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  slushy-amphisbaena-fuliginosa:
+    name: poker-dealer
+    mode: http
+    full-domain: poker-dealer.ericsharma.xyz
+    auth:
+      # The p2poker apps connect here without a browser, so they cannot pass
+      # SSO.
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: localhost
+        port: 4237
+        method: http

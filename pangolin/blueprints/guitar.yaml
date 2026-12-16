@@ -1,0 +1,14 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  elastic-orange-leaf-nosed-bat:
+    name: guitar
+    mode: http
+    full-domain: guitar.ericsharma.xyz
+    auth:
+      # Jellyfin has its own login, and its apps cannot pass SSO.
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 0.0.0.0
+        port: 8096
+        method: http

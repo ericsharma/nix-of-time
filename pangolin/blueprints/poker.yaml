@@ -1,0 +1,15 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  key-meadow-vole:
+    name: pokert
+    mode: http
+    full-domain: poker.ericsharma.xyz
+    auth:
+      # The p2poker apps connect here without a browser, so they cannot pass
+      # SSO.
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 127.0.0.1
+        port: 4207
+        method: http

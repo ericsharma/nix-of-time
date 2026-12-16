@@ -1,0 +1,14 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  dry-eastern-mud-turtle:
+    name: hoarder
+    mode: http
+    full-domain: bookmark.ericsharma.xyz
+    auth:
+      # Karakeep has its own login; the browser extension and app use API keys.
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 10.0.100.10
+        port: 3088
+        method: http

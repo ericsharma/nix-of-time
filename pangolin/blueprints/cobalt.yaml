@@ -1,0 +1,15 @@
+public-resources:
+  # niceId kept from the dashboard-made resource: an apply edits it in place.
+  testy-western-mouse:
+    name: cobalt
+    mode: http
+    full-domain: cobalt.blindjoe.xyz
+    auth:
+      # Cobalt rejects any request without an API key (API_AUTH_REQUIRED in
+      # cobalt.nix).
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 10.0.100.10
+        port: 9000
+        method: http
