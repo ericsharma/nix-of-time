@@ -15,6 +15,15 @@ let
   ]);
 in
 {
+  # The loader logs in as eric over the Unix socket (peer auth). eric owns
+  # eric_portfolio; the database itself was made by hand, outside Nix.
+  services.postgresql.ensureUsers = [
+    {
+      name = "eric";
+      ensureClauses.login = true;
+    }
+  ];
+
   systemd.services.eric-portfolio-yahoo-backfill = {
     description = "Yahoo Finance price backfill for eric_portfolio DB";
     after = [

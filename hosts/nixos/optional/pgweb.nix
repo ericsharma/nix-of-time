@@ -31,9 +31,6 @@
     "pgweb/bookmarks/pirousync.toml".text = ''
       url = "postgres:///pirousync?host=/run/postgresql&sslmode=disable"
     '';
-    "pgweb/bookmarks/pirousync_dev.toml".text = ''
-      url = "postgres:///pirousync_dev?host=/run/postgresql&sslmode=disable"
-    '';
   };
 
   systemd.services.pgweb = {
