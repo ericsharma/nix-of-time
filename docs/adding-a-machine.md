@@ -170,4 +170,4 @@ curl -s 'http://127.0.0.1:9090/api/v1/targets?state=active' | grep <name>   # on
 
 ## macOS
 
-macOS hosts go in `hosts/darwin/` through nix-darwin. `m1-mini` is wired in as `darwinConfigurations.m1-mini`. `hosts/darwin/m1-air/` is empty.
+macOS hosts go in `hosts/darwin/` through nix-darwin. `m1-mini` is wired in as `darwinConfigurations.m1-mini`.
