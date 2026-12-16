@@ -149,7 +149,7 @@ Result on 2026-12-16, from the 01:30 and 04:30 snapshots:
 | Restore Postgres dumps (65 MB) | 6 s | zstd OK, all 8 databases, `asset` 8812 and `album` 40 = live |
 | Restore Vaultwarden (1.3 MB) | 2 s | integrity `ok`, 1 user, 49 ciphers = live |
 
-Not covered: the Immich originals (103 GB) and Garage (53 GB). At S3 rates, a full restore of both costs about $5 and is bounded by the home download speed.
+Not covered: the Immich originals (103 GB) and Garage (53 GB). At S3 rates, a full restore of both costs about $10 ($0.03/GB read, plus $0.09/GB transfer past the first 100 GB) and is bounded by the home download speed.
 
 ### Traps
 
