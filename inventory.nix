@@ -132,6 +132,19 @@
   # nixosConfiguration. null: deploy only on the host itself — trigkey does
   # not trust pushed closures. A user other than root gets --sudo.
   # Not in `hosts` above on purpose: monitoring.nix scrapes every entry there.
+  # etd's own iroh relays, one per Pangolin node
+  # (hosts/nixos/pangolin-node/iroh-relay.nix). The main relays; etd >= 0.0.27
+  # keeps n0's address lookup and uses n0's relays only while neither of these
+  # answers. Every machine of the etd
+  # network uses this same list: home/optional/etd.nix (Home Manager hosts)
+  # and hosts/darwin/optional/etd.nix (m1-mini). The MacBook Air installs etd
+  # by hand: `ETD_RELAYS=<these, comma-separated> etd install`.
+  # Plan: docs/plans/own-iroh-network.md.
+  etdRelays = [
+    "https://relay1.ericsharma.xyz:3341"
+    "https://relay2.ericsharma.xyz:3341"
+  ];
+
   deployTargets = {
     trigkey = null;
     docker-services = "root@10.0.100.10";

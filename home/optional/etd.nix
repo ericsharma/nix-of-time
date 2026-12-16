@@ -1,4 +1,4 @@
-{ etd, ... }:
+{ etd, inventory, ... }:
 
 # etd: lets the E.T. iOS app reach this machine over iroh (no VPN, no open
 # port), and joins it to the etd network: one member list for every machine
@@ -14,6 +14,9 @@
   imports = [ etd.homeManagerModules.default ];
 
   services.etd.enable = true;
+  # Our relays on the Pangolin nodes first. etd >= 0.0.27 keeps n0's address
+  # lookup and falls back to n0's relays when neither of ours answers.
+  services.etd.relays = inventory.etdRelays;
   # The manymux node runs from etd's module (on by default): MM_SSH=etd-ssh
   # for the node and for shells, and etd keeps manymux's hosts.toml equal to
   # the network's machines. The node unit is never restarted by a deploy (a
