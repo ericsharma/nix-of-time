@@ -20,5 +20,5 @@ Design brief for docs.ericsharma.xyz. This is not documentation, and `sync-docs.
 ## Later
 
 - **Data flows:** Scrobbler → Koito · Immich and Garage storage · Dawarich location.
-- **Observatory:** Prometheus, Grafana, TapMap, per-machine views.
+- **Observatory:** Prometheus, Grafana, per-machine views.
 - **Footer:** "Declared with Nix • 2 Linux hosts + 1 Mac • Built to grow"

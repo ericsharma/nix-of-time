@@ -230,15 +230,12 @@ in
         # prometheus2, which ages out after 90 days anyway.
         "/var/lib/prometheus-airgradient"
         "/var/lib/private/newt"
-        "/var/lib/private/tapmap"
         "/srv/kavita"
         "/srv/memos"
         # Obsidian vaults and old transcripts. Nothing syncs or writes them since
         # Syncthing and WhisperX went (2026-12-16); this keeps the archive copy.
         "/srv/obsidian"
-        "/srv/tapmap"
         "/srv/strava"
-        "/srv/termix"
         "/srv/multi-scrobbler"
         "/srv/transcription"
         # nam-shub's SQLite index. It lives in the checkout because the import
