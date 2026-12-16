@@ -24,11 +24,9 @@
 # changes.
 #
 # ── Sharing across hosts (gmktec and trigkey) ────────────────────────────────
-# Because this module lives in ../optional/, trigkey imports it automatically
-# via its `listFilesRecursive` glob, while gmktec imports it explicitly. Both
-# activate the proxy only when `services.portless.aliases != {}`, so the mere
-# presence of this file on trigkey does NOT stand up an unwanted daemon — set
-# the option on each host that wants it.
+# trigkey and gmktec both import this module. It activates the proxy only
+# when `services.portless.aliases != {}`, so importing it alone does NOT
+# stand up a daemon — set the option on each host that wants it.
 #
 # mDNS resolves conflicts by suffixing (`jellyfin-2.local`, unpredictable
 # across reboots), so the two hosts must never publish the same alias name.
