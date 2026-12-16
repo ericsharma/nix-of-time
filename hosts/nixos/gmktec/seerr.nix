@@ -219,6 +219,10 @@ in
     serviceConfig = {
       Type = "oneshot";
       RemainAfterExit = true;
+      # At boot Jellyfin answers before its API is ready, so the first run can
+      # fail with INVALID_URL / INVALID_AUTH_TOKEN. Retry instead of staying failed.
+      Restart = "on-failure";
+      RestartSec = "30s";
       EnvironmentFile = [
         config.sops.secrets."sonarr/env".path
         config.sops.secrets."radarr/env".path

@@ -27,7 +27,8 @@
   # environment file to that URL.
 
   virtualisation.oci-containers.containers.papra = {
-    image = "ghcr.io/papra-hq/papra:latest";
+    # Pinned by digest (the image built 2026-07-04 that was running). Bump deliberately.
+    image = "ghcr.io/papra-hq/papra@sha256:a7fedb3d052b734c932b7879844c72f1d6569ede44e3a675f1dc61e45e38c059";
     ports = [ "127.0.0.1:1221:1221" ];
     volumes = [
       "/srv/papra/app-data:/app/app-data"
