@@ -46,3 +46,11 @@ Test program: `iroh-spike` (iroh 1.4.1) on racknerd (`/root/iroh-spike`), dialed
 | 4 | own → own (baseline) | OK, 366 ms, via relay2 |
 
 What this proves: a peer reaches another at a relay that is not in its own list, as long as n0's lookup is on. So the blocker above goes away with a smaller fix than option 2: **etd and the app list only our relays and always keep n0's lookup on**; if both our relays are down, add n0's relays, and drop them when ours return. Any switch order works, nothing to pair again. Still the owner's call to restart phase 1c.
+
+## Rollout (2026-12-16)
+
+1. etd 0.0.27 on `main` (`bb73afa`): own relays keep n0's lookup; `relays::Failover` adds n0's relays after ~1 min with none of ours answering. Done.
+2. Tag `v0.0.27` (GitHub release for `install.sh`: MacBook, m1-mini). Todo (owner).
+3. nixos-config etd input at 0.0.27 (`fa1f33a`); deploy to all NixOS hosts, still on n0's. Built for gmktec; deploy todo (owner).
+4. E.T. iOS + Mac on etd 0.0.27: handed to the Mac mini agent. In progress.
+5. Switch: `git revert 4aad5dd` (brings back `inventory.etdRelays`), deploy; MacBook/m1-mini get `ETD_RELAYS`. Only after 2–4.
