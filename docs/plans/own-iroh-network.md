@@ -1,6 +1,6 @@
 # Plan: your own iroh network instead of Tailscale
 
-Started 2026-12-16. Goal: every machine and the phone reach each other over etd on relays you run, the phone reaches LAN web services by name from anywhere, and Tailscale goes.
+Started 2026-12-16. **Stopped the same day by the owner: etd stays on n0's relays.** Moving off n0 needs etd changes (below) that are not worth their complexity. Goal was: every machine and the phone reach each other over etd on relays you run, the phone reaches LAN web services by name from anywhere, and Tailscale goes.
 
 ## Facts that shape it (2026-12-16)
 
