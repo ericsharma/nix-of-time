@@ -90,14 +90,6 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # jzstern's hardened YouTube PO token sidecar for Cobalt. We build only
-    # services/yt-token/ via Dockerfile.yt-token (see hosts/docker-services/
-    # services/cobalt.nix). Update with: nix flake update dub-rip
-    dub-rip = {
-      url = "github:jzstern/dub-rip";
-      flake = false;
-    };
-
     # ADHD-friendly output rules for Claude Code. Not a flake — we read one
     # markdown file out of it (skills/i-have-adhd/SKILL.md) and load it into
     # ~/.claude/CLAUDE.md on every host. See pkgs/claude-adhd.nix.

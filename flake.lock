@@ -32,22 +32,6 @@
         "url": "ssh://git@github.com/ericsharma/Belle-Watson-Studios"
       }
     },
-    "dub-rip": {
-      "flake": false,
-      "locked": {
-        "lastModified": 1778189662,
-        "narHash": "sha256-ue4spuWTeZMr6JG0w1oHtYMJzwXTeGQot8QAopWYOXE=",
-        "owner": "jzstern",
-        "repo": "dub-rip",
-        "rev": "a12d73599eb4f39e83c0aecd1fca30735602667f",
-        "type": "github"
-      },
-      "original": {
-        "owner": "jzstern",
-        "repo": "dub-rip",
-        "type": "github"
-      }
-    },
     "ericsharma-xyz": {
       "flake": false,
       "locked": {
@@ -499,7 +483,6 @@
       "inputs": {
         "ace-typer": "ace-typer",
         "belle-watson-studios": "belle-watson-studios",
-        "dub-rip": "dub-rip",
         "ericsharma-xyz": "ericsharma-xyz",
         "etd": "etd",
         "eternatv": "eternatv",

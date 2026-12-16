@@ -54,7 +54,8 @@
 #   - youtube-po-token-generator gets a real update that handles current
 #     YouTube player JS.
 #
-# Issue tracking: filed against jzstern/dub-rip (see flake input). Check
+# Issue tracking: filed against https://github.com/jzstern/dub-rip (re-add it
+# as a flake input, `flake = false`, to build the sidecar again). Check
 # `services/yt-token/package.json` for the dep change before re-enabling.
 
 let
