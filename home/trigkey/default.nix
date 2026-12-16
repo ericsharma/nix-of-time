@@ -14,6 +14,7 @@
     # ETD_NOTIFY_COMMAND).
     ../optional/etd.nix
     ./cargo-target-cap.nix
+    ./fleet-agent.nix # alert -> Claude diagnosis -> E.T. push
     ../optional/manymux.nix
   ];
 

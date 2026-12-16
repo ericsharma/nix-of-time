@@ -3,3 +3,4 @@ result-*
 .direnv
 .claude
 graphify-out/*
+__pycache__/

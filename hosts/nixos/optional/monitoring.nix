@@ -673,6 +673,17 @@ in
                     httpMethod = "POST";
                   };
                 }
+                # The fleet agent (home/trigkey/fleet-agent.nix): a Claude
+                # diagnosis of each newly firing alert, pushed to E.T. Resolved
+                # messages let a later firing of the same alert run again.
+                {
+                  uid = "fleet-agent";
+                  type = "webhook";
+                  settings = {
+                    url = "http://127.0.0.1:4260/grafana";
+                    httpMethod = "POST";
+                  };
+                }
               ];
             }
           ];
