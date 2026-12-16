@@ -33,6 +33,13 @@
     volumes = [
       "/srv/papra/app-data:/app/app-data"
     ];
+    # Private ID range: container uid N runs as host uid 300000+N, so the
+    # image's `nonroot` (999) is host 300999 and owns nothing else on the box.
+    # Kept clear of eric's rootless range (100000-165535 in /etc/subuid).
+    extraOptions = [
+      "--uidmap=0:300000:65536"
+      "--gidmap=0:300000:65536"
+    ];
     environmentFiles = [
       config.sops.secrets."papra/env".path
     ];
@@ -40,20 +47,12 @@
 
   sops.secrets."papra/env" = { };
 
-  # The papra image runs as `nonroot` (uid/gid 999), NOT root. Without this the
-  # container starts and immediately fails migration with
-  # `EACCES: permission denied, mkdir './app-data/db'` on the bind mount. The
-  # rootful podman on this host does no uid remapping, so uid 999 inside the
-  # container is uid 999 on the host and a plain chown is enough. Numeric IDs
-  # rather than a NixOS user, because the mapping is defined by the upstream
-  # image, not by us — if a future image renumbers it, this is what has to move.
-  #
-  # `ls -la /srv/papra/app-data` will therefore show `dhcpcd:dhcpcd` on gmktec,
-  # because that daemon's system user happens to hold uid 999. It is a name
-  # collision, not shared access: the podman container has no view of anything
-  # outside /srv/papra/app-data, and dhcpcd has no reason to read that path.
+  # The papra image runs as `nonroot` (uid/gid 999), NOT root, and the uidmap
+  # above shifts that to host 300999. The bind mount must be owned by that ID,
+  # or migration fails with `EACCES: permission denied, mkdir './app-data/db'`.
+  # If a future image renumbers its user, this and the uidmap move together.
   systemd.tmpfiles.rules = [
     "d /srv/papra 0755 root root -"
-    "d /srv/papra/app-data 0750 999 999 -"
+    "d /srv/papra/app-data 0750 300999 300999 -"
   ];
 }
