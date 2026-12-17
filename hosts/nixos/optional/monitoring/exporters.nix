@@ -32,6 +32,16 @@
         else
           prev.cadvisor.overrideAttrs (old: {
             patches = (old.patches or [ ]) ++ [ ./cadvisor-podman-volatile.patch ];
+            # The binary builds from cmd/ against a vendored copy of the
+            # library (go.mod `replace => ../`, then `go mod vendor`), made in
+            # a fixed-hash step the patch never reaches. Copy the patched
+            # file over the vendored one.
+            preBuild = (old.preBuild or "") + ''
+              root=$NIX_BUILD_TOP/$sourceRoot
+              v=$root/cmd/vendor/github.com/google/cadvisor/container/podman
+              chmod -R u+w "$v"
+              cp -f "$root/container/podman/fs.go" "$v/fs.go"
+            '';
           });
     })
   ];
