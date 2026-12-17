@@ -34,15 +34,13 @@
 # The convention here: the host that owns the service publishes the bare name,
 # and any other host prefixes its own host name. local-finance runs on :5174 on
 # both boxes, so gmktec publishes `finance.local` (development happens there)
-# and trigkey publishes `trigkey.finance.local`.
+# and trigkey publishes `trigkey-finance.local`.
 #
-# An alias name may hold dots. Portless appends `.local` to whatever it is
-# given and publishes the whole string with `avahi-publish-address`, so
-# `trigkey.finance` becomes the multi-label mDNS name `trigkey.finance.local`.
-# Verified resolving on avahi/nss-mdns. Windows' built-in mDNS client resolves
-# single-label `.local` names only, so a Windows client on the LAN would see
-# `finance.local` but not `trigkey.finance.local` — use `trigkey-finance` if
-# that ever matters.
+# Use a hyphen, not a dot, to prefix. Portless would publish `a.b` as the
+# multi-label name `a.b.local`, and avahi answers for it, but the hosts' own
+# resolver (nss-mdns `mdns4_minimal`) and Windows' built-in mDNS resolve
+# single-label `.local` names only. `trigkey.finance.local` failed that way
+# on trigkey itself, which broke it for etd and E.T.'s Browser (2026-12-17).
 #
 # The `.local` suffix itself is not negotiable. Portless has a `--tld` flag,
 # but `resolveProxyConfig` in the CLI hard-sets `tld = "local"` whenever LAN
@@ -94,7 +92,7 @@ let
         #   http://sonarr.local:1355  ->  localhost:8989  (alias)
         # so the name is read from the URL. The capture is greedy up to the
         # `.local:` suffix, not `[^.]*`, because an alias name may itself hold
-        # dots (`trigkey.finance` -> trigkey.finance.local). A `[^.]*` capture
+        # dots (`a.b` -> a.b.local). A `[^.]*` capture
         # would read that as `trigkey`, find it undeclared, and remove a route
         # that is in fact declared.
         declared="${lib.concatStringsSep " " (lib.attrNames aliases)}"

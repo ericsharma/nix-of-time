@@ -103,7 +103,7 @@ The key is the mDNS name, so keep it a slug. `name` is only the dashboard label.
 | `finance.local` | gmktec | 5174 | local-finance dev server, started by hand |
 | `papra.local` | gmktec | 1221 | Papra |
 | `gmktec.adguard.local` | gmktec | 3010 | AdGuard Home web UI (secondary) |
-| `trigkey.finance.local` | trigkey | 5174 | local-finance dev server, started by hand |
+| `trigkey-finance.local` | trigkey | 5174 | local-finance dev server, started by hand |
 | `adguard.local` | trigkey | 3010 | AdGuard Home web UI |
 | `nam-shub.local` | trigkey | 4220 | nam-shub wisdom index |
 | `resume.local` | trigkey | 4208 | ericsharma.xyz personal site |
@@ -111,10 +111,10 @@ The key is the mDNS name, so keep it a slug. `name` is only the dashboard label.
 
 ### Rules
 
-- **One host per name.** mDNS renames a duplicate (`jellyfin-2.local`), and which host wins changes across reboots. The host you develop on owns the bare name; the other prefixes its host name (`trigkey.finance`).
+- **One host per name.** mDNS renames a duplicate (`jellyfin-2.local`), and which host wins changes across reboots. The host you develop on owns the bare name; the other prefixes its host name with a hyphen (`trigkey-finance`).
 - **`.local` is required.** mDNS answers only for `.local` ([RFC 6762](https://www.rfc-editor.org/rfc/rfc6762)), and portless forces it in LAN mode.
-- **Multi-label names** like `trigkey.finance.local` work on Linux and Apple devices, not Windows' built-in mDNS. Use `trigkey-finance` if Windows needs it.
-- **A host can't reach its own names.** The port-80 redirect is prerouting only. On the host, use `curl -sI -H "Host: <alias>.local" http://127.0.0.1:1355/`
+- **No dots in alias names.** A multi-label name like `a.b.local` resolves on Apple devices, but not through the hosts' own `mdns4_minimal` or Windows' built-in mDNS. `trigkey.finance.local` failed on trigkey itself, so etd and E.T.'s Browser could not open it.
+- **A host reaches its own names on port 80.** An output nat rule (`fib daddr type local`) redirects the host's own port-80 requests to portless, so `curl -sI http://<alias>.local/` works on the host too.
 - **Is it up?** Check the Grafana **Portless Services** dashboard. See [Monitoring](services/monitoring.md#portless-probes).
 - **App is up but every name fails to resolve?** Run `pgrep -c avahi-publish`. If it prints 0, the publishers died. Fix: `sudo systemctl restart portless`. Why: a comment on `requires` in the module.
 

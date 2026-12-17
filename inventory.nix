@@ -28,7 +28,7 @@
       address = "127.0.0.1";
       portlessAliases = {
         # local-finance also runs here on :5174; gmktec owns bare `finance`.
-        "trigkey.finance" = {
+        "trigkey-finance" = {
           port = 5174;
           name = "Local Finance (trigkey)";
         };

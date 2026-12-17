@@ -363,7 +363,7 @@ let
       host = hostName;
       inherit (inventory.hosts.${hostName}) address;
       fqdn = "${alias}.local";
-      # An alias may hold dots (`trigkey.finance`). Blackbox module names are
+      # An alias may hold dots (`a.b`). Blackbox module names are
       # free-form, but a dot in one reads as a nested key to anything that
       # later parses the config, so flatten it.
       module = "portless_${lib.replaceStrings [ "." ] [ "_" ] alias}";
