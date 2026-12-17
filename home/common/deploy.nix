@@ -20,6 +20,7 @@ let
     runtimeInputs = [
       pkgs.coreutils
       pkgs.git
+      pkgs.util-linux
     ];
     text = ''
       flake=''${DEPLOY_FLAKE:-$HOME/nixos-config}
@@ -39,6 +40,19 @@ let
         hosts=("$self")
       elif [ "''${hosts[0]}" = all ]; then
         hosts=(${lib.concatStringsSep " " (lib.attrNames targets)})
+      fi
+
+      # One deploy at a time per machine. Two at once collide on nh's fixed
+      # systemd-run unit name and the second fails with "Privileged steps
+      # failed" (trigkey, 2026-12-17, two agents). Wait instead. The lock is
+      # taken before the staleness check, so a deploy that waited checks
+      # again against what the first one pushed.
+      if [ ''${#dry[@]} -eq 0 ]; then
+        exec 9>"/tmp/deploy-$(id -u).lock"
+        if ! flock -n 9; then
+          echo "deploy: another deploy is running on $self; waiting (up to 30 min)" >&2
+          flock -w 1800 9 || { echo "deploy: gave up waiting for the other deploy" >&2; exit 1; }
+        fi
       fi
 
       # A deploy builds this checkout. If the remote has commits it lacks,
