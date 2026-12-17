@@ -108,10 +108,12 @@ let
         within5 "$r" "$l"
       }
 
+      # The offsite pass unsets RESTIC_REPOSITORY_FILE, so keep the local value.
+      LOCAL_REPO_FILE=''${RESTIC_REPOSITORY_FILE:?}
       for repo in local offsite; do
         CUR=$repo
         if [ "$repo" = local ]; then
-          export RESTIC_REPOSITORY_FILE=''${RESTIC_REPOSITORY_FILE:?}
+          export RESTIC_REPOSITORY_FILE=$LOCAL_REPO_FILE
           unset RESTIC_REPOSITORY
         else
           export RESTIC_REPOSITORY=''${RESTORE_DRILL_OFFSITE_REPO:?}
@@ -195,7 +197,7 @@ let
       PG_STARTED=0
 
       # ── Immich originals sample (local repository) ──────────────────────────
-      export RESTIC_REPOSITORY_FILE=''${RESTIC_REPOSITORY_FILE:?}
+      export RESTIC_REPOSITORY_FILE=$LOCAL_REPO_FILE
       unset RESTIC_REPOSITORY
       immich_sample() {
         local files=() args=() f n=0 bad=0 skipped=0
