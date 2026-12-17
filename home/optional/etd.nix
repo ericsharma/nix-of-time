@@ -8,7 +8,8 @@
 # --machine` here, then `etd join <link>` there. Remove one: `etd revoke`.
 # Check: `etd status`, `etd members`, `journalctl --user -u etd`.
 #
-# Data: ~/.config/etd (iroh key, network document, network key).
+# Data: ~/.config/etd (iroh key, network document, network key);
+# ~/.local/share/etd (the Logbook archive and the Board, on trigkey).
 # NOT backed up — a lost key only means `etd join` / `etd invite` again.
 {
   imports = [ etd.homeManagerModules.default ];
@@ -22,4 +23,8 @@
   # the network's machines. The node unit is never restarted by a deploy (a
   # restart ends every session); a change applies at its next start.
   services.etd.manymux.enable = true;
+  # The Board (~/et-ios/docs/PLAN-board.md): hooks in ~/.claude/settings.json
+  # (etd edits that file at each switch; other hooks there stay), so each
+  # Claude Code session sees its tasks and messages. `etd board` shows all.
+  services.etd.claudeHooks = true;
 }
