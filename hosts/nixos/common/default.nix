@@ -44,6 +44,12 @@
   # Uncapped, trigkey's journal grew to 3.9 GiB.
   services.journald.settings.Journal.SystemMaxUse = "500M";
 
+  # Our nixpkgs pin writes SUPPORT_END="2027-06-31" (no such day) into
+  # /etc/os-release, and node-exporter's os collector fails on every scrape.
+  # Upstream nixos-26.11 already has 2027-06-30, so this matches it and can go
+  # at the next nixpkgs bump.
+  system.nixos.extraOSReleaseArgs.SUPPORT_END = "2027-06-30";
+
   nixpkgs.config.allowUnfreePredicate =
     pkg:
     builtins.elem (lib.getName pkg) [

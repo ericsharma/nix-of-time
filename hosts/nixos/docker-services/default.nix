@@ -21,6 +21,9 @@ in
   networking.hostName = "docker-services";
   networking.useDHCP = true;
 
+  # Same bad os-release date fix as hosts/nixos/common (not imported here).
+  system.nixos.extraOSReleaseArgs.SUPPORT_END = "2027-06-30";
+
   # Guard: abort activation if this config is applied to the wrong host.
   # Prevents accidentally writing a docker-services generation to the trigkey
   # system profile (which corrupts the bootloader's boot entry list).
