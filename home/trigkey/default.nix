@@ -1,4 +1,9 @@
-{ pkgs, ... }:
+{
+  pkgs,
+  lib,
+  inventory,
+  ...
+}:
 
 {
   imports = [
@@ -21,4 +26,21 @@
   home.packages = [
     pkgs.astroterm
   ];
+
+  # LAN web pages in E.T.'s Browser, from anywhere (et-ios docs/PLAN-lan.md):
+  # the app asks etd here for a TCP connection on the LAN. trigkey resolves
+  # every portless name, gmktec's too, so only trigkey forwards. Loopback-only
+  # services (Grafana, pgweb, Prometheus) stay closed: etd opens loopback only
+  # for an exact rule, and there is none.
+  services.etd.forward = [
+    "*.local:*"
+    "192.168.0.0/24:*"
+  ];
+  # Every portless name of every host (inventory.nix), as `Name → http://x.local`.
+  services.etd.lanBookmarks = lib.listToAttrs (
+    lib.concatMap (
+      host:
+      lib.mapAttrsToList (alias: a: lib.nameValuePair a.name "http://${alias}.local") host.portlessAliases
+    ) (lib.attrValues inventory.hosts)
+  );
 }
