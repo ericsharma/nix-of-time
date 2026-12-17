@@ -90,8 +90,10 @@ let
         return 1
       }
 
+      # pg_dumpall ends with the marker comment, a closing "--" and a blank
+      # line, so look at the last few lines, not just the last one.
       dump_complete() {
-        zstd -dc "$1" | tail -n 1 | grep -q 'PostgreSQL database cluster dump complete'
+        zstd -dc "$1" | tail -n 5 | grep -q 'PostgreSQL database cluster dump complete'
       }
 
       vw_integrity() {
@@ -147,7 +149,9 @@ let
       install -d -o postgres -m 700 "$D/pg" "$D/sock"
       check "initdb throwaway cluster" runuser -u postgres -- initdb -D "$D/pg" -A trust --no-sync
       PG_STARTED=1
-      check "start throwaway postgres" runuser -u postgres -- pg_ctl -D "$D/pg" -w \
+      # -l is required: without it the server inherits check's $(...) pipe
+      # and the command substitution never returns (hung to the 2 h timeout).
+      check "start throwaway postgres" runuser -u postgres -- pg_ctl -D "$D/pg" -w -l "$D/pg/server.log" \
         -o "-p $PGPORT_DRILL -k $D/sock -c listen_addresses= -c shared_preload_libraries=vchord.so -c fsync=off" start
 
       # --clean dumps emit DROP errors on a fresh cluster. Those are expected.
