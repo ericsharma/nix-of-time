@@ -1,4 +1,4 @@
-{ ... }:
+{ lib, ... }:
 
 {
   # ── Node Exporter (hardware + OS metrics) ────────────────────────────────
@@ -18,6 +18,23 @@
   # ── cAdvisor (container metrics) ─────────────────────────────────────────
   # Auto-detects Docker or Podman on the host — works on both trigkey
   # (Podman) and docker-services (Docker inside LXC).
+  #
+  # The patch: oci-containers starts Podman containers with --rm, so
+  # containers/storage lists them in volatile-containers.json, which cadvisor
+  # 0.56 never reads. Without it no trigkey container had metrics, and the log
+  # had ~600 "unable to determine ... rw layer id" lines an hour. Fixed
+  # upstream in v0.57.0: drop the overlay once nixpkgs has >= 0.57.
+  nixpkgs.overlays = [
+    (_final: prev: {
+      cadvisor =
+        if lib.versionAtLeast prev.cadvisor.version "0.57" then
+          prev.cadvisor
+        else
+          prev.cadvisor.overrideAttrs (old: {
+            patches = (old.patches or [ ]) ++ [ ./cadvisor-podman-volatile.patch ];
+          });
+    })
+  ];
   services.cadvisor = {
     enable = true;
     port = 9101;
