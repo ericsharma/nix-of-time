@@ -31,7 +31,7 @@
   # otherwise reach every LAN device as trigkey (gmktec admits the LAN to
   # SABnzbd, which has no login). Own table, not extraForwardRules: those
   # are ignored while networking.firewall.filterForward is off (the default),
-  # and turning that on would also filter Podman and Tailscale forwarding.
+  # and turning that on would also filter Podman forwarding.
   # A drop in any base chain is final, so the other tables cannot undo it.
   networking.nftables.tables.incus-isolation = {
     family = "inet";

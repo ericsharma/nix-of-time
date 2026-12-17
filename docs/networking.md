@@ -42,12 +42,12 @@ Every one is checked from outside: an hourly SSO check on the SSO-on routes and 
 
 Each module opens what it needs, and nothing more.
 
-**trigkey** uses scoped `extraInputRules` (or a per-interface rule) for every port. `allowedTCPPorts` would open a port on every interface, including `wg-pangolin` (the public Pangolin nodes), `tailscale0`, and `incusbr0` (the LXC). A service reachable from the tailnet has its own `tailscale0` line.
+**trigkey** uses scoped `extraInputRules` (or a per-interface rule) for every port. `allowedTCPPorts` would open a port on every interface, including `wg-pangolin` (the public Pangolin nodes) and `incusbr0` (the LXC).
 
 | Port | Service | Admits |
 |------|---------|--------|
-| 22 | SSH | LAN, tailnet |
-| 53 TCP/UDP | AdGuard Home DNS | LAN, tailnet |
+| 22 | SSH | LAN |
+| 53 TCP/UDP | AdGuard Home DNS | LAN |
 | 3030 | Dawarich nginx proxy | LAN |
 | 3900 | Garage S3 API | LAN |
 | 8096 | Jellyfin (guitar library) | LAN |
@@ -57,7 +57,6 @@ Each module opens what it needs, and nothing more.
 | 2049 | NFS (Kavita books) | gmktec only |
 | 5432, 6379 | Pangolin PostgreSQL and Valkey | `wg-pangolin` only |
 | 53 TCP/UDP, UDP 67 | Incus dnsmasq (DNS, DHCP) | `incusbr0` only |
-| UDP 41641 | Tailscale | any |
 
 Loopback only, no rule: Prometheus (9090), garage-webui (3909).
 
@@ -130,4 +129,4 @@ HTTPS is off, because every client would need portless's CA installed. Flip `ser
 
 ## When Pangolin is broken
 
-Get in over Tailscale: `ssh eric@trigkey`. See [Tailscale](services/tailscale.md).
+Get in with E.T. or `etd-ssh trigkey`: etd runs over our own iroh relays on the Pangolin nodes, which do not depend on Pangolin ([plan](plans/own-iroh-network.md)).

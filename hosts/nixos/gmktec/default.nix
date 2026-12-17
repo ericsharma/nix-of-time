@@ -39,11 +39,6 @@
     ./ace-typer.nix # ACE box-code typing page on :8171 (loopback, ace.local), same ESP32-S3
     ../optional/adguardhome.nix # secondary DNS ad blocker on :53 (LAN), UI gmktec.adguard.local
     ../optional/zram.nix # zram swap + zram-tuned vm sysctls (no swap partition)
-
-    # Deliberately NOT imported:
-    #   ../optional/tailscale.nix — the sops secret tailscale/authkey is a
-    #     single-use key already consumed by trigkey. Mint a second key, store
-    #     it under its own sops name, then import a host-local variant.
   ];
 
   # ── Boot ─────────────────────────────────────────────────────────────────────

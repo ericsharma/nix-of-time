@@ -39,7 +39,7 @@ Per-host pages: [trigkey](docs/fleet/trigkey.md) · [gmktec](docs/fleet/gmktec.m
 | Home | Home Assistant · AirGradient ONE |
 | AI, automation | Hermes Agent · PiroueSync |
 | Notes, documents | Memos · Karakeep · Vaultwarden · Papra |
-| Infrastructure | Prometheus · Grafana · Newt · Tailscale · Portless · Rybbit · PGWeb |
+| Infrastructure | Prometheus · Grafana · Newt · Portless · Rybbit · PGWeb |
 | Sites | ericsharma.xyz · Belle Watson Studios · Options Ledger · docs.ericsharma.xyz |
 
 Ports, modules, and data paths: [service inventory](docs/services/README.md).
