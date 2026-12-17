@@ -304,16 +304,21 @@ in
     # prerouting. The filter chain then sees the translated port, which is why
     # the accept rule names the internal port and not 80.
     #
-    # Only the prerouting hook is set. An output rule would be needed for a
-    # request that gmktec makes to itself by name, but any such rule wide
-    # enough to catch it also catches every outgoing request to port 80 on the
-    # LAN, so tests from the box itself use the port.
+    # Prerouting covers LAN clients. The output chain covers requests the box
+    # makes to itself by name (etd opening trigkey's own .local pages for
+    # E.T.'s Browser, PLAN-lan L5). `fib daddr type local` limits it to the
+    # box's own addresses, so outgoing port-80 requests to other hosts are
+    # untouched.
     networking.nftables.tables.portless = {
       family = "ip";
       content = ''
         chain prerouting {
           type nat hook prerouting priority dstnat; policy accept;
           ip saddr ${cfg.lanSubnet} tcp dport ${toString proxyPort} redirect to :${toString cfg.internalPort}
+        }
+        chain output {
+          type nat hook output priority -100; policy accept;
+          fib daddr type local tcp dport ${toString proxyPort} redirect to :${toString cfg.internalPort}
         }
       '';
     };
