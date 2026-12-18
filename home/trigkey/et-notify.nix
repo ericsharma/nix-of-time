@@ -240,6 +240,12 @@ let
             board = os.environ.get("ETD_KIND") == "board"
             prefix = "board" if board else "mm"
             key = re.sub(r"[^A-Za-z0-9._-]", "_", f"{prefix}-{machine}-{session}")
+            # Its task (ETD_TASK) and category (ETD_CATEGORY=review: Accept and
+            # Revise on the notification, et-ios docs/PLAN-autopilot.md 4.1).
+            # One task's pushes are not rate limited by another task's.
+            task = os.environ.get("ETD_TASK", "") if board else ""
+            if task.isdigit():
+                key = f"board-task-{task}"
             if rate_limited(key, name):
                 return
             body = os.environ.get("ETD_BODY") or os.environ.get("ETD_TITLE") or "Finished"
@@ -249,10 +255,13 @@ let
             extra = {"manymux": {"machine": machine, "session": session}}
             if board:
                 extra["kind"] = "board"
-            push(name, body[:160], extra, key, name)
+            if task.isdigit():
+                extra["task"] = int(task)
+            category = (os.environ.get("ETD_CATEGORY") or None) if board else None
+            push(name, body[:160], extra, key, name, category)
 
 
-        def push(name, body, extra, collapse, what):
+        def push(name, body, extra, collapse, what, category=None):
             devices = sorted(DEVICES.glob("*.json")) if DEVICES.exists() else []
             if not devices:
                 log("no registered devices")
@@ -261,12 +270,10 @@ let
             for path in devices:
                 device = json.loads(path.read_text())
                 # The server is the phone's own ID for this machine.
-                payload = json.dumps({
-                    "aps": {"alert": {"title": f"🔔 {name}", "body": body}, "sound": "default",
-                            "thread-id": name},
-                    "server": device.get("server"),
-                    **extra,
-                })
+                aps = {"alert": {"title": f"🔔 {name}", "body": body}, "sound": "default", "thread-id": name}
+                if category:
+                    aps["category"] = category
+                payload = json.dumps({"aps": aps, "server": device.get("server"), **extra})
                 host = "api.sandbox.push.apple.com" if device.get("environment") == "development" else "api.push.apple.com"
                 result = subprocess.run([
                     CURL, "--silent", "--http2", "--max-time", "10",
