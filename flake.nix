@@ -232,7 +232,6 @@
         };
 
         # The Incus LXC on trigkey that runs the Docker stacks.
-        docker-services = mkNixos { host = ./hosts/nixos/docker-services; };
 
         # GMKtec mini PC (Ryzen 7 5825U, 32 GB, 1 TB). Imports an explicit
         # subset of hosts/nixos/optional/ — see hosts/nixos/gmktec/default.nix.

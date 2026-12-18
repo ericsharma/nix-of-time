@@ -45,9 +45,10 @@ A failed `restic-backups-*` unit, or an unmounted `/mnt/immich-data`, raises a G
 restic restore latest --target /restore --path /var/backup/dumps/trigkey
 zstd -dc /restore/var/backup/dumps/trigkey/postgresql.sql.zst | runuser -u postgres -- psql
 
-# a container's Postgres, job `lxc-databases` (Podman on trigkey: koito-db, endurain-postgres, dawarich-db, rybbit-postgres)
-restic restore latest --target /restore --path /var/backup/dumps/lxc
-zstd -dc /restore/var/backup/dumps/lxc/koito-db.sql.zst \
+# a container's Postgres, job `container-databases` (koito-db, endurain-postgres, dawarich-db, rybbit-postgres)
+# snapshots before 2026-12-18: --path /var/backup/dumps/lxc
+restic restore latest --target /restore --path /var/backup/dumps/containers
+zstd -dc /restore/var/backup/dumps/containers/koito-db.sql.zst \
   | podman exec -i koito-db psql -U postgres
 ```
 
@@ -172,7 +173,7 @@ Not covered by the manual drill: the Immich originals (103 GB; the automated dri
 | Job | Time | Contents |
 |-----|------|----------|
 | `databases` | 01:30 | `pg_dumpall` of trigkey Postgres (`/var/backup/dumps/trigkey`) |
-| `lxc-databases` | 01:40 | Dumps of the four LXC Postgres containers (`/var/backup/dumps/lxc`). A failed container keeps its last good dump and is named in `FAILED`. |
+| `container-databases` | 01:40 | Dumps of the four Podman Postgres containers (`/var/backup/dumps/containers`; `.../lxc` before 2026-12-18). A failed container keeps its last good dump and is named in `FAILED`. |
 | `immich` | 02:00 | `/mnt/immich-data/immich` (~104 GB) |
 | `garage` | 03:00 | `/var/lib/garage/data` + a metadata snapshot |
 | `docker-services` | 04:00 | `/srv/docker-services`: Rybbit, Dawarich, Karakeep, Koito, Endurain |
@@ -190,7 +191,7 @@ Not backed up, on purpose:
 |------|-----|
 | `/var/lib/private/ollama` | 13 GB of re-downloadable model weights |
 | `/var/lib/containers` | Podman image cache, rebuilt from pinned tags |
-| `/var/lib/incus` | LXC rootfs; declarative, and its data is bind-mounted |
+| `/var/lib/incus` | The stopped docker-services LXC; its data lives in `/srv/docker-services` |
 | `/srv/jellyfin`, `/var/lib/radio*/…` | rclone views of Garage, already in the `garage` job (skipped by `--one-file-system`) |
 
 On gmktec, only `gmktec-state` is backed up. Media in `/data` and model caches are re-downloadable. See [gmktec](../fleet/gmktec.md#storage-rules).

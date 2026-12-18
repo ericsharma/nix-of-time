@@ -58,7 +58,6 @@ SETTINGS = {
 TOOLS = """Your tools (nothing else is allowed, so do not try other commands):
 - `fleet-ro <host> <command> [args]`: one read-only command on a host.
   Hosts: trigkey (this machine), gmktec (media, backups target, Switch),
-  docker-services (the Incus LXC on trigkey that runs the Docker stacks),
   racknerd-pangolin and racknerd (the two public Pangolin nodes).
   Commands: journalctl, systemctl (status show cat list-units list-timers
   list-unit-files is-active is-failed is-enabled, or --failed), df, free,
@@ -67,7 +66,7 @@ TOOLS = """Your tools (nothing else is allowed, so do not try other commands):
   No pipes: filter with journalctl's own -n, -p, --since and --grep.
   On trigkey, `fleet-ro trigkey systemctl --user ...` shows eric's user units.
 - `fleet-prom '<PromQL>'` or `fleet-prom --range 6h '<PromQL>'`: trigkey's
-  Prometheus (jobs: node with instances trigkey gmktec docker-services
+  Prometheus (jobs: node with instances trigkey gmktec
   racknerd-pangolin racknerd; cadvisor; blackbox; portless).
 - `pangolin/check.sh`: Pangolin routes vs pangolin/blueprints/, dead targets.
 - Read, Grep, Glob inside ~/nixos-config (the working directory): every

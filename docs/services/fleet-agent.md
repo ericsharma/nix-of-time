@@ -15,7 +15,7 @@ Module: `home/trigkey/fleet-agent.nix` (user services of `eric`), script `home/t
 
 Only this (`--permission-mode dontAsk` refuses everything else without asking, and no MCP servers load):
 
-- `fleet-ro <host> <command>`: read-only commands on trigkey, gmktec, docker-services, racknerd-pangolin and racknerd (hosts from `inventory.deployTargets`). The list of commands and arguments is in the script; anything else exits 3 with `fleet-ro: refused`. Arguments are quoted before they reach a remote shell.
+- `fleet-ro <host> <command>`: read-only commands on trigkey, gmktec, racknerd-pangolin and racknerd (hosts from `inventory.deployTargets`). The list of commands and arguments is in the script; anything else exits 3 with `fleet-ro: refused`. Arguments are quoted before they reach a remote shell.
 - `fleet-prom`: queries to trigkey's Prometheus.
 - `pangolin/check.sh`, and `git log`/`show`/`diff`.
 - Read, Grep, Glob inside `~/nixos-config`.

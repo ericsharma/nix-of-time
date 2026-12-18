@@ -58,7 +58,6 @@
     # ── This host only ──
     ./hardware-configuration.nix
     ../common
-    ./containers.nix
     ./newt.nix
     ./backup.nix
     ./immich.nix

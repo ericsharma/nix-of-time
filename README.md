@@ -1,6 +1,6 @@
 # Nix of Time
 
-NixOS configuration for a self-hosted homelab: two mini PCs, one LXC, ~35 services, fully declarative.
+NixOS configuration for a self-hosted homelab: two mini PCs, ~35 services, fully declarative.
 
 ![NixOS 26.11](https://img.shields.io/badge/NixOS-26.11-5277C3?logo=nixos&logoColor=white)
 
@@ -20,12 +20,11 @@ Each host is its own flake output. A change reaches a host only when you deploy 
 
 | Host | Address | Hardware | Role |
 |------|---------|----------|------|
-| trigkey | 192.168.0.202 | AMD, 32 GB, 512 GB NVMe + external drive, ~15 W idle | Most services; runs the LXC |
-| docker-services | 10.0.100.10 | NixOS LXC inside Incus on trigkey | Multi-container Docker stacks |
+| trigkey | 192.168.0.202 | AMD, 32 GB, 512 GB NVMe + external drive, ~15 W idle | Most services |
 | gmktec | 192.168.0.51 | Ryzen 7 5825U, 32 GB + 14 GB zram, 1 TB NVMe, 931 GB T7 SSD | Backup target, media library, local inference |
 | m1-mini | — | Mac mini, nix-darwin | macOS host in the same flake |
 
-Per-host pages: [trigkey](docs/fleet/trigkey.md) · [gmktec](docs/fleet/gmktec.md) · [docker-services](docs/fleet/docker-services.md)
+Per-host pages: [trigkey](docs/fleet/trigkey.md) · [gmktec](docs/fleet/gmktec.md)
 
 ## Services
 
@@ -50,7 +49,7 @@ Ports, modules, and data paths: [service inventory](docs/services/README.md).
 |------|----------|----------|
 | Native NixOS module | A module exists | `hosts/nixos/optional/` |
 | Podman | One container, no sidecar database | `hosts/nixos/optional/` |
-| Docker in the LXC | App + database + worker that need container-name DNS | `hosts/nixos/docker-services/services/` |
+| Podman stack | App + database + worker on one Podman network | `hosts/nixos/optional/` |
 
 Full rules: [Architecture](docs/architecture.md#when-to-use-which).
 
@@ -61,7 +60,6 @@ Full rules: [Architecture](docs/architecture.md#when-to-use-which).
 | `hosts/nixos/common/` | Shared system config: users, SSH, sops, Podman, Incus |
 | `hosts/nixos/optional/` | Opt-in service modules, imported per host |
 | `hosts/nixos/<host>/` | One host: boot, hardware, host-only services |
-| `hosts/nixos/docker-services/services/` | Docker stacks for the LXC |
 | `hosts/darwin/` | nix-darwin hosts (`m1-mini`) |
 | `home/{common,optional,<host>}/` | home-manager config |
 | `inventory.nix` | Cross-host facts: addresses, `*.local` aliases |

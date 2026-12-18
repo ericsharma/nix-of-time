@@ -48,6 +48,11 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJE
 - From 2026-11-24, still open: pin images by digest (7 on `:latest`); one trigkey SSH key is root on every host; sops-nix lock age; etd does not follow root `manymux`; monitor the two Pangolin VPSs.
 - Direction: make `inventory.nix` the fleet list (after 006 and 008 it could drive `nixosConfigurations`, deploy targets and CI checks; today hosts are listed in 4 places). Weekly `update-flake-lock` PR. Reduce the Pangolin cluster's dependence on trigkey.
 
+## Done outside a plan (2026-12-18)
+
+- **ClickHouse system logs off** (`optional/rybbit.nix`): 20.7 GB and ~10% idle CPU gone; 1.9 MiB of analytics kept.
+- **docker-services LXC retired:** Cobalt removed; City-Gifs, Koito, Endurain, Karakeep, Dawarich, Rybbit moved to Podman on trigkey (data stays in `/srv/docker-services/`). The LXC is stopped, not deleted; delete it and `optional/incus.nix` after the owner says yes (Board #18). Plan 003's isolation now lives in `optional/karakeep.nix` for the one stack that fetches arbitrary URLs.
+
 ## Findings considered and rejected
 
 - Remove Dreeve (2026-12-18): the owner uses and likes it, and its `strava.db` is the only copy of 2020–2026 activity history. Do not propose removing or replacing it.

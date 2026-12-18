@@ -14,13 +14,11 @@ addresses: `deployTargets` in `inventory.nix`. m1-mini deploys itself:
 | `hosts/nixos/trigkey/`, `hosts/nixos/common/`, `home/` | `deploy` on trigkey, plus `deploy gmktec` for `common/` and `home/common/` |
 | `inventory.nix` | `deploy` and `deploy gmktec` |
 | `hosts/nixos/optional/` | `deploy`, plus `deploy gmktec` if gmktec imports the changed module |
-| `hosts/nixos/docker-services/` | `deploy docker-services` |
 | `hosts/nixos/gmktec/` | `deploy gmktec` |
 | `hosts/nixos/pangolin-node/`, `hosts/nixos/racknerd*/` | `deploy racknerd-pangolin racknerd` |
-| New stateful docker-services service | `deploy trigkey docker-services`, in that order (host dir + Incus disk mount first) |
 | `flake.lock` | Every host that uses the changed input. `nixpkgs`: `deploy all`. `ace-typer`: gmktec, plus trigkey while NXBT is on |
 
-- `trigkey`, `docker-services`, and `gmktec` are separate `nixosConfigurations`. Editing one changes nothing elsewhere until you deploy it.
+- `trigkey` and `gmktec` are separate `nixosConfigurations`. Editing one changes nothing elsewhere until you deploy it.
 - `git add` new files before building. The flake ignores untracked files.
 - Sudo is passwordless for `eric` on trigkey and gmktec, so `deploy`, `systemctl` and `journalctl` run non-interactively.
 
@@ -30,8 +28,8 @@ Criteria: [docs/architecture.md](docs/architecture.md#when-to-use-which). First 
 
 1. Native NixOS module exists → `hosts/nixos/optional/<svc>.nix`
 2. Single container, no sidecar DB → Podman module in `hosts/nixos/optional/`
-3. Multi-container, needs inter-container DNS → Docker stack in `hosts/nixos/docker-services/services/<svc>.nix`
-4. Bound to trigkey's hardware or storage (Immich, Garage, backup, the Incus launcher) → `hosts/nixos/trigkey/`
+3. Multi-container stack → Podman containers on one named network in `hosts/nixos/optional/<svc>.nix` (see `optional/koito.nix` and docs/architecture.md)
+4. Bound to trigkey's hardware or storage (Immich, Garage, backup) → `hosts/nixos/trigkey/`
 5. Meant for gmktec only → `hosts/nixos/gmktec/`
 
 Modules in `hosts/nixos/optional/` have no enable flags: importing one turns its service on. Each host lists its imports by hand (see `hosts/nixos/trigkey/default.nix`); add the new module to the host's list.
@@ -41,10 +39,10 @@ Grafana dashboard JSON: `hosts/nixos/optional/dashboards/`. Exporters: `hosts/ni
 ## sops
 
 - One file, `secrets/secrets.yaml`, decrypted by each system with its own age key (from its SSH host key).
-- LXC secrets live under the `docker-services:` namespace.
+- Keys under `docker-services:` belong to stacks that ran in the retired LXC; they keep that prefix, and trigkey's modules declare them.
 - Env block, for `environmentFile` consumers: `service.env: |` then `KEY=value` lines.
 - Scalar, for path-to-one-secret consumers: `service.<name>: <value>`.
-- Declare in the module: `sops.secrets."service/env" = {};` (or `"service/<name>"`). LXC secrets are declared in `hosts/nixos/docker-services/sops.nix`.
+- Declare in the module: `sops.secrets."service/env" = {};` (or `"service/<name>"`).
 
 ## Networking
 

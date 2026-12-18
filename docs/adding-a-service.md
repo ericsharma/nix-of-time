@@ -10,7 +10,7 @@ Choose the tier with [When to use which](architecture.md#when-to-use-which), the
 |------|------|--------------|
 | Native or Podman, any host could run it | `hosts/nixos/optional/<name>.nix` | Add it to each host's `imports` |
 | Only one host should run it | `hosts/nixos/<host>/<name>.nix` | Add it to that host's `imports` |
-| Docker stack | `hosts/nixos/docker-services/services/<name>.nix` | Automatic |
+| Podman stack | `hosts/nixos/optional/<name>.nix` | Add to the host's import list |
 
 ## 2. Write the module
 
@@ -33,28 +33,14 @@ Podman on trigkey or gmktec:
 }
 ```
 
-Docker stack in the LXC. Declare the secret in `hosts/nixos/docker-services/sops.nix` as `"docker-services/<name>/env" = { };`, then:
-
-```nix
-{ config, ... }:
-
-{
-  virtualisation.oci-containers.containers.<name> = {
-    image = "docker.io/org/image:<pinned-tag>";
-    ports = [ "<host-port>:<container-port>" ];
-    volumes = [ "/srv/<name>/data:/data" ];
-    environmentFiles = [ config.sops.secrets."docker-services/<name>/env".path ];
-  };
-}
-```
+A stack (app + database + worker): copy `hosts/nixos/optional/koito.nix`. Containers join one named Podman network and reach each other by container name. Use fully qualified image names, and declare every bind-mount source in `systemd.tmpfiles.rules`; Podman will not create it.
 
 - **Add the secret value:** `sops secrets/secrets.yaml`. Shapes: [Secrets](secrets.md).
 - **Pin the image tag.** An unpinned tag turns every rebuild into a silent upgrade.
-- **Stateful LXC service:** first add the host data directory and an Incus disk device in `hosts/nixos/trigkey/containers.nix`, and `deploy` trigkey.
 
 ## 3. Decide backup and exposure
 
-- **Backup:** add the data path to a restic job in `hosts/nixos/trigkey/backup.nix` (trigkey and LXC data only; dump databases, don't copy their directories). Otherwise start the module with `# NOT backed up — <reason>`. There is no third option.
+- **Backup:** add the data path to a restic job in `hosts/nixos/trigkey/backup.nix` (dump databases, don't copy their directories; container Postgres goes in `podmanPostgres`). Otherwise start the module with `# NOT backed up — <reason>`. There is no third option.
 - **Exposure:** stay on `127.0.0.1` by default. For public access, add a Pangolin route. For LAN access, add a `*.local` alias in `inventory.nix`. See [Networking](networking.md).
 
 ## 4. Build and deploy
@@ -63,10 +49,10 @@ Docker stack in the LXC. Declare the secret in `hosts/nixos/docker-services/sops
 git add hosts/          # the flake ignores untracked files
 nix fmt
 nix flake check
-deploy                  # or deploy docker-services, or deploy gmktec
+deploy                  # or deploy gmktec
 ```
 
-Verify: `systemctl status podman-<name>` (Docker in the LXC: `docker-<name>`), then `curl -sI http://127.0.0.1:<port>`.
+Verify: `systemctl status podman-<name>`, then `curl -sI http://127.0.0.1:<port>`.
 
 ## 5. Record it
 

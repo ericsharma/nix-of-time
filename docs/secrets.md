@@ -13,7 +13,6 @@ nix develop -c sops secrets/secrets.yaml
 1. Add the value with the command above, nested under the service name.
 2. Declare it:
    - trigkey or gmktec: in the service's own module, `sops.secrets."<svc>/env" = { };`
-   - docker-services: in `hosts/nixos/docker-services/sops.nix`, `"docker-services/<svc>/env" = { };`
 3. Use it: `config.sops.secrets."<svc>/env".path`
 4. Deploy the host.
 
@@ -35,7 +34,7 @@ Each host decrypts with its own SSH host key (`/etc/ssh/ssh_host_ed25519_key`) c
 
 | File | Recipients |
 |------|------------|
-| `secrets/secrets.yaml` | personal, trigkey, docker-services, gmktec, m1-mini |
+| `secrets/secrets.yaml` | personal, trigkey, gmktec, m1-mini |
 | `secrets/m1-mini/*.yaml` | the same five |
 
 Every recipient can read every secret in its file. A new host sees all of `secrets.yaml`, not only its own entries.
@@ -71,4 +70,3 @@ ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts
 - Before trusting the last line, confirm GitHub's ed25519 fingerprint is `SHA256:+DiY3wvvV6TuJJhbpZisF/zLDA0zPMSvHdkr4UvCOqU` ([published keys](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/githubs-ssh-key-fingerprints)).
 - Then put the new public key in `hosts/nixos/trigkey/default.nix` and `deploy` trigkey.
 
-`deploy docker-services` does not work from gmktec. `10.0.100.10` is on `incusbr0`, a bridge that exists only on trigkey.

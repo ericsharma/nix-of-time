@@ -4,7 +4,7 @@
 # Podman on trigkey. Moved out of the docker-services LXC on 2026-12-18; the
 # data stays where the LXC kept it, /srv/docker-services/koito, so the
 # `docker-services` restic job still covers it (the Postgres dump rides in
-# `lxc-databases`).
+# `container-databases`).
 #
 # Port: 127.0.0.1:4110. Public: koito.ericsharma.xyz (Pangolin, Koito's own
 # login; pangolin/blueprints/koito.yaml).
@@ -50,6 +50,14 @@ in
   systemd.services.podman-koito.preStart = ''
     timeout 300 ${pkgs.runtimeShell} -c "until ${podman} exec koito-db pg_isready -q; do sleep 2; done"
   '';
+
+  # Podman will not create a missing bind-mount source (Docker did), so each
+  # data dir is declared. Postgres/Redis images fix their own ownership.
+  systemd.tmpfiles.rules = [
+    "d ${dataDir} 0755 root root -"
+    "d ${dataDir}/db 0755 root root -"
+    "d ${dataDir}/data 0755 root root -"
+  ];
 
   # The key keeps its docker-services/ prefix: one sops file serves every host.
   sops.secrets."docker-services/koito/env" = { };

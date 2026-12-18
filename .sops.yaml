@@ -5,9 +5,6 @@ keys:
   # Host key for trigkey
   - &trigkey age16kn2xl9adz9864vanswgysjtlmecpa7fmmmad2jlg8rdm6rsyylszpn6nd
 
-  # Host key for docker-services LXC container
-  - &docker-services age17yqlhhgg7zwvgjk277eu9cdepake0y3zaaz9gkgwcjgkl6d4eguskhzg55
-
   # Host key for gmktec
   - &gmktec age1jwetf566c3ug2anxaxwsjkxvqwfera7frwn5r0ygsadmvg8ra5jq8xgk8t
 
@@ -28,7 +25,6 @@ creation_rules:
       - age:
           - *personal
           - *trigkey
-          - *docker-services
           - *gmktec
           - *m1-mini
 
@@ -68,7 +64,6 @@ creation_rules:
       - age:
           - *personal
           - *trigkey
-          - *docker-services
           - *gmktec
           - *m1-mini
 

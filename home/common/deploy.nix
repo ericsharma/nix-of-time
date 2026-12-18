@@ -84,10 +84,6 @@ let
           echo "deploy: run 'deploy' on $h itself" >&2
           exit 1
         fi
-        if [ "$h" = docker-services ] && [ "$self" != trigkey ]; then
-          echo "deploy: docker-services (10.0.100.10) is reachable from trigkey only" >&2
-          exit 1
-        fi
         sudo=(--sudo)
         if [[ $t == root@* ]]; then
           sudo=()

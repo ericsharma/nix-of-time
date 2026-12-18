@@ -2,7 +2,7 @@
 
 Every service with its port, module, and data path. Module paths are relative to `hosts/nixos/`.
 
-Host pages: [trigkey](../fleet/trigkey.md) · [gmktec](../fleet/gmktec.md) · [docker-services](../fleet/docker-services.md) · [Pangolin nodes](../fleet/pangolin-nodes.md) · Media: [overview](../media/README.md) · Switch: [overview](switch.md) · Exposure: [networking](../networking.md)
+Host pages: [trigkey](../fleet/trigkey.md) · [gmktec](../fleet/gmktec.md) · [Pangolin nodes](../fleet/pangolin-nodes.md) · Media: [overview](../media/README.md) · Switch: [overview](switch.md) · Exposure: [networking](../networking.md)
 
 ## trigkey — native
 
@@ -49,9 +49,9 @@ Host pages: [trigkey](../fleet/trigkey.md) · [gmktec](../fleet/gmktec.md) · [d
 | [Multi-Scrobbler](https://github.com/FoxxMD/multi-scrobbler) | Scrobble aggregator | 9078 | `optional/scrobbler.nix` | `/srv/multi-scrobbler/` |
 | [PiroueSync](https://github.com/ericsharma/PiroueSync) | Synced music playback for ballet class | 4203 | `optional/pirousync.nix` | — |
 
-## docker-services LXC
+## Podman stacks on trigkey
 
-All run inside the LXC at `10.0.100.10`. The stateful ones keep data on trigkey in `/srv/docker-services/<service>/`.
+Moved out of the docker-services LXC on 2026-12-18. Their data stays in `/srv/docker-services/<service>/`.
 
 | Service | What | Port | Module |
 |---------|------|------|--------|
@@ -59,7 +59,6 @@ All run inside the LXC at `10.0.100.10`. The stateful ones keep data on trigkey 
 | [Karakeep](https://github.com/karakeep-app/karakeep) | Bookmarks (app + Meilisearch + Chrome) | 3088 | `optional/karakeep.nix` (Podman) |
 | [Dawarich](https://github.com/Freika/dawarich) | Location history (Rails + PostGIS + Redis + Sidekiq) | 3031; LAN at trigkey:3030 | `optional/dawarich.nix` (Podman) |
 | [City-Gifs](https://github.com/blindjoe/city-gifs) | Timelapse GIF gallery, stateless | 3070 | `optional/city-gifs.nix` (Podman) |
-| [cAdvisor](https://github.com/google/cadvisor) | Container metrics, stateless | 9101 | `docker-services/services/cadvisor.nix` |
 | [Rybbit](https://github.com/rybbit-io/rybbit) | Web analytics (+ ClickHouse + Postgres) | 3001 API, 3002 web | `optional/rybbit.nix` (Podman) |
 | [Endurain](https://codeberg.org/endurain-project/endurain) | Fitness tracking, Garmin sync (+ Postgres + Redis) | 8080 | `optional/endurain.nix` (Podman) |
 

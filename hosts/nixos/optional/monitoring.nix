@@ -459,18 +459,6 @@ in
         job_name = "cadvisor";
         scrape_interval = "15s";
         static_configs = mkTargets 9101;
-        # trigkey's host cAdvisor sees every cgroup inside the docker-services
-        # LXC, but without Docker names. The LXC runs its own cAdvisor that
-        # reports the same containers by name, so drop the nested copies and
-        # keep only the LXC's top-level total (/lxc.payload.<name>). This was
-        # ~3.3k series, ~10% of the TSDB.
-        metric_relabel_configs = [
-          {
-            source_labels = [ "id" ];
-            regex = "/lxc\\.payload\\.[^/]+/.+";
-            action = "drop";
-          }
-        ];
       }
       # NOTE: the `airgradient` job is deliberately absent here. It belongs to
       # the 100y instance, and scraping the sensor from both would write the

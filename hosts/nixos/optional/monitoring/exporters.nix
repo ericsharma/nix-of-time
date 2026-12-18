@@ -16,8 +16,7 @@
   systemd.tmpfiles.rules = [ "d /var/lib/node-exporter-textfile 0755 root root -" ];
 
   # ── cAdvisor (container metrics) ─────────────────────────────────────────
-  # Auto-detects Docker or Podman on the host — works on both trigkey
-  # (Podman) and docker-services (Docker inside LXC).
+  # Reads Podman's containers on trigkey and Docker or Podman elsewhere.
   #
   # The patch: oci-containers starts Podman containers with --rm, so
   # containers/storage lists them in volatile-containers.json, which cadvisor

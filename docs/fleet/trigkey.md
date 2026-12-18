@@ -1,6 +1,6 @@
 # trigkey
 
-The anchor of the fleet. Most services, all three runtime tiers, and the `docker-services` LXC run here.
+The anchor of the fleet. Most services and all three runtime tiers run here.
 
 ```bash
 deploy                                       # deploy
@@ -19,14 +19,14 @@ sudo nixos-rebuild test --flake .#trigkey    # try it without changing the boot 
 - **`git add` new `.nix` files before `deploy`.** The flake skips untracked modules without any error.
 - **trigkey imports all of `hosts/nixos/optional/`.** Never copy that import block to another host.
 - **Editing `optional/` can change gmktec too.** If gmktec imports the module, deploy both.
-- **Machine-agnostic services go in `optional/`**, even if only trigkey runs them. Hardware- or storage-bound ones (Immich, Garage, backup, the Incus launcher) go in `hosts/nixos/trigkey/`.
+- **Machine-agnostic services go in `optional/`**, even if only trigkey runs them. Hardware- or storage-bound ones (Immich, Garage, backup) go in `hosts/nixos/trigkey/`.
 - **Sudo is passwordless** for `eric`. Run `systemctl` and `journalctl` directly.
 
 ## Tiers on this host
 
 1. **Native:** Immich, Vaultwarden, Garage, Home Assistant, Prometheus, Grafana, Jellyfin, Icecast, EternaTV.
 2. **Podman:** Kavita, Memos, Multi-Scrobbler, PiroueSync, Dreeve.
-3. **Docker in the LXC:** see [docker-services](docker-services.md).
+3. **Podman stacks:** app + database on one Podman network (Koito, Karakeep, Dawarich, Rybbit, Endurain).
 
 To choose a tier: [Architecture](../architecture.md#when-to-use-which).
 
@@ -36,7 +36,7 @@ To choose a tier: [Architecture](../architecture.md#when-to-use-which).
 |------|-------|
 | `/mnt/immich-data/immich` | Immich library, on the external drive |
 | `/var/lib/garage/{data,meta}` | Every Garage bucket |
-| `/srv/docker-services/` | LXC data, mounted in with UID shifting |
+| `/srv/docker-services/` | Data of the Podman stacks that ran in the retired LXC (Koito, Karakeep, Dawarich, Rybbit, Endurain); the name stayed |
 | `/srv/<service>/` | Podman service data |
 | `/srv/jellyfin/media` | FUSE view of the `guitar` bucket, not real storage |
 | `/srv/obsidian/` | Obsidian vaults, no longer synced (Syncthing removed 2026-12-16). Kept as an archive |
@@ -60,7 +60,7 @@ One PostgreSQL serves Immich, Pangolin, PiroueSync, EternaTV and `eric_portfolio
 3. Check: `select count(*) from pg_index where not indisvalid` gives `0` in each database.
 4. Record the new version: `ALTER DATABASE "<db>" REFRESH COLLATION VERSION;` for each database, `template1` included. `template0` gives "invalid collation version change"; it has no version to change.
 
-The LXC's Postgres containers use their image's glibc, not trigkey's. On 2026-12-16 none had a mismatch; a new image can cause one there.
+The Podman Postgres containers use their image's glibc, not trigkey's. On 2026-12-16 none had a mismatch; a new image can cause one there.
 
 ## tmux workspace
 

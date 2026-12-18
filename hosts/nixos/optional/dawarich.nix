@@ -7,7 +7,7 @@
 # LAN: http://trigkey:3030 through nginx below, so the firewall's LAN-only
 # rule applies (a Podman-published port would skip nixos-fw).
 # Data: /srv/docker-services/dawarich/*, where the LXC kept it. Backed up by
-# the `docker-services` restic job, Postgres by a dump in `lxc-databases`.
+# the `docker-services` restic job, Postgres by a dump in `container-databases`.
 
 let
   podman = "${config.virtualisation.podman.package}/bin/podman";
@@ -121,6 +121,19 @@ in
   systemd.services.podman-dawarich-sidekiq.preStart = ''
     timeout 600 ${pkgs.runtimeShell} -c "until ${pkgs.curl}/bin/curl -sf http://127.0.0.1:${toString port}/api/v1/health | grep -q '\"status\":\"ok\"'; do sleep 3; done"
   '';
+
+  # Podman will not create a missing bind-mount source (Docker did), so each
+  # data dir is declared. Postgres/Redis images fix their own ownership.
+  systemd.tmpfiles.rules = [
+    "d ${dataDir} 0755 root root -"
+    "d ${dataDir}/db 0755 root root -"
+    "d ${dataDir}/shared 0755 root root -"
+    # Redis runs as uid 999:1000 inside its container.
+    "d ${dataDir}/redis 0755 999 1000 -"
+    "d ${dataDir}/public 0755 root root -"
+    "d ${dataDir}/watched 0755 root root -"
+    "d ${dataDir}/storage 0755 root root -"
+  ];
 
   # LAN proxy. LAN only; public access is d.ericsharma.xyz through Pangolin.
   networking.firewall.extraInputRules = ''

@@ -11,7 +11,7 @@
 # Data: /srv/docker-services/endurain/{postgres,redis,data,logs}, where the
 # LXC kept it. dreeve reads data/activity_files from there (optional/dreeve.nix).
 # Backed up: the folder by the `docker-services` restic job, Postgres by a
-# dump in `lxc-databases` (trigkey/backup.nix).
+# dump in `container-databases` (trigkey/backup.nix).
 #
 # Endurain is the source of truth for new activities, which dreeve consumes
 # as .fit files. Its Postgres holds activity data that exists nowhere else.
@@ -101,6 +101,17 @@ in
     timeout 300 ${pkgs.runtimeShell} -c "until ${podman} exec endurain-postgres pg_isready -q -U endurain; do sleep 2; done"
     timeout 300 ${pkgs.runtimeShell} -c "until ${podman} exec endurain-redis redis-cli ping | grep -q PONG; do sleep 2; done"
   '';
+
+  # Podman will not create a missing bind-mount source (Docker did), so each
+  # data dir is declared. Postgres/Redis images fix their own ownership.
+  systemd.tmpfiles.rules = [
+    "d ${dataDir} 0755 root root -"
+    "d ${dataDir}/postgres 0755 root root -"
+    "d ${dataDir}/redis 0755 999 1000 -"
+    # The app runs as uid 1000; it writes activity files, images and logs.
+    "d ${dataDir}/data 0755 1000 1000 -"
+    "d ${dataDir}/logs 0755 1000 1000 -"
+  ];
 
   # The key keeps its docker-services/ prefix: one sops file serves every host.
   sops.secrets."docker-services/endurain/env" = { };

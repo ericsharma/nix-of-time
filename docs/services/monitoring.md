@@ -8,7 +8,7 @@ Prometheus and Grafana run on trigkey (`hosts/nixos/optional/monitoring.nix`) an
 | Prometheus | `http://127.0.0.1:9090` | Machine metrics, 90d, loopback |
 | Prometheus (air quality) | `http://127.0.0.1:9091` | AirGradient only, 100y, loopback |
 | node exporter | `http://<host>:9100` | From `optional/monitoring/exporters.nix`; LAN only |
-| cAdvisor | `http://<host>:9101` | Same module; the LXC runs a container instead |
+| cAdvisor | `http://<host>:9101` | Same module |
 
 Run the commands on this page on trigkey.
 
@@ -22,8 +22,6 @@ Run the commands on this page on trigkey.
 curl -s 'http://127.0.0.1:9090/api/v1/targets?state=active' \
   | jq -r '.data.activeTargets[] | "\(.labels.job) \(.labels.instance) \(.health)"'
 ```
-
-**Known gap:** the `docker-services` `node` target is always `down`. The LXC doesn't import `exporters.nix`, and importing it would start a second cAdvisor on 9101. The fix is to enable node exporter alone there.
 
 ## Portless probes
 
@@ -48,7 +46,7 @@ Reading the results:
 ## Dashboards
 
 - **Node Exporter Full** (Grafana ID 1860): CPU, memory, disk, network, systemd per host. Switch hosts with `instance`.
-- **Docker monitoring:** per-container stats from the LXC's cAdvisor. Podman containers aren't covered.
+- **Container monitoring:** per-container stats from each host's cAdvisor, Podman included.
 - **Portless Services:** see above.
 - **AirGradient:** air quality from the 100y instance, plus TSDB health panels.
 

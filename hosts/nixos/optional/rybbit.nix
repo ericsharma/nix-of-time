@@ -11,7 +11,7 @@
 # CORS/origin checks (pangolin/blueprints/tracking.yaml).
 # Data: /srv/docker-services/rybbit/{clickhouse,postgres}, where the LXC kept
 # it. Backed up by the `docker-services` restic job, Postgres by a dump in
-# `lxc-databases`.
+# `container-databases`.
 
 let
   domain = "tracking.ericsharma.xyz";
@@ -142,6 +142,14 @@ in
   systemd.services.podman-rybbit-client.preStart = ''
     timeout 300 ${pkgs.runtimeShell} -c "until ${pkgs.curl}/bin/curl -sf http://127.0.0.1:3001/api/health >/dev/null; do sleep 2; done"
   '';
+
+  # Podman will not create a missing bind-mount source (Docker did), so each
+  # data dir is declared. Postgres/Redis images fix their own ownership.
+  systemd.tmpfiles.rules = [
+    "d ${dataDir} 0755 root root -"
+    "d ${dataDir}/postgres 0755 root root -"
+    "d ${dataDir}/clickhouse 0755 root root -"
+  ];
 
   # The key keeps its docker-services/ prefix: one sops file serves every host.
   sops.secrets."docker-services/rybbit/env" = { };

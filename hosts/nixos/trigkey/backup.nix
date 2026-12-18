@@ -16,15 +16,12 @@ let
   # One directory per job, so neither job's prepare step can delete the
   # other's dumps.
   trigkeyDumpDir = "${dumpDir}/trigkey";
-  lxcDumpDir = "${dumpDir}/lxc";
+  # Snapshots before 2026-12-18 hold these dumps under ${dumpDir}/lxc, from
+  # when the containers ran in the docker-services LXC.
+  containerDumpDir = "${dumpDir}/containers";
 
-  # Postgres containers inside the docker-services LXC. POSTGRES_USER is read
-  # from each container's own environment, so credentials stay out of the store.
-  lxcPostgres = [
-  ];
-
-  # Postgres containers moved from the LXC to Podman on trigkey. Their dumps
-  # land next to the LXC ones until the LXC is gone.
+  # Postgres containers on Podman. POSTGRES_USER is read from each
+  # container's own environment, so credentials stay out of the store.
   podmanPostgres = [
     "koito-db"
     "endurain-postgres"
@@ -33,7 +30,6 @@ let
   ];
 
   podman = "${config.virtualisation.podman.package}/bin/podman";
-  incus = "${config.virtualisation.incus.package}/bin/incus";
   zstd = "${pkgs.zstd}/bin/zstd";
 
   common = {
@@ -83,7 +79,7 @@ in
     "d /var/backup   0700 root root -"
     "d ${dumpDir}    0700 root root -"
     "d ${trigkeyDumpDir} 0700 root root -"
-    "d ${lxcDumpDir} 0700 root root -"
+    "d ${containerDumpDir} 0700 root root -"
   ];
 
   # restic needs to reach gmktec; make failures visible in the journal.
@@ -121,14 +117,13 @@ in
       '';
     };
 
-    # Postgres containers inside the docker-services LXC. incus exec avoids
-    # needing an SSH key for root. One container that fails is recorded in
+    # Postgres containers on Podman. One container that fails is recorded in
     # FAILED and skipped; the others are still dumped and backed up. The
     # cleanup step then exits non-zero, which marks the unit failed (an
     # ExecStopPost failure does that), so the restic alert in
     # optional/monitoring.nix fires.
-    lxc-databases = common // {
-      paths = [ lxcDumpDir ];
+    container-databases = common // {
+      paths = [ containerDumpDir ];
       timerConfig = {
         OnCalendar = "01:40";
         Persistent = true;
@@ -136,34 +131,22 @@ in
       backupPrepareCommand = ''
         set -uo pipefail
         umask 077
-        rm -f ${lxcDumpDir}/FAILED
-        for c in ${lib.escapeShellArgs lxcPostgres}; do
-          out=${lxcDumpDir}/$c.sql.zst
-          if ${incus} exec docker-services -- \
-               docker exec "$c" sh -c 'pg_dumpall -U "$POSTGRES_USER"' \
-               | ${zstd} -q -T0 -6 -o "$out.tmp" -f; then
-            mv -f "$out.tmp" "$out"
-          else
-            rm -f "$out.tmp"
-            echo "dump of $c failed; keeping the previous $out" >&2
-            echo "$c" >> ${lxcDumpDir}/FAILED
-          fi
-        done
+        rm -f ${containerDumpDir}/FAILED
         for c in ${lib.escapeShellArgs podmanPostgres}; do
-          out=${lxcDumpDir}/$c.sql.zst
+          out=${containerDumpDir}/$c.sql.zst
           if ${podman} exec "$c" sh -c 'pg_dumpall -U "$POSTGRES_USER"' \
                | ${zstd} -q -T0 -6 -o "$out.tmp" -f; then
             mv -f "$out.tmp" "$out"
           else
             rm -f "$out.tmp"
             echo "dump of $c failed; keeping the previous $out" >&2
-            echo "$c" >> ${lxcDumpDir}/FAILED
+            echo "$c" >> ${containerDumpDir}/FAILED
           fi
         done
       '';
       backupCleanupCommand = ''
-        if [ -s ${lxcDumpDir}/FAILED ]; then
-          echo "LXC dumps failed: $(tr '\n' ' ' < ${lxcDumpDir}/FAILED)" >&2
+        if [ -s ${containerDumpDir}/FAILED ]; then
+          echo "container dumps failed: $(tr '\n' ' ' < ${containerDumpDir}/FAILED)" >&2
           exit 1
         fi
       '';
@@ -217,8 +200,9 @@ in
     };
 
     # ── 4. docker-services data (04:00) ────────────────────────────────────────
-    # Host-backed volumes for the LXC stacks: rybbit, dawarich, karakeep,
-    # koito, endurain. Their Postgres dumps ride in the `databases` job.
+    # Data of the Podman stacks that used to run in the docker-services LXC
+    # (the folder kept its name): rybbit, dawarich, karakeep, koito, endurain.
+    # Their Postgres dumps ride in the `container-databases` job.
     # ClickHouse (rybbit analytics) is file-level only — see docs/services/backup.md.
     docker-services = common // {
       paths = [ "/srv/docker-services" ];
@@ -358,7 +342,7 @@ in
   # ── Deliberately not backed up ───────────────────────────────────────────────
   #   /var/lib/private/ollama  13 GB of re-downloadable model weights
   #   /var/lib/containers      Podman image cache, rebuilt from pinned tags
-  #   /var/lib/incus           LXC rootfs; declarative, data is bind-mounted
+  #   /var/lib/incus           the stopped docker-services LXC; its data was in /srv/docker-services
   #   /srv/jellyfin            rclone view of the Garage `guitar` bucket
   #   /srv/komodo              leftovers of a removed service; in snapshots until 2027-05
 }

@@ -58,11 +58,6 @@
         };
       };
     };
-    docker-services = {
-      address = "10.0.100.10";
-      # The LXC has no portless instance — it is reached through trigkey.
-      portlessAliases = { };
-    };
     gmktec = {
       address = "192.168.0.51";
       portlessAliases = {
@@ -155,7 +150,6 @@
 
   deployTargets = {
     trigkey = null;
-    docker-services = "root@10.0.100.10";
     gmktec = "eric@192.168.0.51";
     racknerd-pangolin = "root@172.245.86.223";
     racknerd = "root@198.46.199.125";

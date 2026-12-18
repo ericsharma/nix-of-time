@@ -32,6 +32,9 @@ in
     };
 
     karakeep-chrome = {
+      # gcr.io/zenika-hub now refuses pulls (403, 2026-12-18): this image was
+      # loaded from the old LXC. Swap it for a pullable Chrome image before
+      # Podman's image store is ever reset.
       image = "gcr.io/zenika-hub/alpine-chrome:123";
       cmd = [
         "--no-sandbox"
@@ -72,6 +75,14 @@ in
     after = [ "podman-karakeep-meilisearch.service" ];
     requires = [ "podman-karakeep-meilisearch.service" ];
   };
+
+  # Podman will not create a missing bind-mount source (Docker did), so each
+  # data dir is declared. Postgres/Redis images fix their own ownership.
+  systemd.tmpfiles.rules = [
+    "d ${dataDir} 0755 root root -"
+    "d ${dataDir}/data 0755 root root -"
+    "d ${dataDir}/meilisearch 0755 root root -"
+  ];
 
   # A drop in any base chain is final, so other tables cannot undo it.
   # Traffic inside the subnet (container to container) stays allowed.
