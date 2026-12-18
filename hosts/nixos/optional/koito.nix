@@ -22,7 +22,7 @@ in
   virtualisation.oci-containers.containers = {
 
     koito-db = {
-      image = "postgres:16";
+      image = "docker.io/library/postgres:16";
       volumes = [ "${dataDir}/db:/var/lib/postgresql/data" ];
       environmentFiles = [ config.sops.secrets."docker-services/koito/env".path ];
       extraOptions = [ "--network=koito" ];
@@ -31,7 +31,7 @@ in
     koito = {
       # Pinned by digest: the :latest image built 2026-02-04 (it has no version
       # label). Bump deliberately.
-      image = "gabehf/koito@sha256:1a3fd3f5e5a2f71703e026e9cfdaa456344fa25e41626869f4a9d6a6e86b7ab3";
+      image = "docker.io/gabehf/koito@sha256:1a3fd3f5e5a2f71703e026e9cfdaa456344fa25e41626869f4a9d6a6e86b7ab3";
       ports = [ "127.0.0.1:4110:4110" ];
       volumes = [ "${dataDir}/data:/etc/koito" ];
       environmentFiles = [ config.sops.secrets."docker-services/koito/env".path ];
