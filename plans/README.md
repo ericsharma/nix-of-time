@@ -25,7 +25,7 @@ your row when done.
 | 011 | [A `/fleet` skill points every Claude session at the fleet agent's read-only tools](011-fleet-cli-skill.md) | P2 | S | — | DONE 2026-12-16 (skill `eaafa1e` in claude-skills, docs row `b7d9148`) |
 | 012 | [Firing alerts arrive on the phone already diagnosed, one tap from the fix](012-alert-triage.md) | P2 | M | 011 | REJECTED: built independently as the fleet agent in `aa7d769` (home/trigkey/fleet-agent.nix, port 4260, daily 07:30 sweep). Not deployed on trigkey as of 2026-12-16 |
 | 013 | [A monthly restore drill proves trigkey's backups restore, and alerts when they don't](013-restore-drill.md) | P1 | M | — | TODO |
-| 014 | [Daybook: a searchable daily timeline from Dawarich, Koito, Endurain, Immich and nam-shub, summarized by the local model](014-life-timeline.md) | P3 | L | — | TODO |
+| 014 | [Daybook: a searchable daily timeline from Dawarich, Koito, Endurain, Immich and nam-shub, summarized by the local model](014-life-timeline.md) | P3 | L | — | IN PROGRESS: Phase 0 done for 3 of 5 sources (Koito, Dawarich, nam-shub; `~/daybook/SOURCES.md` on trigkey). Waiting on owner for Immich + Endurain read-only API keys. Sources stopped at different dates (photos 08-02, location 09-25, listens 11-04) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
 
