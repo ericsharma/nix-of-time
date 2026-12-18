@@ -32,6 +32,22 @@
         "url": "ssh://git@github.com/ericsharma/Belle-Watson-Studios"
       }
     },
+    "daybook": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1797634358,
+        "narHash": "sha256-zgQnfz0zyuVt8X0sxilwhC05bap5vi9cqisQ2ljPa8U=",
+        "ref": "refs/heads/main",
+        "rev": "86c0c71de9ca9ff01b4fb3fa02c5542cf38c11f8",
+        "revCount": 11,
+        "type": "git",
+        "url": "ssh://git@github.com/ericsharma/daybook"
+      },
+      "original": {
+        "type": "git",
+        "url": "ssh://git@github.com/ericsharma/daybook"
+      }
+    },
     "ericsharma-xyz": {
       "flake": false,
       "locked": {
@@ -483,6 +499,7 @@
       "inputs": {
         "ace-typer": "ace-typer",
         "belle-watson-studios": "belle-watson-studios",
+        "daybook": "daybook",
         "ericsharma-xyz": "ericsharma-xyz",
         "etd": "etd",
         "eternatv": "eternatv",

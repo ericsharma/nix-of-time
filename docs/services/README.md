@@ -35,6 +35,7 @@ Host pages: [trigkey](../fleet/trigkey.md) · [gmktec](../fleet/gmktec.md) · [P
 | [Synths](https://github.com/ericsharma/synths) | Browser synth engines (FM-1 firmwares), EternaTV audio sources, `synths.ericsharma.xyz` | 4241 | `optional/synths.nix` | — |
 | Docs site | This documentation | 4209 | `optional/docs-site.nix` | — |
 | nam-shub | Wisdom index, `nam-shub.local`; `nam-shub.ericsharma.xyz` (Pangolin SSO) | 4220 | `optional/nam-shub.nix` | `~/nam-shub/data/` |
+| [Daybook](daybook.md) | One timeline per day from Dawarich, Koito, Endurain, Immich, nam-shub; `daybook.local`; `daybook.ericsharma.xyz` (Pangolin SSO) | 4240 | `optional/daybook.nix` | Postgres `daybook` |
 | [iroh-cam](iroh-cam.md) | ESP32-CAM viewer over iroh, `cam.local`, no auth | 4230 | `optional/iroh-cam.nix` | `~/.config/iroh-cam/` (viewer key, not backed up) |
 | [etd](https://github.com/ericsharma/etd) | E.T. reaches tmux over iroh (user service) | — (iroh, no open port) | `home/optional/etd.nix` (repo root) | `~/.config/etd/` |
 | [NXBT](nxbt.md) | Bluetooth Switch controller. **Off** since 2026-10-08 | — | `trigkey/nxbt.nix` (not imported) | — |

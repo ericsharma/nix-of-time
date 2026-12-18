@@ -31,6 +31,13 @@
       flake = false;
     };
 
+    # Daybook (plan 014): one timeline from Dawarich, Koito, Endurain, Immich
+    # and nam-shub. Private repo; optional/daybook.nix builds it.
+    daybook = {
+      url = "git+ssh://git@github.com/ericsharma/daybook";
+      flake = false;
+    };
+
     # p2poker (iOS/macOS): the dealer, the room directory. Its branch until
     # the native rewrite (plan 017) merges to main.
     p2poker-native = {

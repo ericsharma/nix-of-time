@@ -44,6 +44,12 @@
           port = 4220;
           name = "nam-shub";
         };
+        # hosts/nixos/optional/daybook.nix. Binds 127.0.0.1; no login of its
+        # own. Away from home: daybook.ericsharma.xyz (Pangolin, SSO).
+        daybook = {
+          port = 4240;
+          name = "Daybook";
+        };
         # hosts/nixos/optional/ericsharma-xyz.nix. Binds 127.0.0.1; the
         # public apex still points at Vercel, so this is its only way in.
         resume = {

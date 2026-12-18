@@ -959,6 +959,31 @@ in
                 )
               ];
             }
+            # optional/daybook.nix writes one series per source after every
+            # import that source finished without error. 6 h = six hourly
+            # runs in a row failed. It does not fire for a source whose data
+            # simply stopped (that is not an import failure).
+            {
+              orgId = 1;
+              name = "daybook";
+              folder = "alerts";
+              interval = "15m";
+              rules = [
+                (
+                  (backupRule {
+                    uid = "daybook-ingest-failing";
+                    title = "Daybook import failing";
+                    expr = "time() - daybook_last_ingest_success_timestamp_seconds{instance=\"trigkey\"} > 6 * 3600";
+                    forDuration = "30m";
+                    summary = "Daybook has not imported {{ index .Labels \"source\" }} for over 6 h. journalctl -u daybook-ingest.";
+                  })
+                  // {
+                    ruleGroup = "daybook";
+                    labels.severity = "warning";
+                  }
+                )
+              ];
+            }
             # The public edge: both Pangolin nodes (pangolin-node/default.nix)
             # and the daily route check (trigkey/pangolin-routes.nix). Their
             # failed units are covered by the "units" group above.
