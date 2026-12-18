@@ -11,9 +11,9 @@
     ports = [ "127.0.0.1:3070:80" ];
     extraOptions = [
       "--read-only"
-      "--tmpfs=/run:uid=101,gid=101"
-      "--tmpfs=/var/cache/nginx:uid=101,gid=101"
-      "--tmpfs=/tmp:uid=101,gid=101"
+      "--tmpfs=/run:rw,mode=1777"
+      "--tmpfs=/var/cache/nginx:rw,mode=1777"
+      "--tmpfs=/tmp:rw,mode=1777"
       "--user=101:101"
       "--security-opt=no-new-privileges:true"
       "--cap-drop=ALL"
