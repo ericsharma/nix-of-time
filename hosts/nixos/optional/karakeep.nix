@@ -74,6 +74,12 @@ in
     after = [ "podman-karakeep-meilisearch.service" ];
     requires = [ "podman-karakeep-meilisearch.service" ];
   };
+  # Karakeep resolves Chrome's name to an IP once, at start, and keeps it.
+  # A restarted Chrome gets a new IP, so restart the web app with it.
+  systemd.services.podman-karakeep-web = {
+    after = [ "podman-karakeep-chrome.service" ];
+    partOf = [ "podman-karakeep-chrome.service" ];
+  };
 
   # Podman will not create a missing bind-mount source (Docker did), so each
   # data dir is declared. Postgres/Redis images fix their own ownership.
