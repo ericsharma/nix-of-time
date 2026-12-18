@@ -25,13 +25,47 @@ let
     CLICKHOUSE_DB = "analytics";
     CLICKHOUSE_HOST = "http://clickhouse:8123";
   };
+
+  # ClickHouse logs itself into system.* tables by default. Here those grew to
+  # 20.7 GB (text_log, trace_log, metric_log, asynchronous_metric_log) next to
+  # 1.9 MiB of analytics, cost ~10% CPU at idle, and went into restic nightly.
+  # Nobody reads them. Remove them, and log only warnings to stderr.
+  lowLogging = pkgs.writeText "clickhouse-low-logging.xml" ''
+    <clickhouse>
+      <logger>
+        <level>warning</level>
+        <console>true</console>
+      </logger>
+      <query_log remove="1"/>
+      <query_thread_log remove="1"/>
+      <query_views_log remove="1"/>
+      <query_metric_log remove="1"/>
+      <part_log remove="1"/>
+      <text_log remove="1"/>
+      <trace_log remove="1"/>
+      <metric_log remove="1"/>
+      <asynchronous_metric_log remove="1"/>
+      <latency_log remove="1"/>
+      <error_log remove="1"/>
+      <session_log remove="1"/>
+      <opentelemetry_span_log remove="1"/>
+      <processors_profile_log remove="1"/>
+      <asynchronous_insert_log remove="1"/>
+      <backup_log remove="1"/>
+      <s3queue_log remove="1"/>
+      <blob_storage_log remove="1"/>
+    </clickhouse>
+  '';
 in
 {
   virtualisation.oci-containers.containers = {
 
     rybbit-clickhouse = {
       image = "clickhouse/clickhouse-server:25.4.2";
-      volumes = [ "/srv/rybbit/clickhouse:/var/lib/clickhouse" ];
+      volumes = [
+        "/srv/rybbit/clickhouse:/var/lib/clickhouse"
+        "${lowLogging}:/etc/clickhouse-server/config.d/low-logging.xml:ro"
+      ];
       environmentFiles = [ config.sops.secrets."docker-services/rybbit/env".path ];
       environment = {
         CLICKHOUSE_DB = sharedDbEnv.CLICKHOUSE_DB;
