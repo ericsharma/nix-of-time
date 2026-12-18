@@ -56,7 +56,7 @@ All run inside the LXC at `10.0.100.10`. The stateful ones keep data on trigkey 
 | Service | What | Port | Module |
 |---------|------|------|--------|
 | [Koito](https://github.com/gabehf/koito) | Listening analytics (app + Postgres) | 4110 | `optional/koito.nix` (Podman) |
-| [Karakeep](https://github.com/karakeep-app/karakeep) | Bookmarks (app + Meilisearch + Chrome) | 3088 | `docker-services/services/karakeep.nix` |
+| [Karakeep](https://github.com/karakeep-app/karakeep) | Bookmarks (app + Meilisearch + Chrome) | 3088 | `optional/karakeep.nix` (Podman) |
 | [Dawarich](https://github.com/Freika/dawarich) | Location history (Rails + PostGIS + Redis + Sidekiq) | 3000; LAN at trigkey:3030 via `optional/dawarich.nix` | `docker-services/services/dawarich.nix` |
 | [City-Gifs](https://github.com/blindjoe/city-gifs) | Timelapse GIF gallery, stateless | 3070 | `optional/city-gifs.nix` (Podman) |
 | [cAdvisor](https://github.com/google/cadvisor) | Container metrics, stateless | 9101 | `docker-services/services/cadvisor.nix` |

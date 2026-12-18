@@ -95,10 +95,6 @@ in
       extraArgs = "-c security.nesting=true";
       staticIp = "10.0.100.10";
       diskDevices = {
-        karakeep = {
-          source = "/srv/docker-services/karakeep";
-          path = "/srv/karakeep";
-        };
         dawarich = {
           source = "/srv/docker-services/dawarich";
           path = "/srv/dawarich";

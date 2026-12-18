@@ -18,7 +18,6 @@ deploy docker-services    # works from trigkey only
 
 | Service | Port | Stack |
 |---------|------|-------|
-| Karakeep | 3088 | app + Meilisearch + headless Chrome |
 | Dawarich | 3000 (LAN: `trigkey:3030`) | Rails + PostGIS + Redis + Sidekiq |
 | Rybbit | 3001 API, 3002 web | backend + client + ClickHouse + PostgreSQL |
 | cAdvisor | 9101 | container metrics |

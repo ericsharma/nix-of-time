@@ -8,7 +8,6 @@
     age.sshKeyPaths = [ "/etc/ssh/ssh_host_ed25519_key" ];
 
     secrets = {
-      "docker-services/karakeep/env" = { };
       "docker-services/dawarich/env" = { };
       "docker-services/rybbit/env" = { };
 
