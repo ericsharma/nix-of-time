@@ -60,7 +60,7 @@ All run inside the LXC at `10.0.100.10`. The stateful ones keep data on trigkey 
 | [Dawarich](https://github.com/Freika/dawarich) | Location history (Rails + PostGIS + Redis + Sidekiq) | 3031; LAN at trigkey:3030 | `optional/dawarich.nix` (Podman) |
 | [City-Gifs](https://github.com/blindjoe/city-gifs) | Timelapse GIF gallery, stateless | 3070 | `optional/city-gifs.nix` (Podman) |
 | [cAdvisor](https://github.com/google/cadvisor) | Container metrics, stateless | 9101 | `docker-services/services/cadvisor.nix` |
-| [Rybbit](https://github.com/rybbit-io/rybbit) | Web analytics (+ ClickHouse + Postgres) | 3001 API, 3002 web | `docker-services/services/rybbit.nix` |
+| [Rybbit](https://github.com/rybbit-io/rybbit) | Web analytics (+ ClickHouse + Postgres) | 3001 API, 3002 web | `optional/rybbit.nix` (Podman) |
 | [Endurain](https://codeberg.org/endurain-project/endurain) | Fitness tracking, Garmin sync (+ Postgres + Redis) | 8080 | `optional/endurain.nix` (Podman) |
 
 ## gmktec

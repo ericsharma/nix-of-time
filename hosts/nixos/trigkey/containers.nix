@@ -95,10 +95,6 @@ in
       extraArgs = "-c security.nesting=true";
       staticIp = "10.0.100.10";
       diskDevices = {
-        rybbit = {
-          source = "/srv/docker-services/rybbit";
-          path = "/srv/rybbit";
-        };
       };
     })
   ];

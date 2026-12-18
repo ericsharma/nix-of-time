@@ -3,21 +3,21 @@
 # Rybbit — self-hosted web analytics, wired for Pangolin.
 # Reference: https://rybbit.com/docs/self-hosting-guides/pangolin
 #
-# No Caddy, no in-network Newt: USE_WEBSERVER=false and the backend/client
-# ports are exposed to the LXC. Trigkey's host-level Newt (hosts/trigkey/
-# newt.nix) routes Pangolin traffic to 10.0.100.10:{3001,3002}.
-#
-# Pangolin dashboard setup required (configure in the Pangolin UI):
-#   Client resource  → target: 10.0.100.10, port: 3002
-#   Backend resource → target: 10.0.100.10, port: 3001
-#   Both resources MUST set these headers:
-#     X-Forwarded-Proto: https
-#     X-Forwarded-Host:  <DOMAIN_NAME>
-#   Without them, client→backend API calls fail CORS/origin checks.
+# Podman on trigkey (moved out of the docker-services LXC on 2026-12-18).
+# No Caddy, no in-network Newt: USE_WEBSERVER=false, backend on
+# 127.0.0.1:3001 and client on 127.0.0.1:3002. Pangolin routes
+# tracking.ericsharma.xyz /api → 3001 and / → 3002 and sets the
+# X-Forwarded-Proto/Host headers; without them, client→backend API calls fail
+# CORS/origin checks (pangolin/blueprints/tracking.yaml).
+# Data: /srv/docker-services/rybbit/{clickhouse,postgres}, where the LXC kept
+# it. Backed up by the `docker-services` restic job, Postgres by a dump in
+# `lxc-databases`.
 
 let
   domain = "tracking.ericsharma.xyz";
   baseUrl = "https://${domain}";
+  podman = "${config.virtualisation.podman.package}/bin/podman";
+  dataDir = "/srv/docker-services/rybbit";
 
   sharedDbEnv = {
     POSTGRES_DB = "analytics";
@@ -61,9 +61,9 @@ in
   virtualisation.oci-containers.containers = {
 
     rybbit-clickhouse = {
-      image = "clickhouse/clickhouse-server:25.4.2";
+      image = "docker.io/clickhouse/clickhouse-server:25.4.2";
       volumes = [
-        "/srv/rybbit/clickhouse:/var/lib/clickhouse"
+        "${dataDir}/clickhouse:/var/lib/clickhouse"
         "${lowLogging}:/etc/clickhouse-server/config.d/low-logging.xml:ro"
       ];
       environmentFiles = [ config.sops.secrets."docker-services/rybbit/env".path ];
@@ -74,17 +74,12 @@ in
         "--network=rybbit"
         "--network-alias=clickhouse"
         "--ulimit=nofile=262144:262144"
-        "--health-cmd=wget -qO- http://127.0.0.1:8123/ping || exit 1"
-        "--health-interval=10s"
-        "--health-timeout=5s"
-        "--health-retries=5"
-        "--health-start-period=30s"
       ];
     };
 
     rybbit-postgres = {
-      image = "postgres:17.4";
-      volumes = [ "/srv/rybbit/postgres:/var/lib/postgresql/data" ];
+      image = "docker.io/library/postgres:17.4";
+      volumes = [ "${dataDir}/postgres:/var/lib/postgresql/data" ];
       environmentFiles = [ config.sops.secrets."docker-services/rybbit/env".path ];
       environment = {
         POSTGRES_DB = sharedDbEnv.POSTGRES_DB;
@@ -92,18 +87,13 @@ in
       extraOptions = [
         "--network=rybbit"
         "--network-alias=postgres"
-        "--health-cmd=pg_isready -U $POSTGRES_USER -d $POSTGRES_DB"
-        "--health-interval=10s"
-        "--health-timeout=5s"
-        "--health-retries=5"
-        "--health-start-period=30s"
       ];
     };
 
     rybbit-backend = {
       # v2.5.0, pinned by digest. Bump with rybbit-client: they ship together.
       image = "ghcr.io/rybbit-io/rybbit-backend@sha256:fd00f61abe592f872a0e4ac13f8c7b190ab2810e72f898faea4809d7ced46eef";
-      ports = [ "3001:3001" ];
+      ports = [ "127.0.0.1:3001:3001" ];
       environmentFiles = [ config.sops.secrets."docker-services/rybbit/env".path ];
       environment = sharedDbEnv // {
         USE_WEBSERVER = "false";
@@ -117,18 +107,13 @@ in
       ];
       extraOptions = [
         "--network=rybbit"
-        "--health-cmd=wget -qO- http://127.0.0.1:3001/api/health || exit 1"
-        "--health-interval=10s"
-        "--health-timeout=5s"
-        "--health-retries=10"
-        "--health-start-period=30s"
       ];
     };
 
     rybbit-client = {
       # v2.5.0, pinned by digest. Bump with rybbit-backend.
       image = "ghcr.io/rybbit-io/rybbit-client@sha256:741908be311a23ee4e58c5f82c6740bf75bbe4f7430ff2aec420f6189b1378b8";
-      ports = [ "3002:3002" ];
+      ports = [ "127.0.0.1:3002:3002" ];
       environmentFiles = [ config.sops.secrets."docker-services/rybbit/env".path ];
       environment = {
         NEXT_PUBLIC_BACKEND_URL = baseUrl;
@@ -140,20 +125,24 @@ in
 
   };
 
-  # ── Docker network ────────────────────────────────────────────────────────
-  systemd.services.docker-rybbit-clickhouse.preStart = ''
-    docker network create rybbit 2>/dev/null || true
+  systemd.services.podman-rybbit-clickhouse.preStart = ''
+    ${podman} network exists rybbit || ${podman} network create rybbit
+  '';
+  systemd.services.podman-rybbit-postgres = {
+    after = [ "podman-rybbit-clickhouse.service" ];
+    requires = [ "podman-rybbit-clickhouse.service" ];
+  };
+
+  # Bounded waits: oci-containers sets TimeoutStartSec=0, so an endless wait
+  # would never fail the unit.
+  systemd.services.podman-rybbit-backend.preStart = ''
+    timeout 300 ${pkgs.runtimeShell} -c "until ${podman} exec rybbit-clickhouse clickhouse-client -q 'select 1' >/dev/null 2>&1; do sleep 2; done"
+    timeout 300 ${pkgs.runtimeShell} -c "until ${podman} exec rybbit-postgres pg_isready -q; do sleep 2; done"
+  '';
+  systemd.services.podman-rybbit-client.preStart = ''
+    timeout 300 ${pkgs.runtimeShell} -c "until ${pkgs.curl}/bin/curl -sf http://127.0.0.1:3001/api/health >/dev/null; do sleep 2; done"
   '';
 
-  # ── Wait for DBs healthy before starting backend ──────────────────────────
-  systemd.services.docker-rybbit-backend.preStart = ''
-    # Bounded: oci-containers sets TimeoutStartSec=0, so an endless wait would never fail the unit.
-    timeout 300 ${pkgs.runtimeShell} -c "until docker inspect --format '{{.State.Health.Status}}' rybbit-clickhouse 2>/dev/null | grep -q healthy; do sleep 2; done"
-    timeout 300 ${pkgs.runtimeShell} -c "until docker inspect --format '{{.State.Health.Status}}' rybbit-postgres 2>/dev/null | grep -q healthy; do sleep 2; done"
-  '';
-
-  # ── Wait for backend healthy before starting client ───────────────────────
-  systemd.services.docker-rybbit-client.preStart = ''
-    timeout 300 ${pkgs.runtimeShell} -c "until docker inspect --format '{{.State.Health.Status}}' rybbit-backend 2>/dev/null | grep -q healthy; do sleep 2; done"
-  '';
+  # The key keeps its docker-services/ prefix: one sops file serves every host.
+  sops.secrets."docker-services/rybbit/env" = { };
 }

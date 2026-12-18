@@ -32,6 +32,7 @@
     ../optional/endurain.nix # Endurain fitness + Postgres + Redis (Podman)
     ../optional/karakeep.nix # Karakeep bookmarks + Meilisearch + Chrome (Podman)
     ../optional/kavita.nix # Kavita reader (Podman)
+    ../optional/rybbit.nix # Rybbit analytics: ClickHouse + Postgres (Podman)
     ../optional/koito.nix # Koito listening analytics + Postgres (Podman)
     ../optional/memos.nix # Memos notes (Podman)
     ../optional/monitoring/exporters.nix # node_exporter and cAdvisor

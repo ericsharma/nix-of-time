@@ -45,12 +45,10 @@ A failed `restic-backups-*` unit, or an unmounted `/mnt/immich-data`, raises a G
 restic restore latest --target /restore --path /var/backup/dumps/trigkey
 zstd -dc /restore/var/backup/dumps/trigkey/postgresql.sql.zst | runuser -u postgres -- psql
 
-# a container's Postgres, job `lxc-databases` (Podman on trigkey: koito-db, endurain-postgres, dawarich-db)
+# a container's Postgres, job `lxc-databases` (Podman on trigkey: koito-db, endurain-postgres, dawarich-db, rybbit-postgres)
 restic restore latest --target /restore --path /var/backup/dumps/lxc
 zstd -dc /restore/var/backup/dumps/lxc/koito-db.sql.zst \
   | podman exec -i koito-db psql -U postgres
-# still in the LXC (rybbit): pipe into
-#   incus exec docker-services -- docker exec -i <container> psql -U postgres
 ```
 
 Dumps use `--clean` (drop and recreate), so stop the consuming service first.
@@ -76,7 +74,7 @@ systemctl start garage
 
 - **Losing `restic/password` makes every backup unreadable.** Keep a copy outside this repo. A machine that can't decrypt sops can't restore.
 - **`restic ls latest --path A B`** treats `B` as a directory filter, and `--path` takes one value. Pass an explicit snapshot ID.
-- **ClickHouse** (Rybbit, ~11 GB) is backed up as files. Stop the container first if you need a guaranteed-consistent copy.
+- **ClickHouse** (Rybbit, a few MB since its system logs were turned off on 2026-12-18) is backed up as files. Stop the container first if you need a guaranteed-consistent copy.
 - **Prometheus WAL** may be partial, so a restore can lose the last scrape window.
 
 ## Off-site copy (S3)

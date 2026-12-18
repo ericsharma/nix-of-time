@@ -18,7 +18,6 @@ deploy docker-services    # works from trigkey only
 
 | Service | Port | Stack |
 |---------|------|-------|
-| Rybbit | 3001 API, 3002 web | backend + client + ClickHouse + PostgreSQL |
 | cAdvisor | 9101 | container metrics |
 
 A single container with no sidecar database belongs on Podman on trigkey instead. See [Architecture](../architecture.md#when-to-use-which).
