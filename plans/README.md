@@ -24,7 +24,7 @@ your row when done.
 | 010 | [Remove config that no longer does anything](010-remove-dead-weight.md) | P2 | S | 006 | DONE 2026-12-16 (all parts; alpine container deleted, CE module removed) |
 | 011 | [A `/fleet` skill points every Claude session at the fleet agent's read-only tools](011-fleet-cli-skill.md) | P2 | S | — | DONE 2026-12-16 (skill `eaafa1e` in claude-skills, docs row `b7d9148`) |
 | 012 | [Firing alerts arrive on the phone already diagnosed, one tap from the fix](012-alert-triage.md) | P2 | M | 011 | REJECTED: built independently as the fleet agent in `aa7d769` (home/trigkey/fleet-agent.nix, port 4260, daily 07:30 sweep). Not deployed on trigkey as of 2026-12-16 |
-| 013 | [A monthly restore drill proves trigkey's backups restore, and alerts when they don't](013-restore-drill.md) | P1 | M | — | TODO |
+| 013 | [A monthly restore drill proves trigkey's backups restore, and alerts when they don't](013-restore-drill.md) | P1 | M | — | DONE 2026-12-18 (Board #11) |
 | 014 | [Daybook: a searchable daily timeline from Dawarich, Koito, Endurain, Immich and nam-shub, summarized by the local model](014-life-timeline.md) | P3 | L | — | IN PROGRESS: Phase 0 DONE 2026-12-18, all 5 sources (`~/daybook/SOURCES.md` on trigkey; Endurain via .fit files, its API keys cannot read). Next: Phase 1. Location resumes when the owner installs the Dawarich app |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
