@@ -15,6 +15,9 @@
       "--tmpfs=/var/cache/nginx:rw,mode=1777"
       "--tmpfs=/tmp:rw,mode=1777"
       "--user=101:101"
+      # Docker lets any user bind ports below 1024 inside a container; Podman
+      # does not, and nginx here listens on 80 as uid 101.
+      "--sysctl=net.ipv4.ip_unprivileged_port_start=0"
       "--security-opt=no-new-privileges:true"
       "--cap-drop=ALL"
       "--memory=512m"
