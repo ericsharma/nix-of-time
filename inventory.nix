@@ -144,7 +144,7 @@
     "https://relay2.ericsharma.xyz:3341"
   ];
 
-  # etd's fixed UDP port per host (etd >= 3fdc5f8, ETD_PORT). etd asks the
+  # etd's fixed UDP port per host (etd >= a43ddbb, ETD_PORT). etd asks the
   # router to forward it (NAT-PMP; the home router allows it), so the phone
   # and other members reach the host directly from outside the LAN instead of
   # through a relay. One port per host: the router forwards a port to one
