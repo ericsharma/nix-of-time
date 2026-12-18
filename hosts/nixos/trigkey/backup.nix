@@ -22,7 +22,6 @@ let
   # from each container's own environment, so credentials stay out of the store.
   lxcPostgres = [
     "rybbit-postgres"
-    "dawarich-db"
   ];
 
   # Postgres containers moved from the LXC to Podman on trigkey. Their dumps
@@ -30,6 +29,7 @@ let
   podmanPostgres = [
     "koito-db"
     "endurain-postgres"
+    "dawarich-db"
   ];
 
   podman = "${config.virtualisation.podman.package}/bin/podman";

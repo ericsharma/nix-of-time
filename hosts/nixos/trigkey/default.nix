@@ -14,7 +14,7 @@
     # ── Shared modules (../optional), alphabetical ──
     ../optional/adguardhome.nix # primary DNS ad blocker (gmktec runs the secondary)
     ../optional/belle-watson-studios.nix # bellewatsonstudio.com, static (nginx)
-    ../optional/dawarich.nix # LAN proxy to the Dawarich stack in the LXC
+    ../optional/dawarich.nix # Dawarich location history + PostGIS (Podman), LAN proxy :3030
     ../optional/docs-site.nix # docs.ericsharma.xyz, built from docs/ (nginx)
     ../optional/dreeve.nix # Dreeve activity analytics (Podman)
     ../optional/ericsharma-xyz.nix # ericsharma.xyz, static (nginx); GitHub token for private inputs
