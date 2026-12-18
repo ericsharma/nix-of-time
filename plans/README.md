@@ -25,6 +25,7 @@ your row when done.
 | 011 | [A `/fleet` skill points every Claude session at the fleet agent's read-only tools](011-fleet-cli-skill.md) | P2 | S | — | DONE 2026-12-16 (skill `eaafa1e` in claude-skills, docs row `b7d9148`) |
 | 012 | [Firing alerts arrive on the phone already diagnosed, one tap from the fix](012-alert-triage.md) | P2 | M | 011 | REJECTED: built independently as the fleet agent in `aa7d769` (home/trigkey/fleet-agent.nix, port 4260, daily 07:30 sweep). Not deployed on trigkey as of 2026-12-16 |
 | 013 | [A monthly restore drill proves trigkey's backups restore, and alerts when they don't](013-restore-drill.md) | P1 | M | — | TODO |
+| 014 | [Daybook: a searchable daily timeline from Dawarich, Koito, Endurain, Immich and nam-shub, summarized by the local model](014-life-timeline.md) | P3 | L | — | TODO |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
 
@@ -50,7 +51,7 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJE
 ## Findings considered and rejected
 
 - Fleet MCP server (2026-12-16): every client (Claude Code, E.T. bash sessions, Hermes) has a shell on trigkey; a skill plus the `fleet` CLI (plan 011) covers it.
-- Feature candidates not planned yet (2026-12-16): life timeline (Dawarich, Koito, Endurain, Immich, nam-shub into one searchable daily entry), per-branch preview URLs.
+- Feature candidates not planned yet (2026-12-16): per-branch preview URLs. (Life timeline became plan 014.)
 
 - "No Nix GC": `programs.nh.clean` + `nix.optimise.automatic` already in `hosts/nixos/common/default.nix:26-37`.
 - Shared podman helper: memos/termix/ladder are 15–20 lines each; not worth an abstraction.
