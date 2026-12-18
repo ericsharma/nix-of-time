@@ -9,6 +9,6 @@ public-resources:
       sso-enabled: false
     targets:
       - site: zany-damaraland-mole-rat
-        hostname: 10.0.100.10
+        hostname: 127.0.0.1
         port: 8080
         method: http

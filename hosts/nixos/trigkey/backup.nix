@@ -21,14 +21,16 @@ let
   # Postgres containers inside the docker-services LXC. POSTGRES_USER is read
   # from each container's own environment, so credentials stay out of the store.
   lxcPostgres = [
-    "endurain-postgres"
     "rybbit-postgres"
     "dawarich-db"
   ];
 
   # Postgres containers moved from the LXC to Podman on trigkey. Their dumps
   # land next to the LXC ones until the LXC is gone.
-  podmanPostgres = [ "koito-db" ];
+  podmanPostgres = [
+    "koito-db"
+    "endurain-postgres"
+  ];
 
   podman = "${config.virtualisation.podman.package}/bin/podman";
   incus = "${config.virtualisation.incus.package}/bin/incus";

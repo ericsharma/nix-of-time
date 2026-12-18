@@ -107,10 +107,6 @@ in
           source = "/srv/docker-services/rybbit";
           path = "/srv/rybbit";
         };
-        endurain = {
-          source = "/srv/docker-services/endurain";
-          path = "/srv/endurain";
-        };
       };
     })
   ];

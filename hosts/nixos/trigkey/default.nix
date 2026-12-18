@@ -29,6 +29,7 @@
     ../optional/jellyfin.nix # Jellyfin with Garage-backed libraries
     ../optional/kavita-epub-fix.nix # timer that repairs EPUBs for Kavita
     ../optional/city-gifs.nix # Liberty GIFs gallery (Podman)
+    ../optional/endurain.nix # Endurain fitness + Postgres + Redis (Podman)
     ../optional/kavita.nix # Kavita reader (Podman)
     ../optional/koito.nix # Koito listening analytics + Postgres (Podman)
     ../optional/memos.nix # Memos notes (Podman)

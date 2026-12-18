@@ -11,7 +11,6 @@
       "docker-services/karakeep/env" = { };
       "docker-services/dawarich/env" = { };
       "docker-services/rybbit/env" = { };
-      "docker-services/endurain/env" = { };
 
     };
   };
