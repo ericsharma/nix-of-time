@@ -11,7 +11,6 @@ Repeatable workflows for this repo, stored as Claude Code skills in `~/.claude/s
 | `/dvd-rip` | trigkey | DVD → lossless ISO → per-chapter MKVs → `guitar` bucket → Jellyfin |
 | `/media-to-ascii` | trigkey | Renders a clip as ASCII video with its original audio, uploads to `guitar/ascii/` |
 | `/add-book` | trigkey + gmktec | Finds an ebook by title and/or author through Prowlarr + SABnzbd and installs it into Kavita's `books/a/`, bypassing Chaptarr |
-| `/cobalt-dl` | trigkey + LXC | Downloads a URL through Cobalt into the `general-media` bucket |
 | `/karakeep-organize` | trigkey + LXC | Files unlisted Karakeep bookmarks into lists by editing its SQLite DB |
 | `/pangolin-expose` | trigkey + Pangolin nodes | Exposes a service on a public hostname: applies a one-resource blueprint through the Pangolin API, verifies it on both nodes, keeps the blueprint in `pangolin/blueprints/` |
 | `/gmktec` | gmktec | Operating gmktec from trigkey: SSH, remote deploys, deploy key, git sync, nftables, known traps |
@@ -25,7 +24,6 @@ Repeatable workflows for this repo, stored as Claude Code skills in `~/.claude/s
 - `/srv/jellyfin/media` is read-only. Rename or delete in the bucket with the `-rw` key.
 - A new `.nix` file is invisible to the flake until you `git add` it.
 - Karakeep's DB uses a rollback journal, not WAL. Stop `docker-karakeep-web` and back up `db.db` before writing.
-- Cobalt returning 0-byte YouTube files means the pinned image is stale. Bump the tag.
 
 ## Add a skill
 

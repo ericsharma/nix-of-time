@@ -28,6 +28,7 @@
     ../optional/iroh-cam.nix # ESP32-CAM viewer over iroh (cam.local)
     ../optional/jellyfin.nix # Jellyfin with Garage-backed libraries
     ../optional/kavita-epub-fix.nix # timer that repairs EPUBs for Kavita
+    ../optional/city-gifs.nix # Liberty GIFs gallery (Podman)
     ../optional/kavita.nix # Kavita reader (Podman)
     ../optional/memos.nix # Memos notes (Podman)
     ../optional/monitoring/exporters.nix # node_exporter and cAdvisor

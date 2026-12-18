@@ -27,7 +27,7 @@ To give a service a bucket, run `/garage` in Claude Code. It creates the bucket 
 | `guitar` | Ripped DVDs, one folder per course; `ascii/` renders | Jellyfin on trigkey (read-only mount) |
 | `radio` | Music for the stream | Liquidsoap (read-only mount) |
 | `radio-video-captures` | EternaTV replay clips, pruned after 7 days | EternaTV orchestrator (read-write mount) |
-| `general-media` | Cobalt downloads | `/cobalt-dl` |
+| `general-media` | Media downloaded from the web (archive; Cobalt removed 2026-12-18) | — |
 | `concert-music` | Concert recordings | Nothing yet |
 | `pirouesync` | Class audio | PiroueSync |
 

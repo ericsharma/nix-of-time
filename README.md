@@ -31,7 +31,7 @@ Per-host pages: [trigkey](docs/fleet/trigkey.md) · [gmktec](docs/fleet/gmktec.m
 
 | Area | Services |
 |------|----------|
-| Photos, media, storage | Immich · Jellyfin (two servers) · Garage S3 · City-Gifs · Cobalt |
+| Photos, media, storage | Immich · Jellyfin (two servers) · Garage S3 · City-Gifs |
 | Streaming | EternaTV: Icecast + Liquidsoap radio, HLS video channels |
 | Nintendo Switch | Sunshine · Pokémon Automation · ACE Typer |
 | Reading, music | Kavita · Multi-Scrobbler · Koito |
