@@ -32,10 +32,9 @@ in
     };
 
     karakeep-chrome = {
-      # gcr.io/zenika-hub now refuses pulls (403, 2026-12-18): this image was
-      # loaded from the old LXC. Swap it for a pullable Chrome image before
-      # Podman's image store is ever reset.
-      image = "gcr.io/zenika-hub/alpine-chrome:123";
+      # Docker Hub copy of the image Karakeep documents: gcr.io/zenika-hub
+      # refuses pulls since 2026; same image ID (bdc5d762e8c4).
+      image = "docker.io/zenika/alpine-chrome:123";
       cmd = [
         "--no-sandbox"
         "--disable-gpu"
