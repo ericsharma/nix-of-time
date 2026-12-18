@@ -93,6 +93,7 @@
   services.openssh.openFirewall = false;
   networking.firewall.extraInputRules = ''
     ip saddr 192.168.0.0/24 tcp dport 22 accept comment "ssh from LAN"
+    iifname "enp1s0" udp dport ${toString inventory.etdPort.trigkey} accept comment "etd direct, router-forwarded (inventory.etdPort)"
   '';
 
   # ── Sudo ─────────────────────────────────────────────────────────────────────

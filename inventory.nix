@@ -123,9 +123,8 @@
 
   # The port the portless daemon really listens on. `services.portless.
   # internalPort` defaults to the same value; nftables redirects 80 to it on
-  # each host. Probes name it explicitly because the port-80 redirect is
-  # installed in prerouting only, so it does not apply to a request a host
-  # makes to itself.
+  # each host (prerouting for the LAN, output for the host itself). Probes
+  # name it explicitly anyway.
   portlessPort = 1355;
 
   # Where `deploy <host>` (home/common/deploy.nix) sends each
@@ -144,6 +143,15 @@
     "https://relay1.ericsharma.xyz:3341"
     "https://relay2.ericsharma.xyz:3341"
   ];
+
+  # etd's fixed UDP port per host (etd >= 3fdc5f8, ETD_PORT). etd asks the
+  # router to forward it (NAT-PMP; the home router allows it), so the phone
+  # and other members reach the host directly from outside the LAN instead of
+  # through a relay. One port per host: the router forwards a port to one
+  # machine. Read by home/<host> (services.etd.port) and the host's firewall.
+  etdPort = {
+    trigkey = 44256;
+  };
 
   deployTargets = {
     trigkey = null;

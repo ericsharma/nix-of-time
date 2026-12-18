@@ -36,6 +36,9 @@
     "*.local:*"
     "192.168.0.0/24:*"
   ];
+  # Direct paths from outside the LAN: a fixed port the router forwards
+  # (inventory.etdPort; the firewall opens it in hosts/nixos/trigkey).
+  services.etd.port = inventory.etdPort.trigkey;
   # Every portless name of every host (inventory.nix), as `Name → http://x.local`.
   services.etd.lanBookmarks = lib.listToAttrs (
     lib.concatMap (
