@@ -95,10 +95,6 @@ in
       extraArgs = "-c security.nesting=true";
       staticIp = "10.0.100.10";
       diskDevices = {
-        koito = {
-          source = "/srv/docker-services/koito";
-          path = "/srv/koito";
-        };
         karakeep = {
           source = "/srv/docker-services/karakeep";
           path = "/srv/karakeep";

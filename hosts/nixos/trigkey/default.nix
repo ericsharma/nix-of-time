@@ -30,6 +30,7 @@
     ../optional/kavita-epub-fix.nix # timer that repairs EPUBs for Kavita
     ../optional/city-gifs.nix # Liberty GIFs gallery (Podman)
     ../optional/kavita.nix # Kavita reader (Podman)
+    ../optional/koito.nix # Koito listening analytics + Postgres (Podman)
     ../optional/memos.nix # Memos notes (Podman)
     ../optional/monitoring/exporters.nix # node_exporter and cAdvisor
     ../optional/monitoring.nix # Prometheus, Grafana, alerts, AirGradient store

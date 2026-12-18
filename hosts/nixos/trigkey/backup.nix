@@ -22,11 +22,15 @@ let
   # from each container's own environment, so credentials stay out of the store.
   lxcPostgres = [
     "endurain-postgres"
-    "koito-db"
     "rybbit-postgres"
     "dawarich-db"
   ];
 
+  # Postgres containers moved from the LXC to Podman on trigkey. Their dumps
+  # land next to the LXC ones until the LXC is gone.
+  podmanPostgres = [ "koito-db" ];
+
+  podman = "${config.virtualisation.podman.package}/bin/podman";
   incus = "${config.virtualisation.incus.package}/bin/incus";
   zstd = "${pkgs.zstd}/bin/zstd";
 
@@ -135,6 +139,17 @@ in
           out=${lxcDumpDir}/$c.sql.zst
           if ${incus} exec docker-services -- \
                docker exec "$c" sh -c 'pg_dumpall -U "$POSTGRES_USER"' \
+               | ${zstd} -q -T0 -6 -o "$out.tmp" -f; then
+            mv -f "$out.tmp" "$out"
+          else
+            rm -f "$out.tmp"
+            echo "dump of $c failed; keeping the previous $out" >&2
+            echo "$c" >> ${lxcDumpDir}/FAILED
+          fi
+        done
+        for c in ${lib.escapeShellArgs podmanPostgres}; do
+          out=${lxcDumpDir}/$c.sql.zst
+          if ${podman} exec "$c" sh -c 'pg_dumpall -U "$POSTGRES_USER"' \
                | ${zstd} -q -T0 -6 -o "$out.tmp" -f; then
             mv -f "$out.tmp" "$out"
           else

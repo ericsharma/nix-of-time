@@ -45,10 +45,12 @@ A failed `restic-backups-*` unit, or an unmounted `/mnt/immich-data`, raises a G
 restic restore latest --target /restore --path /var/backup/dumps/trigkey
 zstd -dc /restore/var/backup/dumps/trigkey/postgresql.sql.zst | runuser -u postgres -- psql
 
-# a container's Postgres in the LXC, job `lxc-databases`
+# a container's Postgres, job `lxc-databases` (Podman on trigkey: koito-db)
 restic restore latest --target /restore --path /var/backup/dumps/lxc
 zstd -dc /restore/var/backup/dumps/lxc/koito-db.sql.zst \
-  | incus exec docker-services -- docker exec -i koito-db psql -U postgres
+  | podman exec -i koito-db psql -U postgres
+# still in the LXC (endurain, rybbit, dawarich): pipe into
+#   incus exec docker-services -- docker exec -i <container> psql -U postgres
 ```
 
 Dumps use `--clean` (drop and recreate), so stop the consuming service first.
