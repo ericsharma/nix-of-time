@@ -234,14 +234,22 @@ let
             name = f"{machine}/{session}"
             if app_open(name):
                 return
-            key = re.sub(r"[^A-Za-z0-9._-]", "_", f"mm-{machine}-{session}")
+            # A Board push (a task or message for you, from this agent): a tap
+            # opens the Board in E.T. Its own rate limit and collapse id, so a
+            # bell of the same session neither drops nor replaces it.
+            board = os.environ.get("ETD_KIND") == "board"
+            prefix = "board" if board else "mm"
+            key = re.sub(r"[^A-Za-z0-9._-]", "_", f"{prefix}-{machine}-{session}")
             if rate_limited(key, name):
                 return
             body = os.environ.get("ETD_BODY") or os.environ.get("ETD_TITLE") or "Finished"
-            if "claude" in session.lower() and body in ("Finished", session):
+            if not board and "claude" in session.lower() and body in ("Finished", session):
                 body = "Claude is waiting for you"
             # machine/session let a tap open this exact session.
-            push(name, body[:160], {"manymux": {"machine": machine, "session": session}}, key, name)
+            extra = {"manymux": {"machine": machine, "session": session}}
+            if board:
+                extra["kind"] = "board"
+            push(name, body[:160], extra, key, name)
 
 
         def push(name, body, extra, collapse, what):
