@@ -40,7 +40,6 @@ export default defineConfig({
             { slug: "architecture" },
             { slug: "fleet/trigkey" },
             { slug: "fleet/gmktec" },
-            { slug: "fleet/docker-services" },
             { slug: "adding-a-machine" },
           ],
         },
