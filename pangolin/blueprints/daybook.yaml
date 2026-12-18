@@ -1,0 +1,14 @@
+public-resources:
+  daybook:
+    name: Daybook
+    mode: http
+    full-domain: daybook.ericsharma.xyz
+    auth:
+      # Daybook has no login of its own and shows location history, photos
+      # and notes. SSO on every path, no bypass rules. Never turn this off.
+      sso-enabled: true
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 127.0.0.1
+        port: 4240
+        method: http
