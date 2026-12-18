@@ -50,6 +50,7 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJE
 
 ## Findings considered and rejected
 
+- Remove Dreeve (2026-12-18): the owner uses and likes it, and its `strava.db` is the only copy of 2020–2026 activity history. Do not propose removing or replacing it.
 - Fleet MCP server (2026-12-16): every client (Claude Code, E.T. bash sessions, Hermes) has a shell on trigkey; a skill plus the `fleet` CLI (plan 011) covers it.
 - Feature candidates not planned yet (2026-12-16): per-branch preview URLs. (Life timeline became plan 014.)
 
