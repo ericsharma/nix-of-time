@@ -257,6 +257,11 @@ let
                 extra["kind"] = "board"
             if task.isdigit():
                 extra["task"] = int(task)
+            # A Confirm push (ETD_CATEGORY=confirm, Board #41): the pending
+            # change's id, so Confirm and Deny on the notification answer it.
+            confirm = os.environ.get("ETD_CONFIRM", "") if board else ""
+            if confirm.isdigit():
+                extra["confirm"] = int(confirm)
             category = (os.environ.get("ETD_CATEGORY") or None) if board else None
             push(name, body[:160], extra, key, name, category)
 
