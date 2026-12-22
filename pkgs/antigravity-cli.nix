@@ -3,17 +3,20 @@
   stdenv,
   fetchurl,
   makeWrapper,
+  patchelf,
 }:
 
-# Google's Antigravity CLI (`agy`). The Linux musl build is statically linked,
-# so it runs on NixOS with no patching. Its own updater cannot replace a store
-# path: it is turned off, and a version bump goes through this file.
+# Google's Antigravity CLI (`agy`). The Linux build needs glibc only, so it gets
+# this system's dynamic linker. (The static musl build is gone: Google removed
+# it from its releases, 1.4.10 too; seen 2026-12-18.) Its own updater cannot
+# replace a store path: it is turned off, and a version bump goes through this
+# file.
 let
   # Release asset and hash for each system.
   sources = {
     x86_64-linux = {
-      asset = "agy_cli_linux_x64_musl.tar.gz";
-      hash = "sha256-BRyJuRbZwV4xNZtOjM2JqFD8zp4/Ohng/isbZebpkf4=";
+      asset = "agy_cli_linux_x64.tar.gz";
+      hash = "sha256-7QUmIx45FrbMGwJc81aGLojMA24nw8Xq5aWASV/Hl3M=";
     };
     aarch64-darwin = {
       asset = "agy_cli_mac_arm64.tar.gz";
@@ -34,13 +37,16 @@ stdenv.mkDerivation rec {
   };
 
   sourceRoot = ".";
-  nativeBuildInputs = [ makeWrapper ];
+  nativeBuildInputs = [ makeWrapper ] ++ lib.optional stdenv.hostPlatform.isLinux patchelf;
   # A changed byte breaks the macOS code signature.
   dontStrip = true;
   dontFixup = true;
 
   installPhase = ''
     install -Dm755 antigravity $out/libexec/agy
+    ${lib.optionalString stdenv.hostPlatform.isLinux ''
+      patchelf --set-interpreter "$(cat $NIX_CC/nix-support/dynamic-linker)" $out/libexec/agy
+    ''}
     makeWrapper $out/libexec/agy $out/bin/agy \
       --argv0 agy \
       --set-default AGY_CLI_DISABLE_AUTO_UPDATE true
