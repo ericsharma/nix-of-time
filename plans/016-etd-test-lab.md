@@ -98,7 +98,7 @@ on the Pangolin nodes.
 | L3 | A build from a checkout in place of a release (`lab up --etd <path>`), and an upgrade from the last release | an unreleased etd runs in the lab | S | proposed |
 | L4 | The other network scenarios, with routers and the lab's own relay | `etd status` in each scenario shows direct or relay as expected | M | proposed |
 | L5 | NixOS, Arch, Alpine and the Ubuntu desktop | each row of the machine table has a result | S | proposed |
-| L6 | After L2: a clean macOS VM on mac-mini gets E.T. for Mac from the public release and joins the L2 network (details: "L6" below) | every check in "L6" passes with no terminal command on the Mac (except `install.sh` in its own column) | M | todo |
+| L6 | After L2: a clean macOS VM on mac-mini gets E.T. for Mac from the public release and joins the L2 network (details: "L6" below) | every check in "L6" passes with no terminal command on the Mac (except `install.sh` in its own column) | M | BLOCKED: tested 2026-12-22, not passed; waits for #104 (Board #95) |
 
 Order: L1, L2, L6 (the owner's order). L3 to L5 later, if wanted.
 
@@ -110,36 +110,71 @@ took three terminal commands to fix. Two causes:
 
 | Cause | State on 2026-12-22 |
 |---|---|
-| The account's login shell is bash with no `~/.bash_profile`, so `~/.local/bin` was not on the PATH and etd did not find `mm` | Fixed in etd 0.0.35 (`57d71a9`). In E.T. for Mac since `mac-202612221422`. Not yet seen working on a clean Mac |
-| `install.sh` was run too, so the app's etd and a second etd service ran at once; the second failed and restarted about every 10 s | Open: `etd install` does not check for the app's etd. Its own Board task in etd |
+| The account's login shell is bash with no `~/.bash_profile`, so `~/.local/bin` was not on the PATH and etd did not find `mm` | Fixed in etd 0.0.35 (`57d71a9`). In E.T. for Mac since `mac-202612221422`. Works on a clean Mac (2026-12-22) |
+| `install.sh` was run too, so the app's etd and a second etd service ran at once; the second failed and restarted about every 10 s | Open: `etd install` does not check for the app's etd. Board #96 |
 
 **The test:** start from a clean copy of the VM each time. Download the release
-zip from GitHub, as a new user does. Click only what the app asks for. Join with
-a link from `etd invite --machine` on an L2 machine.
+zip from GitHub in Safari, as a new user does. Click only what the app asks for.
+Join with a link from `etd invite --machine` on an L2 machine.
+
+### Results, 2026-12-22 (macOS 26.6.2 guest, release `mac-202612221422`)
+
+**Not passed: on a clean Mac the app often cannot start etd (Board #104).** After a
+restart of the Mac the rest works.
 
 | Check | zsh account | bash account, no `~/.bash_profile` | `install.sh` run after the app |
 |---|---|---|---|
-| The app opens with no Gatekeeper warning | x | x | x |
-| `etd members` on the L2 machine lists the Mac | x | x | x |
-| A session opens **on the Mac itself**, from the app | x | x | x |
-| A session on the Mac opens from an L2 machine (`mm attach`) | x | x | x |
-| Exactly one etd runs, and still does after a reboot | x | x | x |
+| The app opens with no Gatekeeper warning | pass (only the normal "downloaded from the Internet" question) | pass | pass |
+| etd starts at the first open | **FAIL**, works after a restart of the Mac | pass | not a fresh start |
+| `etd members` on the L2 machine lists the Mac | pass | pass | joined before |
+| A session opens **on the Mac itself**, from the app | pass | pass | not run |
+| A session on the Mac opens from an L2 machine (`mm attach`) | pass | pass | not run |
+| Exactly one etd runs, and still does after a reboot | one after a restart; not repeated after the join | pass | **FAIL**: the second etd retries for ever (#96) |
 
-**First prove the test:** the bash column must fail with a Mac release from
-before the fix (`mac-202612192119`) and pass with the current one.
+`mm attach` was tested with the manymux nodes on a2 and a3 stopped, in both columns.
 
-**Before it starts:**
+**The test is proven:** with the old release `mac-202612192119` the bash account
+joins, but its sessions fail with `start mm agent on this machine: No such file or
+directory`, as on the M6. The current release passes there.
 
-- mac-mini has 27 GB free (98 % full, 2026-12-22). A macOS VM needs more:
-  estimate 60 GB for the clean image and one copy. Free the space, or use an
-  external disk.
-- mac-mini runs macOS 15.5. Check which macOS versions it can run as a guest;
-  the M6's version may be newer than it can.
-- The VM is on mac-mini and the L2 machines are on trigkey, each blocked from the
-  LAN, so they meet over the internet or a relay, as two real homes do. The VM's
-  network must be isolated too (check Tart's Softnet).
-- The Login Items approval is a click in System Settings. The first run is by
-  hand over the VM's screen; automate the clicks only after it passes once.
+Faults it found:
+
+| Board | Fault |
+|---|---|
+| #104 | "etd didn't start" on 3 of 4 fresh Macs (old release 2 of 2, current 1 of 2). macOS registers the login item without its app. Try Again and reopening do not help, a restart does |
+| #103 | manymux: with 3 or more machines, one session start sends events round for ever. It fills a relay link: `etd-ssh` took 9 to 18 s, `mm ls` gave up after 5 s |
+| #105 | Right after joining, the app shows every other machine as "isn't paired" for 30 s |
+| #96 | `install.sh` after the app starts a second etd (reproduced) |
+
+**To pass:** a release with #104 fixed, then several fresh Macs in a row, since it
+fails only sometimes. #96 and #103 for the last two rows.
+
+### How to run it
+
+The scripts are in `scripts/mac-lab/`. They write screenshots to the current
+folder, so run them from a temporary copy. About 4 minutes per fresh Mac, and one
+VM at a time (6 GB of mac-mini's 16 GB).
+
+```sh
+bash full.sh t1 tbash 555 202612221422 none  # fresh Mac, release from Safari, first open
+bash reboot.sh t1 tbash                      # restart, log in, wait for etd
+VM=et-t1 bash g.sh tbash 'etd status'        # a command in the VM
+bash s.sh t1 move 814 450 click 1 pause 2    # click, then the screen is in lab-t1.jpg
+bash a1.sh a1 'mm ls'                        # a command on an L2 machine
+```
+
+`555` is the height of "Test bash" on the first login screen, `503` is "Test zsh".
+The join form was clicked by hand: its height changes with the steps shown above it.
+
+- On mac-mini: Tart 2.42 and the clean VM `et-golden` in `~/.local/state/lab` and
+  `~/.tart` (Cirrus Labs' `macos-tahoe-vanilla:26.6.2`, about 28 GB, plus accounts
+  `tzsh` and `tbash`). A macOS 26 guest runs on the 15.5 host.
+- The ready-made image has Gatekeeper off. `spctl --global-enable` sets "App Store"
+  only, which rejects every notarized app. `et-golden` has the normal setting, made
+  in System Settings: "App Store & Known Developers".
+- The VM reaches the L2 machines only through the public relay, as both sit behind
+  the same router. It was **not** isolated from the LAN (Tart's default network).
+- `etd-ssh` ends a command after 120 s: long work runs in a manymux session.
 
 ## Open questions
 
