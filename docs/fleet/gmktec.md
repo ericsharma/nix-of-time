@@ -53,6 +53,8 @@ LAN ports admit `192.168.0.0/24` only. LAN names: [Portless](../networking.md#po
 - **Chaptarr is the exception.** Its root folder `/mnt/kavita` is an NFSv4 mount of trigkey's `/srv/kavita/books/books/chaptarr`, so imports are copies. If trigkey was down at boot, run `sudo systemctl start mnt-kavita.mount podman-chaptarr.service`.
 - **Media services share group `media`.** `/data` is mode 2775 with setgid. Give a new media service the same absolute paths, `media` as its primary group, `UMask = 0002`, and no private bind mount or second disk.
 - **`/mnt/backup` is only for the restic repository** (trigkey and gmktec-state snapshots). No media, no model caches.
+- **`/` keeps only a 1% ext4 reserve** (about 9 GiB, not the default 5%). Set by hand on 2026-12-22 with `sudo tune2fs -m 1 /dev/nvme0n1p2`; it is not in Nix and survives reboots. A reinstall goes back to 5%, which takes 37 GiB off the free space the disk alerts see.
+- **Rust build caches are capped at 10 GB.** Board task agents build etd in `~/etd-task-<n>` checkouts on `/`, about 30 GB each. Daily at 05:00 any `~/<project>/target` over 10 GB loses its `debug/` folder. Module: `home/optional/cargo-target-cap.nix`.
 - **Only service state is backed up**, by `gmktec-state` at 05:45 (`hosts/nixos/gmktec/backup.nix`). `/data` can be re-downloaded. See [Backup](../services/backup.md).
 
 ## Local inference

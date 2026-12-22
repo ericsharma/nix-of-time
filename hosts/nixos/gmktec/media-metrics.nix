@@ -80,14 +80,9 @@ in
   # Dashboard: hosts/nixos/optional/dashboards/media-storage.json (provisioned
   # on trigkey, where Grafana runs).
 
-  systemd.tmpfiles.rules = [
-    "d ${textfileDir} 0755 root root -"
-  ];
-
-  services.prometheus.exporters.node = {
-    enabledCollectors = [ "textfile" ];
-    extraFlags = [ "--collector.textfile.directory=${textfileDir}" ];
-  };
+  # ../optional/monitoring/exporters.nix creates textfileDir and gives it to
+  # node_exporter. Do not add the flag here too: node_exporter then reads every
+  # file twice and logs "collected before" errors at each scrape.
 
   systemd.services.media-metrics = {
     description = "Measure the media directories for Prometheus";

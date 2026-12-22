@@ -1,17 +1,23 @@
-{ pkgs, ... }:
-
-# Rust build caches must not fill trigkey's root disk. On 2026-10-28
-# ~/etd/target reached 136 GB and left 232 MB free (debug builds of etd's
-# tests add up fast).
+# Rust build caches must not fill a root disk. Import with a limit:
+#   (import ../optional/cargo-target-cap.nix { limitGB = 40; })
 #
-# cargo-target-cap.timer: once a day at 05:00 (after the 01:30–04:30
+# trigkey (40 GB): on 2026-10-28 ~/etd/target reached 136 GB and left 232 MB
+# free (debug builds of etd's tests add up fast).
+# gmktec (10 GB): its root disk also holds /data. On 2026-12-22 ~/etd/target
+# (69 GB) and ~/etd-task-59/target (35 GB) left it 6% free. Board task
+# agents build etd in their own ~/etd-task-<n> checkouts, each about 30 GB.
+#
+# cargo-target-cap.timer: once a day at 05:00 (after trigkey's 01:30–04:30
 # backups), each ~/<project>/target next to a Cargo.toml that is over the
 # limit loses its debug/ folder. release/ stays; the next build makes
-# debug/ again (about 2 minutes for etd).
+# debug/ again (about 2 minutes for etd on trigkey).
 #
 # NOT backed up — build output only.
+{
+  limitGB ? 40,
+}:
+{ pkgs, ... }:
 let
-  limitGB = 40;
   cap = pkgs.writeShellApplication {
     name = "cargo-target-cap";
     runtimeInputs = [ pkgs.coreutils ];
