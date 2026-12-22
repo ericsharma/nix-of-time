@@ -38,6 +38,7 @@ jobs:
             ${{ secrets.OPTIONS_LEDGER_DEPLOY_KEY }}
             ${{ secrets.ERICSHARMA_XYZ_DEPLOY_KEY }}
             ${{ secrets.POLYGON_DYNAMICS_DEPLOY_KEY }}
+            ${{ secrets.DAYBOOK_DEPLOY_KEY }}
 
       # Upstream Nix, not Determinate Nix: `determinate` defaults to true and
       # logs in to FlakeHub, which fails without a FlakeHub account.
