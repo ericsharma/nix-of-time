@@ -135,7 +135,8 @@ members() {
   got=$(as_user "$m" 'etd status --json' 2>/dev/null | jq -r '[.network.members[].name] | sort | join(" ")')
   [ "$got" = "$*" ]
 }
-services() { as_user "$1" 'systemctl --user is-active etd manymux'; }
+# One call each: is-active with two units succeeds when either one is active.
+services() { as_user "$1" 'systemctl --user is-active etd && systemctl --user is-active manymux'; }
 run_on() { [ "$(as_user "$1" "etd-ssh $2 -- hostname" 2>/dev/null | tr -d '\r')" = "$2" ]; }
 not_run_on() { ! run_on "$1" "$2"; }
 send_file() {
