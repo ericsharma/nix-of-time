@@ -39,7 +39,10 @@ lab down             # delete everything in the lab
   container and a VM reached each other (TCP, UDP) and the internet; gmktec and
   trigkey's SSH, Postgres, Garage, Valkey, AdGuard and Podman DNS were blocked.
   An image already on the machine starts in seconds.
-- For the L2 script: `incus launch` reads a config from stdin, so give it
+- L2 is live: `lab up` (about 20 s), `lab check` (about 30 s), `lab sh a1`,
+  `lab down`, on trigkey as `eric`. It found an etd bug on its first run: an
+  invite made right after install has no address in it.
+- In scripts, `incus launch` and `incus exec` read stdin, so give them
   `</dev/null`. 8 GB and 1 GB per machine means at most 8 machines at once.
 
 ## Machines
@@ -91,7 +94,7 @@ on the Pangolin nodes.
 | # | What | Done when | Size | Status |
 |---|---|---|---|---|
 | L1 | `hosts/nixos/optional/incus-lab.nix`: project, limits, bridges, firewall rules | two lab machines reach each other and the internet; `192.168.0.51` and trigkey's Postgres are blocked | S | DONE 2026-12-22 (Board #93) |
-| L2 | `lab up/check/sh/down` with `one-lan` on Ubuntu, Debian and Fedora: `install.sh`, join, revoke, reboot | `lab check one-lan` passes twice in a row from nothing | M | todo |
+| L2 | `lab up/check/sh/down` with `one-lan` on Ubuntu, Debian and Fedora: `install.sh`, join, revoke, reboot | `lab check one-lan` passes twice in a row from nothing | M | DONE 2026-12-22 (Board #94) |
 | L3 | A build from a checkout in place of a release (`lab up --etd <path>`), and an upgrade from the last release | an unreleased etd runs in the lab | S | proposed |
 | L4 | The other network scenarios, with routers and the lab's own relay | `etd status` in each scenario shows direct or relay as expected | M | proposed |
 | L5 | NixOS, Arch, Alpine and the Ubuntu desktop | each row of the machine table has a result | S | proposed |
