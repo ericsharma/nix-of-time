@@ -1,7 +1,7 @@
 # Plan 016: A test lab on Incus: throwaway machines and networks for etd and E.T.
 
-A sketch, not yet approved. After the owner's yes: change `proposed` to `todo`
-in the phase table, then `etd task import plans/016-etd-test-lab.md`.
+Approved by the owner on 2026-12-22 (Board #92): L1, L2, then L6. L3, L4 and L5
+stay `proposed`: change one to `todo` and run `etd task import` when it is wanted.
 
 ## Why
 
@@ -88,15 +88,53 @@ on the Pangolin nodes.
 
 | # | What | Done when | Size | Status |
 |---|---|---|---|---|
-| L1 | `hosts/nixos/optional/incus-lab.nix`: project, limits, bridges, firewall rules | two lab machines reach each other and the internet; `192.168.0.51` and trigkey's Postgres are blocked | S | proposed |
-| L2 | `lab up/check/sh/down` with `one-lan` on Ubuntu, Debian and Fedora: `install.sh`, join, revoke, reboot | `lab check one-lan` passes twice in a row from nothing | M | proposed |
+| L1 | `hosts/nixos/optional/incus-lab.nix`: project, limits, bridges, firewall rules | two lab machines reach each other and the internet; `192.168.0.51` and trigkey's Postgres are blocked | S | todo |
+| L2 | `lab up/check/sh/down` with `one-lan` on Ubuntu, Debian and Fedora: `install.sh`, join, revoke, reboot | `lab check one-lan` passes twice in a row from nothing | M | todo |
 | L3 | A build from a checkout in place of a release (`lab up --etd <path>`), and an upgrade from the last release | an unreleased etd runs in the lab | S | proposed |
 | L4 | The other network scenarios, with routers and the lab's own relay | `etd status` in each scenario shows direct or relay as expected | M | proposed |
 | L5 | NixOS, Arch, Alpine and the Ubuntu desktop | each row of the machine table has a result | S | proposed |
-| L6 | A macOS VM on mac-mini for E.T. for Mac (check its memory and disk first) | E.T. for Mac starts a new network on a clean macOS | M | proposed |
+| L6 | After L2: a clean macOS VM on mac-mini gets E.T. for Mac from the public release and joins the L2 network (details: "L6" below) | every check in "L6" passes with no terminal command on the Mac (except `install.sh` in its own column) | M | todo |
 
-L1 and L2 are useful alone. Stop there if the rest is not worth it.
-Order: L1, L2, then any. L6 needs none of the others.
+Order: L1, L2, L6 (the owner's order). L3 to L5 later, if wanted.
+
+## L6: E.T. for Mac works out of the box
+
+**Why it matters most:** on 2026-12-21 the owner installed E.T. on a new M6 Mac.
+It reached the other machines, but no session opened on the Mac itself, and it
+took three terminal commands to fix. Two causes:
+
+| Cause | State on 2026-12-22 |
+|---|---|
+| The account's login shell is bash with no `~/.bash_profile`, so `~/.local/bin` was not on the PATH and etd did not find `mm` | Fixed in etd 0.0.35 (`57d71a9`). In E.T. for Mac since `mac-202612221422`. Not yet seen working on a clean Mac |
+| `install.sh` was run too, so the app's etd and a second etd service ran at once; the second failed and restarted about every 10 s | Open: `etd install` does not check for the app's etd. Its own Board task in etd |
+
+**The test:** start from a clean copy of the VM each time. Download the release
+zip from GitHub, as a new user does. Click only what the app asks for. Join with
+a link from `etd invite --machine` on an L2 machine.
+
+| Check | zsh account | bash account, no `~/.bash_profile` | `install.sh` run after the app |
+|---|---|---|---|
+| The app opens with no Gatekeeper warning | x | x | x |
+| `etd members` on the L2 machine lists the Mac | x | x | x |
+| A session opens **on the Mac itself**, from the app | x | x | x |
+| A session on the Mac opens from an L2 machine (`mm attach`) | x | x | x |
+| Exactly one etd runs, and still does after a reboot | x | x | x |
+
+**First prove the test:** the bash column must fail with a Mac release from
+before the fix (`mac-202612192119`) and pass with the current one.
+
+**Before it starts:**
+
+- mac-mini has 27 GB free (98 % full, 2026-12-22). A macOS VM needs more:
+  estimate 60 GB for the clean image and one copy. Free the space, or use an
+  external disk.
+- mac-mini runs macOS 15.5. Check which macOS versions it can run as a guest;
+  the M6's version may be newer than it can.
+- The VM is on mac-mini and the L2 machines are on trigkey, each blocked from the
+  LAN, so they meet over the internet or a relay, as two real homes do. The VM's
+  network must be isolated too (check Tart's Softnet).
+- The Login Items approval is a click in System Settings. The first run is by
+  hand over the VM's screen; automate the clicks only after it passes once.
 
 ## Open questions
 
