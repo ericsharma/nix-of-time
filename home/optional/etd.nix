@@ -1,4 +1,9 @@
-{ etd, inventory, ... }:
+{
+  etd,
+  inventory,
+  pkgs,
+  ...
+}:
 
 # etd: lets the E.T. iOS app reach this machine over iroh (no VPN, no open
 # port), and joins it to the etd network: one member list for every machine
@@ -23,6 +28,10 @@
   # the network's machines. The node unit is never restarted by a deploy (a
   # restart ends every session); a change applies at its next start.
   services.etd.manymux.enable = true;
+  # This repo's build (pkgs/manymux.nix), not etd's: the same v0.2.2 plus the
+  # fix for events going round 3+ machines forever (Board #103), until a
+  # manymux release has it.
+  services.etd.manymux.package = pkgs.manymux;
   # The Board (~/et-ios/docs/PLAN-board.md): hooks in ~/.claude/settings.json
   # (etd edits that file at each switch; other hooks there stay), so each
   # Claude Code session sees its tasks and messages. `etd board` shows all.

@@ -1,0 +1,206 @@
+diff --git a/src/node/mod.rs b/src/node/mod.rs
+index f866439..4e17fe0 100644
+--- a/src/node/mod.rs
++++ b/src/node/mod.rs
+@@ -210,10 +210,10 @@ impl Node {
+         }
+         debug!(host = %host, "subscribed to events");
+ 
+-        // A machine calls its own sessions by its own hostname; from here they
+-        // are the name we reach it by, which is what the user typed.
+-        while let Some(mut hosted) = stream.next_event::<HostedEvent>().await? {
+-            hosted.host = host.to_string();
++        while let Some(hosted) = stream.next_event::<HostedEvent>().await? {
++            let Some(hosted) = from_peer(host, hosted) else {
++                continue;
++            };
+             self.notifier.handle(&hosted.host, &hosted.event).await;
+             // Ignore the error: nobody watching is the normal case.
+             let _ = self.events.send(hosted);
+@@ -415,6 +415,24 @@ impl Node {
+     }
+ }
+ 
++/// One event a watched machine sent, as this node passes it on, or `None` for
++/// one that machine had itself passed on from a machine it watches.
++///
++/// Only that machine's own sessions are news. Whatever it heard from its own
++/// peers, this node hears from them directly if it watches them, and has no
++/// business hearing if it does not. Passing it on again is what made three
++/// nodes that watch each other send one event round forever.
++fn from_peer(host: &str, mut hosted: HostedEvent) -> Option<HostedEvent> {
++    if hosted.relayed {
++        return None;
++    }
++    // A machine calls its own sessions by its own hostname; from here they
++    // are the name we reach it by, which is what the user typed.
++    hosted.host = host.to_string();
++    hosted.relayed = true;
++    Some(hosted)
++}
++
+ /// Send a response, turning a failure into one the client can print.
+ async fn reply<W>(write: &mut W, response: Result<Response>) -> Result<()>
+ where
+@@ -926,7 +944,7 @@ pub async fn note_a_node_left_behind(socket: &Path) {
+ #[cfg(test)]
+ mod tests {
+     use super::*;
+-    use crate::proto::{EventKind, SpawnSpec};
++    use crate::proto::{EventKind, SessionEvent, SpawnSpec};
+     use tokio::sync::broadcast::error::TryRecvError;
+ 
+     async fn watching_nothing() -> Arc<Node> {
+@@ -1026,6 +1044,52 @@ mod tests {
+         session.kill_now();
+     }
+ 
++    fn bell(host: &str, relayed: bool) -> HostedEvent {
++        HostedEvent {
++            host: host.into(),
++            event: SessionEvent {
++                session: "quiet".into(),
++                title: "sleep".into(),
++                kind: EventKind::Bell,
++                attached: 0,
++                host_attached: 0,
++            },
++            relayed,
++        }
++    }
++
++    /// Three nodes that watch each other: a session starting on one of them
++    /// was passed round and round, doubling at every hop, until every node was
++    /// restarted (80 warnings a second on each, 8 % CPU, a relay full).
++    #[test]
++    fn an_event_a_peer_passed_on_is_not_passed_on_again() {
++        let own = from_peer("a2", bell("a2.lan", false)).expect("a peer's own event is news");
++        assert_eq!(own.host, "a2", "named the way this node reaches it");
++        assert!(
++            own.relayed,
++            "and marked, so a node watching this one drops it"
++        );
++
++        assert!(
++            from_peer("a3", own).is_none(),
++            "a node watching this one drops what this one passed on"
++        );
++    }
++
++    /// The marker costs a node's own events nothing on the wire, and an older
++    /// node, which never sets it, reads as one whose events are all its own.
++    #[test]
++    fn an_own_event_is_encoded_as_before() {
++        let own = proto::encode(&bell("a2", false)).unwrap();
++        assert!(!own.windows(7).any(|w| w == b"relayed"));
++        let decoded: HostedEvent = proto::decode(&own).unwrap();
++        assert!(!decoded.relayed);
++
++        let relayed: HostedEvent =
++            proto::decode(&proto::encode(&bell("a2", true)).unwrap()).unwrap();
++        assert!(relayed.relayed, "and the marker survives the trip");
++    }
++
+     #[test]
+     fn a_paste_is_only_written_once_it_is_whole() {
+         let mut paste = Paste::default();
+diff --git a/src/node/session.rs b/src/node/session.rs
+index c6efd86..49329a6 100644
+--- a/src/node/session.rs
++++ b/src/node/session.rs
+@@ -496,6 +496,7 @@ impl Session {
+                 attached,
+                 host_attached: self.host_clients.load(Ordering::Relaxed),
+             },
++            relayed: false,
+         });
+     }
+ 
+diff --git a/src/proto.rs b/src/proto.rs
+index 0ab364d..8e0e3da 100644
+--- a/src/proto.rs
++++ b/src/proto.rs
+@@ -675,6 +675,19 @@ pub enum EventKind {
+ pub struct HostedEvent {
+     pub host: String,
+     pub event: SessionEvent,
++    /// Passed on from a machine this node watches, not from one of its own
++    /// sessions.
++    ///
++    /// A node watching this one drops these: it watches that machine itself,
++    /// so the copy is a duplicate, and one named after the wrong machine. Kept
++    /// instead, three nodes that watch each other pass every event round and
++    /// round, each copy making two more, until every node is restarted.
++    ///
++    /// Left out of the encoding when false, so a node's own events are the
++    /// same bytes as before, and a node too old to set it reads as one whose
++    /// events are all its own.
++    #[serde(default, skip_serializing_if = "std::ops::Not::not")]
++    pub relayed: bool,
+ }
+ 
+ /// A session together with the host it is running on.
+diff --git a/tests/remote.rs b/tests/remote.rs
+index f59f8bc..a06eed6 100644
+--- a/tests/remote.rs
++++ b/tests/remote.rs
+@@ -4023,3 +4023,59 @@ fn a_new_session_started_inside_a_group_widens_the_run() {
+         "the popup is not the unnarrowed one: {seen:?}"
+     );
+ }
++
++/// Three machines that watch each other, the way every machine in an etd
++/// network does. One session starting on a2 used to go round them forever:
++/// each node passed on what it heard from its peers, so a3 told a1 about a2,
++/// a1 told a2 about itself, and every copy made two more, until all three
++/// were restarted (80 "missed events" warnings a second on each, and a relay
++/// full of them for a Mac behind one).
++#[test]
++fn three_machines_that_watch_each_other_hear_an_event_once() {
++    let world = World::new("ring");
++    world.watches("a1", &["a2", "a3"]);
++    world.watches("a2", &["a1", "a3"]);
++    world.watches("a3", &["a1", "a2"]);
++    // A session is what starts a node here, and the node subscribes to its
++    // peers as it starts, over the stub ssh.
++    for machine in ["a1", "a2", "a3"] {
++        world.ok(machine, &["new", "-d", "-n", "idle", "sleep", "60"]);
++        world.wait_for_node(machine);
++    }
++    // Room for all six subscriptions to stand up, and for the news of those
++    // three sessions to have settled before listening starts.
++    std::thread::sleep(Duration::from_secs(2));
++
++    let runtime = tokio::runtime::Runtime::new().unwrap();
++    let heard = runtime.block_on(async {
++        use manymux::client::Stream;
++        use manymux::proto::{HostedEvent, Request};
++
++        let mut events = Stream::local(&world.socket("a1")).await.unwrap();
++        events.call(&Request::Events).await.unwrap();
++
++        world.ok("a2", &["new", "-d", "-n", "quiet", "sleep", "600"]);
++
++        // A loop shows inside a second; three is room for a slow runner.
++        let mut heard: Vec<HostedEvent> = Vec::new();
++        let listening = async {
++            while let Ok(Some(hosted)) = events.next_event::<HostedEvent>().await {
++                heard.push(hosted);
++            }
++        };
++        let _ = tokio::time::timeout(Duration::from_secs(3), listening).await;
++        heard
++    });
++
++    let hosts: Vec<&str> = heard.iter().map(|hosted| hosted.host.as_str()).collect();
++    assert!(!heard.is_empty(), "a1 never heard about the session on a2");
++    assert!(
++        hosts.iter().all(|host| *host == "a2"),
++        "a1 heard about a2's session from another machine: {hosts:?}"
++    );
++    assert!(
++        heard.len() <= 4,
++        "one session starting is a few events, not {}: {hosts:?}",
++        heard.len()
++    );
++}
