@@ -262,7 +262,13 @@ let
             confirm = os.environ.get("ETD_CONFIRM", "") if board else ""
             if confirm.isdigit():
                 extra["confirm"] = int(confirm)
-            category = (os.environ.get("ETD_CATEGORY") or None) if board else None
+            category = os.environ.get("ETD_CATEGORY") or None
+            # An agent's question (ETD_CATEGORY=ask-yes or ask; the body is the
+            # question): its id, so Yes and Reply on the notification answer
+            # exactly that one (et-ios docs/PLAN-focus.md 3.4).
+            ask = os.environ.get("ETD_ASK", "") if not board else ""
+            if ask:
+                extra["ask"] = ask
             push(name, body[:160], extra, key, name, category)
 
 
