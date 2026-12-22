@@ -13,7 +13,7 @@
 #
 # Runs as eric (user services): the Claude login, manymux and the E.T. push
 # all live in eric's home. Grafana posts to 127.0.0.1:4260
-# (optional/monitoring.nix, contact point "home-assistant").
+# (optional/monitoring/alerts.nix, contact point "home-assistant").
 #
 # The headless run can do only what fleet-ro and fleet-prom allow, plus reading
 # ~/nixos-config. Those two scripts are the security boundary: keep their

@@ -473,8 +473,8 @@ in
       # file. HA merges the two lists.
       #
       # Grafana posts every firing and resolved alert here. The webhook id is
-      # shared with hosts/nixos/optional/monitoring.nix — change one and you
-      # must change the other. local_only keeps it off the Pangolin path, so
+      # shared with hosts/nixos/optional/monitoring/alerts.nix — change one
+      # and you must change the other. local_only keeps it off the Pangolin path, so
       # only the LAN can reach it.
       automation = [
         {

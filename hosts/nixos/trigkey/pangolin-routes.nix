@@ -13,7 +13,7 @@
 # reads the route list from the `pangolin` database, as nuclei.nix does (no
 # API key, no ssh to the nodes), reads the blueprints from the live checkout,
 # skips targets on other sites (no ssh keys), and writes metrics for
-# node_exporter. Alert rules: optional/monitoring.nix, group "pangolin".
+# node_exporter. Alert rules: optional/monitoring/alerts.nix, group "pangolin".
 let
   textfileDir = "/var/lib/node-exporter-textfile";
   stateDir = "/var/lib/pangolin-routes";

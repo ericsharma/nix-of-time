@@ -38,7 +38,10 @@
     ../optional/koito.nix # Koito listening analytics + Postgres (Podman)
     ../optional/memos.nix # Memos notes (Podman)
     ../optional/monitoring/exporters.nix # node_exporter and cAdvisor
-    ../optional/monitoring.nix # Prometheus, Grafana, alerts, AirGradient store
+    ../optional/monitoring/prometheus.nix # Prometheus :9090, scrape targets, portless probes
+    ../optional/monitoring/airgradient.nix # AirGradient exporter, 100y Prometheus :9091
+    ../optional/monitoring/grafana.nix # Grafana :3000, datasources, dashboards
+    ../optional/monitoring/alerts.nix # Grafana alert rules and contact points
     ../optional/nam-shub.nix # nam-shub wisdom index
     ../optional/options-ledger.nix # Options Ledger SPA and its API proxy
     ../optional/p2poker-relay.nix # iroh relay for the p2poker clients
@@ -125,10 +128,10 @@
   # Each key becomes `<key>.local` on the Wi-Fi via avahi. See
   # ../optional/portless.nix for the module itself.
   #
-  # The names are declared in inventory.nix, not here, because monitoring.nix
-  # reads the same map to build a blackbox probe per alias — one edit there
-  # adds the name and its dashboard row together. Add an alias in
-  # inventory.nix, rebuild both hosts, done.
+  # The names are declared in inventory.nix, not here, because
+  # monitoring/prometheus.nix reads the same map to build a blackbox probe per
+  # alias — one edit there adds the name and its dashboard row together. Add an
+  # alias in inventory.nix, rebuild both hosts, done.
   services.portless.aliases = inventory.hosts.trigkey.portlessAliases;
 
   # ── State version — do not change after initial install ──────────────────────

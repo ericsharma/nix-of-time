@@ -67,10 +67,10 @@
   # Each key becomes `<key>.local` on the Wi-Fi via avahi. See
   # ../optional/portless.nix for the module itself.
   #
-  # The names are declared in inventory.nix, not here, because monitoring.nix
-  # on trigkey reads the same map to build a blackbox probe per alias — one
-  # edit there adds the name and its dashboard row together. Add an alias in
-  # inventory.nix, rebuild both hosts, done.
+  # The names are declared in inventory.nix, not here, because
+  # monitoring/prometheus.nix on trigkey reads the same map to build a blackbox
+  # probe per alias — one edit there adds the name and its dashboard row
+  # together. Add an alias in inventory.nix, rebuild both hosts, done.
   services.portless.aliases = inventory.hosts.gmktec.portlessAliases;
 
   # ── llama.cpp ────────────────────────────────────────────────────────────────

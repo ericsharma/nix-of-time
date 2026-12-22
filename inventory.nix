@@ -11,10 +11,10 @@
 #   name to show for it. Both consumers read this map:
 #     * the host itself, via `services.portless.aliases` in its default.nix
 #       (only `port` matters there — the alias key is the DNS name)
-#     * monitoring.nix on trigkey, which turns every entry into a blackbox
-#       probe so the Portless Services dashboard covers both machines. `name`
-#       is what the dashboard labels the row with, so the table reads "SABnzbd"
-#       rather than the slug `sabnzbd`.
+#     * monitoring/prometheus.nix on trigkey, which turns every entry into a
+#       blackbox probe so the Portless Services dashboard covers both machines.
+#       `name` is what the dashboard labels the row with, so the table reads
+#       "SABnzbd" rather than the slug `sabnzbd`.
 #   The alias key stays a slug because it IS the mDNS name; `name` is free text
 #   and is never resolved. Qualify `name` only when two hosts publish the same
 #   service (see `finance` below) — otherwise the bare product name is clearer.
@@ -131,7 +131,8 @@
   # Where `deploy <host>` (home/common/deploy.nix) sends each
   # nixosConfiguration. null: deploy only on the host itself — trigkey does
   # not trust pushed closures. A user other than root gets --sudo.
-  # Not in `hosts` above on purpose: monitoring.nix scrapes every entry there.
+  # Not in `hosts` above on purpose: monitoring/prometheus.nix scrapes every
+  # entry there.
   # etd's own iroh relays, one per Pangolin node
   # (hosts/nixos/pangolin-node/iroh-relay.nix). The main relays; etd >= 0.0.27
   # keeps n0's address lookup and uses n0's relays only while neither of these

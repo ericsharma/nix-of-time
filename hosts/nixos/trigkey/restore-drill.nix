@@ -19,7 +19,7 @@
 # RESTORE_DRILL_METRICS=1, which only the unit sets. The metric names differ
 # from restic_last_success_timestamp_seconds on purpose: the "restic backup
 # is stale" alert fires on that name after 36 h, which a monthly job would
-# trip. Alert rule: optional/monitoring.nix, group "backups".
+# trip. Alert rule: optional/monitoring/alerts.nix, group "backups".
 let
   pg = config.services.postgresql.finalPackage;
 

@@ -121,7 +121,7 @@ in
     # FAILED and skipped; the others are still dumped and backed up. The
     # cleanup step then exits non-zero, which marks the unit failed (an
     # ExecStopPost failure does that), so the restic alert in
-    # optional/monitoring.nix fires.
+    # optional/monitoring/alerts.nix fires.
     container-databases = common // {
       paths = [ containerDumpDir ];
       timerConfig = {
@@ -274,7 +274,7 @@ in
   # the empty mountpoint, and those empty snapshots take the immich group's
   # retention slots from the real library. With the mount required, a missing
   # disk stops the job instead; the "Immich disk not mounted" alert in
-  # optional/monitoring.nix reports it.
+  # optional/monitoring/alerts.nix reports it.
   #
   # Every job also records its last-success time, for the "restic backup is
   # stale" alert there. ExecStartPost runs only when the backup succeeded.

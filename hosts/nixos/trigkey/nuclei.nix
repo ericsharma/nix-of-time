@@ -18,7 +18,7 @@
 # Both read the hostname list from the `pangolin` database on this host, so a
 # route added in the dashboard is checked on the next run with no Nix edit.
 # Results go to node_exporter's textfile directory; alert rules are in
-# optional/monitoring.nix (group "security"). Use and triage:
+# optional/monitoring/alerts.nix (group "security"). Use and triage:
 # docs/services/nuclei.md.
 let
   textfileDir = "/var/lib/node-exporter-textfile";

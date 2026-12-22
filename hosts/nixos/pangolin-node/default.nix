@@ -45,7 +45,7 @@
 
   # ── Metrics ──────────────────────────────────────────────────────────────────
   # node_exporter for trigkey's Prometheus (job "node", alerts in
-  # optional/monitoring.nix, group "pangolin"). It listens on this node's
+  # optional/monitoring/alerts.nix, group "pangolin"). It listens on this node's
   # wg-pangolin address only, and the firewall admits :9100 on that interface
   # only, so the public internet never reaches it. The systemd collector feeds
   # the "systemd unit failed" alert (podman-pangolin, gerbil, traefik).

@@ -16,7 +16,7 @@ in
   # Library: add /mnt/backup/steam-library in Steam → Settings → Storage. The
   # NVMe holds /data and a 110 GB game would trip the 15% disk alert there.
   # The T7 is the backup disk, but has ~700 GB free; restic's free-space alert
-  # (optional/monitoring.nix) covers it. Games are not backed up.
+  # (optional/monitoring/alerts.nix) covers it. Games are not backed up.
   programs.steam.enable = true;
 
   # Created by hand here, not tmpfiles: tmpfiles runs before the T7 mounts and

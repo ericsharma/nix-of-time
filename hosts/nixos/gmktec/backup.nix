@@ -86,7 +86,8 @@ in
   };
 
   # Records the last success for the "restic backup is stale" alert
-  # (optional/monitoring.nix). ExecStartPost runs only after a good backup.
+  # (optional/monitoring/alerts.nix). ExecStartPost runs only after a good
+  # backup.
   systemd.services.restic-backups-gmktec-state.serviceConfig.ExecStartPost =
     pkgs.writeShellScript "restic-gmktec-state-stamp" ''
       f=/var/lib/node-exporter-textfile/restic_gmktec_state.prom
