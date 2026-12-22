@@ -47,7 +47,7 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJE
 
 - m1-mini: add home-manager and reuse `home/optional/{etd,claude-adhd,claude-skills}.nix`; delete `hosts/darwin/optional/` (4 hand-rolled launchd/activation copies, 157 lines). etd's home-manager module supports launchd. Risk: the manymux agent reload ends every session; build on the mini.
 - Per-host sops files: `secrets.yaml` is decryptable by the LXC, gmktec and m1-mini. `secrets/<host>.yaml` + `defaultSopsFile` per host would remove the `docker-services/` and `newt-gmktec` name prefixes too.
-- From 2026-11-24, still open: one trigkey SSH key is root on every host; sops-nix lock age; etd does not follow root `manymux`. (Checked 2026-12-22: no image is on `:latest` now, and Prometheus scrapes both Pangolin VPSs.)
+- From 2026-11-24, still open: one trigkey SSH key is root on every host; sops-nix lock age. (etd follows root `manymux` since 2026-12-22. Checked 2026-12-22: no image is on `:latest` now, and Prometheus scrapes both Pangolin VPSs.)
 - Direction: make `inventory.nix` the fleet list (after 006 and 008 it could drive `nixosConfigurations`, deploy targets and CI checks; today hosts are listed in 4 places). Weekly `update-flake-lock` PR. Reduce the Pangolin cluster's dependence on trigkey.
 
 ## Done outside a plan

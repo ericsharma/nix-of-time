@@ -118,9 +118,12 @@
     # Exposes homeManagerModules.default, used by home/optional/etd.nix.
     # Follows nixpkgs-unstable: its Rust deps (iroh 1.4) want a recent rustc.
     # Update with: nix flake update etd
+    # manymux follows ours: etd's node runs pkgs.manymux (home/optional/etd.nix),
+    # so etd's own pin would only be a second copy of the same release.
     etd = {
       url = "github:ericsharma/etd";
       inputs.nixpkgs.follows = "nixpkgs-unstable";
+      inputs.manymux.follows = "manymux";
     };
 
     # manymux: persistent terminal sessions on trigkey, gmktec and m1-mini, for
