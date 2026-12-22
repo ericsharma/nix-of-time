@@ -45,15 +45,17 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJE
 
 ## Audited but not planned yet (next candidates)
 
-- CI: replace the 6 check/build steps with one `nix flake check -L`; add `concurrency` (cancel superseded runs). Do NOT `paths-ignore` `docs/**`: `docs-site.nix` builds from `docs/`, so docs change trigkey. Runs take 30–50 min today.
-- LXC cAdvisor: `docker-services/services/cadvisor.nix` runs `cadvisor:latest` with `--privileged` and the Docker socket; try the native `services.cadvisor` there (`optional/monitoring/exporters.nix`), firewall rule for `10.0.100.1`. Untested in the LXC.
 - m1-mini: add home-manager and reuse `home/optional/{etd,claude-adhd,claude-skills}.nix`; delete `hosts/darwin/optional/` (4 hand-rolled launchd/activation copies, 157 lines). etd's home-manager module supports launchd. Risk: the manymux agent reload ends every session; build on the mini.
 - Per-host sops files: `secrets.yaml` is decryptable by the LXC, gmktec and m1-mini. `secrets/<host>.yaml` + `defaultSopsFile` per host would remove the `docker-services/` and `newt-gmktec` name prefixes too.
-- Split `optional/monitoring.nix` (1,043 lines: Prometheus, Grafana alerts, blackbox, AirGradient store) into `optional/monitoring/*.nix`. After 007.
-- From 2026-11-24, still open: pin images by digest (7 on `:latest`); one trigkey SSH key is root on every host; sops-nix lock age; etd does not follow root `manymux`; monitor the two Pangolin VPSs.
+- From 2026-11-24, still open: one trigkey SSH key is root on every host; sops-nix lock age; etd does not follow root `manymux`. (Checked 2026-12-22: no image is on `:latest` now, and Prometheus scrapes both Pangolin VPSs.)
 - Direction: make `inventory.nix` the fleet list (after 006 and 008 it could drive `nixosConfigurations`, deploy targets and CI checks; today hosts are listed in 4 places). Weekly `update-flake-lock` PR. Reduce the Pangolin cluster's dependence on trigkey.
 
-## Done outside a plan (2026-12-18)
+## Done outside a plan
+
+- **monitoring.nix split** (2026-12-22, `8f0f0ae`, Board #102): `optional/monitoring/{prometheus,airgradient,grafana,alerts}.nix`. All four hosts built to the same system path, so it needed no deploy.
+- **CI** (`7389f98`): one `nix flake check -L` a night, a quick check on push. No `concurrency` on purpose (a cancelled run sends an email). Do NOT `paths-ignore` `docs/**`: `docs-site.nix` builds from `docs/`.
+
+2026-12-18:
 
 - **ClickHouse system logs off** (`optional/rybbit.nix`): 20.7 GB and ~10% idle CPU gone; 1.9 MiB of analytics kept.
 - **docker-services LXC retired:** Cobalt removed; City-Gifs, Koito, Endurain, Karakeep, Dawarich, Rybbit moved to Podman on trigkey (data stays in `/srv/docker-services/`). The LXC is stopped, not deleted; delete it after the owner says yes (Board #31). Incus and `optional/incus.nix` stay, for the test lab (owner, 2026-12-22; plan 016). Plan 003's isolation now lives in `optional/karakeep.nix` for the one stack that fetches arbitrary URLs.
@@ -72,7 +74,7 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJE
 - deploy-rs / colmena (2026-12-15): a new tool and concepts for 5 hosts; plan 008's script covers the need.
 - Port collisions: none on the same host.
 - `pangolin-node/pangolin.nix` opens 5432 publicly: the file is not imported by any host (plan 010 Part F deletes it).
-- Grafana `secret_key` default and HA webhook id in `monitoring.nix`: documented, not credentials.
+- Grafana `secret_key` default and HA webhook id in `monitoring/{grafana,alerts}.nix`: documented, not credentials.
 - docker-services ports on all interfaces (inside the LXC): the LXC has only the bridge; low impact once plan 003 lands.
 - Cobalt `keys.json` mode 0444: documented reason (container's non-root user).
 - trigkey config drift (2026-12-15): none. The running system equals what HEAD builds; no failed units.

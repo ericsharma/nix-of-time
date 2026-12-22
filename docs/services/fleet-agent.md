@@ -2,7 +2,7 @@
 
 A Grafana alert, or the daily sweep at 07:30, starts Claude on trigkey with read-only tools. Claude finds the cause and proposes one fix. You get a push in E.T. Its first line is the cause and the fix. Tap it to open a manymux session that resumes the same conversation. To apply the fix, ask there; Claude then asks before each action, as usual.
 
-Module: `home/trigkey/fleet-agent.nix` (user services of `eric`), script `home/trigkey/fleet-agent.py`. Grafana posts to `127.0.0.1:4260` (`optional/monitoring.nix`, contact point `home-assistant`, next to the Home Assistant webhook).
+Module: `home/trigkey/fleet-agent.nix` (user services of `eric`), script `home/trigkey/fleet-agent.py`. Grafana posts to `127.0.0.1:4260` (`optional/monitoring/alerts.nix`, contact point `home-assistant`, next to the Home Assistant webhook).
 
 | | |
 |---|---|

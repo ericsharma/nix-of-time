@@ -40,4 +40,4 @@ Info findings (tech detection, panels) are in the file but do not alert.
 
 ## History
 
-- 2026-11-25, first scan: one low finding, `grafana-metrics-exposure` (Grafana's `/metrics` was public). Fixed by `metrics.enabled = false` in `optional/monitoring.nix`. The rest was info-level detection.
+- 2026-11-25, first scan: one low finding, `grafana-metrics-exposure` (Grafana's `/metrics` was public). Fixed by `metrics.enabled = false` in `optional/monitoring/grafana.nix`. The rest was info-level detection.

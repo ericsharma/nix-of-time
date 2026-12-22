@@ -1,7 +1,7 @@
 {
   "uid": "portless-services",
   "title": "Portless Services",
-  "description": "Every <alias>.local name published on the LAN, across both hosts, and whether it answers right now. Probed by blackbox_exporter through each host's portless proxy, so a row goes red both when the service behind the name is down and when the proxy has lost the route. Names are declared in inventory.nix; the probe list is generated from it (hosts/nixos/optional/monitoring.nix).",
+  "description": "Every <alias>.local name published on the LAN, across both hosts, and whether it answers right now. Probed by blackbox_exporter through each host's portless proxy, so a row goes red both when the service behind the name is down and when the proxy has lost the route. Names are declared in inventory.nix; the probe list is generated from it (hosts/nixos/optional/monitoring/prometheus.nix).",
   "tags": ["portless", "lan", "services"],
   "timezone": "browser",
   "schemaVersion": 39,

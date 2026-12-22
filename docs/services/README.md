@@ -14,8 +14,8 @@ Host pages: [trigkey](../fleet/trigkey.md) · [gmktec](../fleet/gmktec.md) · [P
 | Garage WebUI | Bucket and key dashboard | 3909 | `trigkey/garage-webui.nix` | — |
 | [Newt](https://docs.pangolin.dev/) | Pangolin tunnel client | — | `trigkey/newt.nix` | — |
 | [Home Assistant](https://www.home-assistant.io/) | Home automation, AirGradient sensor | 8123 | `optional/homeassistant.nix` | `/var/lib/hass` |
-| [Prometheus](monitoring.md) | Metrics, 90d; air quality 100y | 9090, 9091 | `optional/monitoring.nix` | `/var/lib/prometheus2`, `/var/lib/prometheus-airgradient` |
-| [Grafana](monitoring.md) | Dashboards | 3000 | `optional/monitoring.nix` | `/var/lib/grafana` |
+| [Prometheus](monitoring.md) | Metrics, 90d; air quality 100y | 9090, 9091 | `optional/monitoring/prometheus.nix`, `airgradient.nix` | `/var/lib/prometheus2`, `/var/lib/prometheus-airgradient` |
+| [Grafana](monitoring.md) | Dashboards | 3000 | `optional/monitoring/grafana.nix`, `alerts.nix` | `/var/lib/grafana` |
 | [Hermes Agent](hermes-agent.md) | AI agent, CLI + gateway | — | `optional/hermes-agent.nix` | `/var/lib/hermes/.hermes` |
 | [AdGuard Home](adguardhome.md) | DNS ad blocker for the LAN, `adguard.local` | 53 DNS, 3010 UI | `optional/adguardhome.nix` | `/var/lib/AdGuardHome` |
 | [Jellyfin](../media/jellyfin.md) | Guitar library, server 1 of 2 | 8096 | `optional/jellyfin.nix` | `/srv/jellyfin/media` (rclone mount) |

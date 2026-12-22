@@ -1,6 +1,6 @@
 # Monitoring
 
-Prometheus and Grafana run on trigkey (`hosts/nixos/optional/monitoring.nix`) and scrape every host listed in `inventory.nix`.
+Prometheus and Grafana run on trigkey and scrape every host listed in `inventory.nix`. Modules, in `hosts/nixos/optional/monitoring/`: `prometheus.nix` (scrape targets, portless probes), `airgradient.nix` (sensor exporter, 100y instance), `grafana.nix` (datasources, dashboards), `alerts.nix` (alert rules, contact points).
 
 | Service | URL | Notes |
 |---------|-----|-------|
@@ -64,7 +64,7 @@ Don't break these:
 - **The `airgradient` job lives only in the 100y instance.** Added to 9090, the samples expire after 90 days.
 - **Never set `retention.size` on the 100y instance.** It deletes oldest-first.
 - **Write 100y as a duration.** `0` means "unset" and falls back to 15d.
-- The 100y instance is a plain `systemd.services` unit in `monitoring.nix`, because the NixOS module supports one instance.
+- The 100y instance is a plain `systemd.services` unit in `monitoring/airgradient.nix`, because the NixOS module supports one instance.
 
 Check what's actually running:
 
@@ -93,7 +93,7 @@ In a summary, name a label as `{{ index .Labels "name" }}`. `{{ $$labels.name }}
 
 ## Trap: pinned datasource uids
 
-`monitoring.nix` pins `uid = "Prometheus"` (9090) and `uid = "PrometheusAirGradient"` (9091). Keep both pinned.
+`monitoring/grafana.nix` pins `uid = "Prometheus"` (9090) and `uid = "PrometheusAirGradient"` (9091). Keep both pinned.
 
 - Alert rules find a datasource by uid only. Before the pin, every rule failed with "data source not found" (fixed 2026-09-10).
 - Changing a uid on a running Grafana stops `grafana.service` from starting. The comment above the option has the migration commands.

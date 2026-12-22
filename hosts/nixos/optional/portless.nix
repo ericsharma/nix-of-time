@@ -126,8 +126,8 @@ in
                   Human-readable name for the service behind this alias, e.g.
                   "SABnzbd" for the `sabnzbd` alias. Nothing on this host reads
                   it — the proxy routes on the attribute key, which is the mDNS
-                  name. It exists so monitoring.nix can label the Portless
-                  Services dashboard with something other than the slug.
+                  name. It exists so monitoring/prometheus.nix can label the
+                  Portless Services dashboard with something other than the slug.
                   Defaults to the alias itself.
                 '';
               };
