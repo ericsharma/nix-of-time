@@ -11,6 +11,7 @@
 # everything on every machine.
 let
   bridge = "labbr0";
+  gateway = "10.0.101.1";
 in
 {
   virtualisation.incus.preseed = {
@@ -19,7 +20,7 @@ in
         name = bridge;
         type = "bridge";
         config = {
-          "ipv4.address" = "10.0.101.1/24";
+          "ipv4.address" = "${gateway}/24";
           "ipv4.nat" = "true";
           "ipv6.address" = "none";
         };
@@ -103,8 +104,9 @@ in
       chain input {
         type filter hook input priority filter; policy accept;
         iifname "${bridge}" ct state established,related accept
-        iifname "${bridge}" udp dport { 53, 67 } accept
-        iifname "${bridge}" tcp dport 53 accept
+        # Only the lab's own dnsmasq: Podman's DNS and AdGuard listen on 53 too.
+        iifname "${bridge}" ip daddr ${gateway} meta l4proto { tcp, udp } th dport 53 accept
+        iifname "${bridge}" udp dport 67 accept
         iifname "${bridge}" ip protocol icmp accept
         iifname "${bridge}" drop comment "lab must not reach trigkey's ports"
       }
