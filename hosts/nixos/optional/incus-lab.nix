@@ -1,8 +1,9 @@
-{ ... }:
+{ config, pkgs, ... }:
 
 # The test lab for etd and E.T.: throwaway machines in their own Incus project
 # (plans/016-etd-test-lab.md). Needs incus.nix.
 #
+#   lab up, lab check, lab sh a1, lab down                   three machines with etd
 #   incus launch images:ubuntu/26.04 a1 --project lab        a container
 #   incus launch images:ubuntu/26.04 v1 --project lab --vm   a VM
 #   incus delete -f a1 --project lab
@@ -14,6 +15,17 @@ let
   gateway = "10.0.101.1";
 in
 {
+  environment.systemPackages = [
+    (pkgs.writeShellApplication {
+      name = "lab";
+      runtimeInputs = [
+        config.virtualisation.incus.clientPackage
+        pkgs.jq
+      ];
+      text = builtins.readFile ./incus-lab.sh;
+    })
+  ];
+
   virtualisation.incus.preseed = {
     networks = [
       {
