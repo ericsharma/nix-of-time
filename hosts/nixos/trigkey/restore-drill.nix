@@ -108,6 +108,11 @@ let
         within5 "$r" "$l"
       }
 
+      # The Board is JSON with at least one task.
+      board_ok() {
+        jq -e '.tasks | length > 0' "$1" > /dev/null
+      }
+
       # The offsite pass unsets RESTIC_REPOSITORY_FILE, so keep the local value.
       LOCAL_REPO_FILE=''${RESTIC_REPOSITORY_FILE:?}
       for repo in local offsite; do
@@ -133,6 +138,10 @@ let
         check "dump is complete ($repo)" dump_complete "$dump"
         check "vaultwarden integrity ($repo)" vw_integrity "$D/$repo/var/lib/vaultwarden/db.sqlite3"
         check "vaultwarden ciphers within 5% of live ($repo)" vw_count "$D/$repo/var/lib/vaultwarden/db.sqlite3"
+
+        check "restore etd board ($repo)" restic restore latest \
+          --path /home/eric/.local/share/etd --include /home/eric/.local/share/etd/board.json --target "$D/$repo"
+        check "etd board is readable ($repo)" board_ok "$D/$repo/home/eric/.local/share/etd/board.json"
       done
 
       # ── Load the local dump into a throwaway Postgres ───────────────────────

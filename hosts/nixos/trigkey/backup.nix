@@ -212,6 +212,23 @@ in
       };
     };
 
+    # ── etd: the Board, the Logbook and this machine's identity (04:15) ─────────
+    # trigkey is the only machine that keeps them. A job of its own: another path
+    # in `system-state` would start a new retention group (host,paths) and leave
+    # the old group's snapshots for ever. The Logbook holds full agent
+    # transcripts, so secrets that a session printed are in it; both
+    # repositories are encrypted.
+    etd = common // {
+      paths = [
+        "/home/eric/.config/etd"
+        "/home/eric/.local/share/etd"
+      ];
+      timerConfig = {
+        OnCalendar = "04:15";
+        Persistent = true;
+      };
+    };
+
     # ── 5. System and service state (04:30) ────────────────────────────────────
     # Runs last and carries the retention pass for the whole repository, so
     # `forget --prune` walks the ~250 GB repo once per night rather than five

@@ -71,6 +71,21 @@ systemctl start garage
 
 `node_key` and `cluster_layout` are included, so the node keeps its identity.
 
+### etd (the Board, the Logbook, trigkey's identity)
+
+With the repository variables from above set, in a root shell:
+
+```bash
+restic restore latest --path /home/eric/.local/share/etd --target /restore
+sudo -u eric XDG_RUNTIME_DIR=/run/user/1000 systemctl --user stop etd
+cp -a /restore/home/eric/.local/share/etd/. /home/eric/.local/share/etd/
+cp -a /restore/home/eric/.config/etd/. /home/eric/.config/etd/
+sudo -u eric XDG_RUNTIME_DIR=/run/user/1000 systemctl --user start etd
+```
+
+- `secret.key` is the identity that the phone is paired with. Only one running etd may use it: never start a second machine with it while trigkey runs.
+- The S3 copy is never pruned. A transcript that is deleted on trigkey stays there, encrypted.
+
 ### Traps
 
 - **Losing `restic/password` makes every backup unreadable.** Keep a copy outside this repo. A machine that can't decrypt sops can't restore.
@@ -157,6 +172,7 @@ Result on 2026-12-16, from the 01:30 and 04:30 snapshots:
 - Dumps: `zstd -t` passes and the last line says the cluster dump is complete.
 - Postgres: the local dump loads into a throwaway Postgres (same package, with `vchord` and `vector`), every live database exists in it, and Immich `asset` and `album` counts are within 5% of live.
 - Vaultwarden: `pragma integrity_check` is `ok` and the `ciphers` count is within 5% of live.
+- etd: `board.json` restores and has at least one task.
 - Immich originals: 5 random files from the local repository checksum equal to the live files.
 
 Run it now: `sudo systemctl start restore-drill` (a few minutes). Results: `journalctl -u restore-drill` (`PASS` and `FAIL` lines). Metrics: `restore_drill_success{repo}` and `restore_drill_last_success_timestamp_seconds{repo}`. A failed run fails the unit; the Grafana alert "Restore drill failing or not run" also fires if no run passed in 35 days.
@@ -177,6 +193,7 @@ Not covered by the manual drill: the Immich originals (103 GB; the automated dri
 | `immich` | 02:00 | `/mnt/immich-data/immich` (~104 GB) |
 | `garage` | 03:00 | `/var/lib/garage/data` + a metadata snapshot |
 | `docker-services` | 04:00 | `/srv/docker-services`: Rybbit, Dawarich, Karakeep, Koito, Endurain |
+| `etd` | 04:15 | `~/.local/share/etd` (the Board, the Logbook) and `~/.config/etd` (keys, member list) |
 | `system-state` | 04:30 | Home Assistant, Grafana, Hermes, Vaultwarden, both Prometheus TSDBs, `/srv` service dirs |
 | `gmktec-state` (on gmktec) | 05:45 | Papra documents, Jellyfin users and watch state, Sonarr, Radarr, Prowlarr, Chaptarr, Seerr, seerr-recs. SQLite databases are stored as consistent copies under `/var/backup/sqlite/<original path>.backup`. Host `gmktec`, same repository. |
 
