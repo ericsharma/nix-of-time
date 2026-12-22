@@ -81,15 +81,6 @@ jobs:
           extra-conf: |
             max-jobs = auto
 
-      # GitHub Actions cache only. v8 spoke the retired cache API (HTTP 400)
-      # and tried FlakeHub Cache by default ("Unable to authenticate to
-      # FlakeHub"), so every run rebuilt from cache.nixos.org alone.
-      - uses: DeterminateSystems/magic-nix-cache-action@v15
-        if: github.event_name != 'push'
-        with:
-          use-flakehub: false
-          use-gha-cache: true
-
       - name: Check formatting (nixfmt-rfc-style)
         run: nix fmt -- --check .
 
@@ -100,7 +91,9 @@ jobs:
         if: github.event_name == 'push'
         run: nix flake check --no-build
 
-      # One Nix run for all hosts: parallel, shared dependencies built once.
+      # One Nix run for all hosts: parallel, shared dependencies built once. It
+      # goes on after a failure, so one run shows every problem. No GitHub
+      # Actions cache: GitHub throttles it, and the build then fails on it.
       - name: Every NixOS host builds
         if: github.event_name != 'push'
-        run: nix flake check -L
+        run: nix flake check -L --keep-going

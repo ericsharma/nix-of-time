@@ -4,15 +4,6 @@ let
   checkout = "/home/eric/nam-shub";
   port = 4220;
 
-  # The calibre plugin "KFX Input" (John Howell, GPL-3). nam-shub uses only
-  # its kfxlib, to read the text of a Kindle highlight from the book file.
-  # The URL always gives the newest version; this hash pins 2.35.0. A new
-  # machine then fails to fetch it: update the hash.
-  kfxInput = pkgs.fetchzip {
-    url = "https://plugins.calibre-ebook.com/291290.zip";
-    hash = "sha256-kr7idFbMGJMU8CtTIBAgJWC/vAWkmYUHPyWq4OP/c40=";
-    stripRoot = false;
-  };
   kindlePython = pkgs.python3.withPackages (p: [
     p.lxml
     p.pillow
@@ -171,7 +162,9 @@ in
     ];
     environment = {
       NS_DB_FILE = "${checkout}/data/nam-shub.db";
-      KFXLIB_DIR = "${kfxInput}";
+      # The library of the calibre plugin "KFX Input": a copy in nam-shub, because
+      # its download always gives the newest version.
+      KFXLIB_DIR = "${checkout}/vendor/kfx-input";
       NODE_NO_WARNINGS = "1";
     };
     serviceConfig = {
