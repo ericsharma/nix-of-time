@@ -33,12 +33,14 @@ lab down             # delete everything in the lab
   its disk is 92 % full, so the lab goes on trigkey.
 - The `images:` server has VM images for Ubuntu 26.04 and 26.10, Debian 13,
   Fedora 43–45, Arch, Alpine, NixOS, openSUSE, Rocky 10 and AlmaLinux 10.
-- Pool `alpine-tes` (btrfs, 80 GB sparse file) makes snapshots and copies
-  cheap. The default profile uses it. Keep it, also after the LXC is deleted.
-- `net.bridge.bridge-nf-call-iptables = 1` on trigkey, so traffic between two
-  machines on one bridge probably passes the forward hook too. Then the
-  `incus-isolation` rule (`incusbr0` to `10.0.0.0/8`: drop) also blocks
-  machine to machine. Not tested; phase 1 tests it.
+- The lab has its own btrfs pool `lab` (60 GB sparse file), so snapshots and copies
+  are cheap. Pool `alpine-tes` holds only the old LXC and the default profile.
+- L1 is live (2026-12-22): project `lab`, bridge `labbr0` (`10.0.101.0/24`). A
+  container and a VM reached each other (TCP, UDP) and the internet; gmktec and
+  trigkey's SSH, Postgres, Garage, Valkey, AdGuard and Podman DNS were blocked.
+  An image already on the machine starts in seconds.
+- For the L2 script: `incus launch` reads a config from stdin, so give it
+  `</dev/null`. 8 GB and 1 GB per machine means at most 8 machines at once.
 
 ## Machines
 
@@ -88,7 +90,7 @@ on the Pangolin nodes.
 
 | # | What | Done when | Size | Status |
 |---|---|---|---|---|
-| L1 | `hosts/nixos/optional/incus-lab.nix`: project, limits, bridges, firewall rules | two lab machines reach each other and the internet; `192.168.0.51` and trigkey's Postgres are blocked | S | todo |
+| L1 | `hosts/nixos/optional/incus-lab.nix`: project, limits, bridges, firewall rules | two lab machines reach each other and the internet; `192.168.0.51` and trigkey's Postgres are blocked | S | DONE 2026-12-22 (Board #93) |
 | L2 | `lab up/check/sh/down` with `one-lan` on Ubuntu, Debian and Fedora: `install.sh`, join, revoke, reboot | `lab check one-lan` passes twice in a row from nothing | M | todo |
 | L3 | A build from a checkout in place of a release (`lab up --etd <path>`), and an upgrade from the last release | an unreleased etd runs in the lab | S | proposed |
 | L4 | The other network scenarios, with routers and the lab's own relay | `etd status` in each scenario shows direct or relay as expected | M | proposed |
