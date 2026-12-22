@@ -1,32 +1,64 @@
 name: Check NixOS config
 
+# On a push to main: formatting, and every NixOS host evaluates (about 2 min).
+# Once a night, if main has a commit that no full run has seen: build every
+# host. That finds dead downloads and packages that do not build. By hand:
+#   gh workflow run check.yml -R ericsharma/nix-of-time
+# No `concurrency`: a cancelled run also sends an email.
 on:
   push:
-  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 8 * * *" # UTC: 03:17 in winter, 04:17 in summer
+  workflow_dispatch:
 
-# A newer push to the same branch cancels the run still going for an older
-# one. Runs take 30-50 min, and a burst of pushes used to queue 8 at once.
-concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+permissions:
+  contents: read
+  actions: read
 
 jobs:
-  check:
+  # A failed commit counts as seen too: one email for each problem, not one
+  # each night.
+  seen:
+    if: github.event_name == 'schedule'
     runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      runs: ${{ steps.runs.outputs.runs }}
+    steps:
+      - id: runs
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          runs=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/check.yml/runs?head_sha=$GITHUB_SHA&per_page=100" \
+            --jq '[.workflow_runs[] | select(.event != "push" and .status == "completed" and .conclusion != "cancelled")] | length')
+          echo "full runs of $GITHUB_SHA so far: $runs"
+          echo "runs=$runs" >> "$GITHUB_OUTPUT"
+
+  check:
+    needs: seen
+    # `seen` is skipped on a push and by hand: then this runs always.
+    if: ${{ !cancelled() && (github.event_name != 'schedule' || needs.seen.outputs.runs == '0') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
 
-      # Private flake inputs are pulled via git+ssh, one deploy key per repo.
-      # For each private input add a line below AND set up its key:
-      #   1. Generate — the -C comment MUST be the repo URL; webfactory/ssh-agent
-      #      routes each key to its repo by this marker (a generic comment like
-      #      "github-actions" silently breaks multi-key fetches):
-      #        ssh-keygen -t ed25519 -a 100 -f <name>_deploy \
-      #          -C "git@github.com:ericsharma/<repo>.git"
-      #   2. gh repo deploy-key add <name>_deploy.pub -R ericsharma/<repo> \
-      #        --title "github-actions: nix-of-time check workflow"   # read-only
-      #   3. gh secret set <NAME>_DEPLOY_KEY -R ericsharma/nix-of-time < <name>_deploy
-      # Miss any of these and CI fails to fetch that input (see p2poker, 2026-06).
+      - name: Every private flake input has a key
+        run: scripts/check-ci-keys.sh
+
+      # Private flake inputs are pulled via git+ssh, one read-only deploy key per
+      # repo. The comment of each key MUST be the repo URL: webfactory/ssh-agent
+      # finds the repo of a key by it. scripts/check-ci-keys.sh compares this
+      # list with flake.lock, and prints the steps for a repo that is missing.
+      # key: PiroueSync -> PIROUSYNC_DEPLOY_KEY
+      # key: p2poker -> P2POKER_DEPLOY_KEY
+      # key: Belle-Watson-Studios -> BELLE_WATSON_DEPLOY_KEY
+      # key: eternatv -> ETERNATV_DEPLOY_KEY
+      # key: options-ledger -> OPTIONS_LEDGER_DEPLOY_KEY
+      # key: ericsharma.xyz -> ERICSHARMA_XYZ_DEPLOY_KEY
+      # key: polygon-dynamics -> POLYGON_DYNAMICS_DEPLOY_KEY
+      # key: daybook -> DAYBOOK_DEPLOY_KEY
       - name: Set up SSH keys for private flake inputs
         uses: webfactory/ssh-agent@v0.9.0
         with:
@@ -53,6 +85,7 @@ jobs:
       # and tried FlakeHub Cache by default ("Unable to authenticate to
       # FlakeHub"), so every run rebuilt from cache.nixos.org alone.
       - uses: DeterminateSystems/magic-nix-cache-action@v15
+        if: github.event_name != 'push'
         with:
           use-flakehub: false
           use-gha-cache: true
@@ -60,9 +93,14 @@ jobs:
       - name: Check formatting (nixfmt-rfc-style)
         run: nix fmt -- --check .
 
-      # `checks.x86_64-linux` in flake.nix is the toplevel of every NixOS host,
-      # so this evaluates and builds all five in one Nix run (parallel, shared
-      # dependencies built once). m1-mini (aarch64-darwin) cannot build on this
-      # Linux runner; flake check skips other systems.
-      - name: Check flake (evaluate and build every NixOS host)
+      # `checks.x86_64-linux` in flake.nix is the toplevel of every NixOS host.
+      # m1-mini (aarch64-darwin) cannot build on this Linux runner; flake check
+      # skips other systems.
+      - name: Every NixOS host evaluates
+        if: github.event_name == 'push'
+        run: nix flake check --no-build
+
+      # One Nix run for all hosts: parallel, shared dependencies built once.
+      - name: Every NixOS host builds
+        if: github.event_name != 'push'
         run: nix flake check -L

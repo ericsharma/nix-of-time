@@ -10,3 +10,9 @@ repos:
         entry: nixfmt
         language: system
         types: [nix]
+      - id: ci-keys
+        name: every private flake input has a key in CI
+        entry: scripts/check-ci-keys.sh
+        language: script
+        pass_filenames: false
+        files: ^(flake\.lock|\.github/workflows/check\.yml|scripts/check-ci-keys\.sh)$
