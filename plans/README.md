@@ -6,6 +6,7 @@ against commit `e59c897` (audit focus: simplify the repo; trigkey live check).
 Plans 011–012: 2026-12-16 against commit `fe95471` (focus: new features).
 Plan 015: 2026-12-22 against commit `81ca3b4` (from a study of etd and E.T.;
 its other plans are in the `plans/` folders of `etd` and `et-ios`).
+Plan 016: 2026-12-22 (the owner's idea, Board #31).
 Execute in the order below unless dependencies say otherwise. Each executor:
 read the plan fully before starting, honor its STOP conditions, and update
 your row when done.
@@ -29,6 +30,7 @@ your row when done.
 | 013 | [A monthly restore drill proves trigkey's backups restore, and alerts when they don't](013-restore-drill.md) | P1 | M | — | DONE 2026-12-18 (Board #11) |
 | 014 | [Daybook: a searchable daily timeline from Dawarich, Koito, Endurain, Immich and nam-shub, summarized by the local model](014-life-timeline.md) | P3 | L | — | IN PROGRESS: Phases 0–1 DONE 2026-12-18. Repo `ericsharma/daybook` (private), `~/daybook` on trigkey, DB `daybook` (43 MB, 66k events: 47,888 listens, 8,753 photos/videos, 1,086 visits, 836 route days, 542 highlights, 152 activities). Deviations: plain SQL + postgres.js (no Drizzle); one event per listen (sessions at read time); no PostGIS (points in jsonb). Phase 2 DONE 2026-12-18: day page (timeline, SVG route sketch with no map tiles, photo grid via thumbnail proxy), search, on-this-day, year heatmap; not reachable yet (dev only). Phase 4 DONE 2026-12-18 (0ac3a43, a287cfb): service on trigkey, daybook.local, daybook.ericsharma.xyz (SSO), hourly import, alert "Daybook import failing", docs/services/daybook.md. Left: Phase 3 (nightly summaries from m1-mini) |
 | 015 | [The Board, the Logbook and etd's keys are in the nightly backup](015-etd-state-backup.md) | P1 | S | owner's yes for the deploy | DONE (864346c, deployed 2026-12-22; test restore OK) |
+| 016 | [A test lab on Incus: throwaway machines and networks for etd and E.T.](016-etd-test-lab.md) | P2 | L | owner's yes | TODO (sketch; phases L1–L6) |
 
 Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJECTED (with one-line rationale)
 
@@ -54,7 +56,7 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJE
 ## Done outside a plan (2026-12-18)
 
 - **ClickHouse system logs off** (`optional/rybbit.nix`): 20.7 GB and ~10% idle CPU gone; 1.9 MiB of analytics kept.
-- **docker-services LXC retired:** Cobalt removed; City-Gifs, Koito, Endurain, Karakeep, Dawarich, Rybbit moved to Podman on trigkey (data stays in `/srv/docker-services/`). The LXC is stopped, not deleted; delete it and `optional/incus.nix` after the owner says yes (Board #18). Plan 003's isolation now lives in `optional/karakeep.nix` for the one stack that fetches arbitrary URLs.
+- **docker-services LXC retired:** Cobalt removed; City-Gifs, Koito, Endurain, Karakeep, Dawarich, Rybbit moved to Podman on trigkey (data stays in `/srv/docker-services/`). The LXC is stopped, not deleted; delete it after the owner says yes (Board #31). Incus and `optional/incus.nix` stay, for the test lab (owner, 2026-12-22; plan 016). Plan 003's isolation now lives in `optional/karakeep.nix` for the one stack that fetches arbitrary URLs.
 
 ## Findings considered and rejected
 
