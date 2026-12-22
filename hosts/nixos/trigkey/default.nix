@@ -26,6 +26,7 @@
     ../optional/hermes-agent.nix # Nous Research Hermes Agent
     ../optional/homeassistant.nix # Home Assistant
     ../optional/incus.nix # Incus, its bridge, and the LXC forward isolation
+    ../optional/incus-lab.nix # test lab for etd and E.T.: own Incus project, bridge and limits
     ../optional/iroh-cam.nix # ESP32-CAM viewer over iroh (cam.local)
     ../optional/jellyfin.nix # Jellyfin with Garage-backed libraries
     ../optional/kavita-epub-fix.nix # timer that repairs EPUBs for Kavita

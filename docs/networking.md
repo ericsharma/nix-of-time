@@ -56,7 +56,7 @@ Each module opens what it needs, and nothing more.
 | 9100, 9101 | node exporter, cAdvisor | LAN |
 | 2049 | NFS (Kavita books) | gmktec only |
 | 5432, 6379 | Pangolin PostgreSQL and Valkey | `wg-pangolin` only |
-| 53 TCP/UDP, UDP 67 | Incus dnsmasq (DNS, DHCP) | `incusbr0` only |
+| 53 TCP/UDP, UDP 67 | Incus dnsmasq (DNS, DHCP) | `incusbr0` and `labbr0` only |
 
 Loopback only, no rule: Prometheus (9090), garage-webui (3909).
 
@@ -124,6 +124,7 @@ HTTPS is off, because every client would need portless's CA installed. Flip `ser
 
 - Both hosts use DHCP on `enp1s0`. Reserve the `inventory.nix` addresses by MAC in the router.
 - `incusbr0` belongs to Incus, which now only holds the stopped docker-services LXC.
+- `labbr0` (`10.0.101.0/24`) is the test lab: its machines reach each other and the internet, not the LAN or trigkey's ports. See `hosts/nixos/optional/incus-lab.nix`.
 - `proton-br` on gmktec (`192.168.15.0/24`) is the bridge to the `proton` namespace. Only SABnzbd runs there, and its traffic leaves through Proton. See [Proton VPN](services/proton-vpn.md).
 - Each Podman stack has its own network; Podman's DNS resolves container names on it. See [Architecture](architecture.md#when-to-use-which).
 
