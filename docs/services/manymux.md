@@ -6,12 +6,14 @@
 
 A restart ends every session on that machine. The commands below save the sessions and start them again. A Claude session continues its conversation; its current turn stops. Do it when no agent works there.
 
+Keep `--host`: a checkpoint file can hold sessions of other machines, also old ones. Without it, the restore starts those too.
+
 Do not run `mm restart` or `mm stop` by hand on Linux: a clean stop is no failure, so systemd does not start the node again.
 
 Linux, as its own unit, because a shell inside `mm` ends with the node:
 
 ```sh
-systemd-run --user --collect -E PATH -E MM_SSH --unit=mm-restart sh -c 'mm checkpoint save && systemctl --user restart manymux && mm checkpoint restore'
+systemd-run --user --collect -E PATH -E MM_SSH --unit=mm-restart sh -c 'mm checkpoint save && systemctl --user restart manymux && mm checkpoint restore --host "$(hostname)"'
 ```
 
 `systemctl restart` returns when the service's own node listens (etd commit `5132297` or newer). With an older etd, a restore could start a second node.
@@ -19,7 +21,7 @@ systemd-run --user --collect -E PATH -E MM_SSH --unit=mm-restart sh -c 'mm check
 m1-mini (launchd starts the node again; `etd node-ready` waits for it):
 
 ```sh
-nohup sh -c 'mm checkpoint save && mm stop --force && until etd node-ready "$(launchctl print gui/$(id -u)/org.nixos.manymux | sed -n "s/^[[:space:]]*pid = //p")"; do sleep 1; done && mm checkpoint restore' > /tmp/mm-restart.log 2>&1 &
+nohup sh -c 'mm checkpoint save && mm stop --force && until etd node-ready "$(launchctl print gui/$(id -u)/org.nixos.manymux | sed -n "s/^[[:space:]]*pid = //p")"; do sleep 1; done && mm checkpoint restore --host "$(hostname)"' > /tmp/mm-restart.log 2>&1 &
 ```
 
 ## "something is already listening"
