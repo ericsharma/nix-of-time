@@ -98,7 +98,7 @@ on the Pangolin nodes.
 | L3 | A build from a checkout in place of a release (`lab up --etd <path>`), and an upgrade from the last release | an unreleased etd runs in the lab | S | proposed |
 | L4 | The other network scenarios, with routers and the lab's own relay | `etd status` in each scenario shows direct or relay as expected | M | proposed |
 | L5 | NixOS, Arch, Alpine and the Ubuntu desktop | each row of the machine table has a result | S | proposed |
-| L6 | After L2: a clean macOS VM on mac-mini gets E.T. for Mac from the public release and joins the L2 network (details: "L6" below) | every check in "L6" passes with no terminal command on the Mac (except `install.sh` in its own column) | M | BLOCKED: tested 2026-12-22, not passed; waits for a release with the fix for #104 (Board #95) |
+| L6 | After L2: a clean macOS VM on mac-mini gets E.T. for Mac from the public release and joins the L2 network (details: "L6" below) | every check in "L6" passes with no terminal command on the Mac (except `install.sh` in its own column) | M | BLOCKED: release `mac-202612230101` passes on a clean Mac (2026-12-22); only the `install.sh` column fails, waits for #96 (Board #95) |
 
 Order: L1, L2, L6 (the owner's order). L3 to L5 later, if wanted.
 
@@ -120,8 +120,8 @@ Join with a link from `etd invite --machine` on an L2 machine.
 ### Results, 2026-12-22 (macOS 26.6.2 guest, release `mac-202612221422`)
 
 **Not passed with this release: on a clean Mac the app often cannot start etd
-(Board #104).** After a restart of the Mac the rest works. Fixed in et-ios, not
-released: see "The fix for #104".
+(Board #104).** After a restart of the Mac the rest works. Fixed in
+`mac-202612230101`: see "Results with the fixed release".
 
 | Check | zsh account | bash account, no `~/.bash_profile` | `install.sh` run after the app |
 |---|---|---|---|
@@ -161,8 +161,24 @@ from Downloads to Applications. Registering the login item again did not help;
 restarting that service or the Mac did. E.T. now has a second login item with
 etd's full path and switches to it.
 
-**To pass:** publish a release with the fix, then `full.sh` with it on a few fresh
-Macs. #96 for the last column.
+### Results with the fixed release, 2026-12-22 (`mac-202612230101`, from GitHub in Safari)
+
+| Check | zsh account | bash account, no `~/.bash_profile` |
+|---|---|---|
+| etd starts at the first open | pass (2 of 2, none had the fault) | pass (3 of 3; 2 had the fault, E.T. repaired it) |
+| `etd members` on the L2 machine lists the Mac | pass | pass, also on a repaired Mac |
+| A session opens on the Mac itself, from the app | pass | pass, also on a repaired Mac |
+| `mm attach` from an L2 machine (a2 and a3's nodes stopped) | pass | pass, also on a repaired Mac |
+| Exactly one etd after a restart | pass | pass, also on a repaired Mac |
+
+A sixth run did not count: the script missed Safari's Allow button (fixed).
+On the repaired Mac the first typed line did not reach the first session; the
+next session took it. Seen once in 4 joins, cause not known.
+
+New fault: a new session with the name of one that just ended shows the old
+screen until you click another session and back.
+
+Not tested: an update from an older E.T., and the `install.sh` column (#96).
 
 ### How to run it
 
@@ -172,9 +188,10 @@ VM at a time (6 GB of mac-mini's 16 GB).
 
 ```sh
 bash full.sh t1 tbash 555 202612221422 none  # fresh Mac, release from Safari, first open
-bash fresh.sh t1 tbash 555 <zip on mac-mini>  # the same with a build that is not published
-bash batch.sh t <zip on mac-mini>            # four fresh Macs in a row, results in fresh-t1.log to t4
+bash fresh.sh t1 tbash 555 <zip>              # the same; <zip>: a path on mac-mini (not published) or https://…
+bash batch.sh t <zip>                        # four fresh Macs in a row, results in fresh-t1.log to t4
 bash boot.sh t1 tbash                        # start a stopped VM, log in, wait for etd
+bash joincheck.sh t1 tbash                   # join a1, session from the app, attach from a1
 bash reboot.sh t1 tbash                      # restart, log in, wait for etd
 VM=et-t1 bash g.sh tbash 'etd status'        # a command in the VM
 bash s.sh t1 move 814 450 click 1 pause 2    # click, then the screen is in lab-t1.jpg
