@@ -7,8 +7,13 @@
 # environment.systemPackages, not home.packages: a non-interactive ssh here
 # has /run/current-system/sw/bin in PATH but not the per-user profile.
 #
-# A darwin-rebuild that changes the agent (a manymux bump) reloads it, and a
-# node restart ends every session. Before a bump, run `mm checkpoint save`.
+# A darwin-rebuild that changes the agent (a manymux bump) reloads the agent
+# but does NOT stop a node that is already running: the new `mm daemon` exits
+# with "something is already listening" and launchd retries every 10 s (seen
+# 2026-12-22: the node had run the Oct 31 build since boot). Stop the old node
+# by its pid (`pgrep -fl 'mm --socket'`); launchd then starts the new one. A
+# node restart ends every session: `mm checkpoint save` first, `mm checkpoint
+# restore` after.
 #
 # NOT backed up — sessions live in memory; the config is empty on this host.
 let
