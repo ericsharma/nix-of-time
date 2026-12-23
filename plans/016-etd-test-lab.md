@@ -98,7 +98,7 @@ on the Pangolin nodes.
 | L3 | A build from a checkout in place of a release (`lab up --etd <path>`), and an upgrade from the last release | an unreleased etd runs in the lab | S | proposed |
 | L4 | The other network scenarios, with routers and the lab's own relay | `etd status` in each scenario shows direct or relay as expected | M | proposed |
 | L5 | NixOS, Arch, Alpine and the Ubuntu desktop | each row of the machine table has a result | S | proposed |
-| L6 | After L2: a clean macOS VM on mac-mini gets E.T. for Mac from the public release and joins the L2 network (details: "L6" below) | every check in "L6" passes with no terminal command on the Mac (except `install.sh` in its own column) | M | BLOCKED: release `mac-202612230101` passes on a clean Mac (2026-12-22); the `install.sh` column passes with a test build, waits for an etd release with the fix for #96 (Board #95) |
+| L6 | After L2: a clean macOS VM on mac-mini gets E.T. for Mac from the public release and joins the L2 network (details: "L6" below) | every check in "L6" passes with no terminal command on the Mac (except `install.sh` in its own column) | M | DONE 2026-12-22 (Board #95): E.T. `mac-202612230101` with etd 0.0.39 |
 
 Order: L1, L2, L6 (the owner's order). L3 to L5 later, if wanted.
 
@@ -111,7 +111,7 @@ took three terminal commands to fix. Two causes:
 | Cause | State on 2026-12-22 |
 |---|---|
 | The account's login shell is bash with no `~/.bash_profile`, so `~/.local/bin` was not on the PATH and etd did not find `mm` | Fixed in etd 0.0.35 (`57d71a9`). In E.T. for Mac since `mac-202612221422`. Works on a clean Mac (2026-12-22) |
-| `install.sh` was run too, so the app's etd and a second etd service ran at once; the second failed and restarted about every 10 s | Fixed in etd `main` (Board #96), not in a release yet |
+| `install.sh` was run too, so the app's etd and a second etd service ran at once; the second failed and restarted about every 10 s | Fixed in etd 0.0.39 (`902b0ae`, Board #96) |
 
 **The test:** start from a clean copy of the VM each time. Download the release
 zip from GitHub in Safari, as a new user does. Click only what the app asks for.
@@ -193,8 +193,19 @@ The build was copied over the one from `install.sh`, which then runs the same
 `etd install`. That E.T.'s second login item (`….etd.path`) counts too is checked
 by the unit test only.
 
-**To pass:** an etd release with the fix, then the public `install.sh` on a clean
-Mac with E.T.
+### L6 passed, 2026-12-22 (E.T. `mac-202612230101`, then the public `install.sh` with etd 0.0.39)
+
+One bash and one zsh Mac, both of them with the fault of #104, so E.T. used its
+second login item. On both: `install.sh` says that E.T. runs etd and adds no
+service; join, a session from the app and `mm attach` from a1 pass; exactly one
+etd, also after a restart.
+
+Fixed later that night in et-ios `main`, tested on clean Macs, not in a release yet:
+
+| Board | Commit | Result |
+|---|---|---|
+| #110 | `97d12c6` | a session with the name of one that just ended shows at once (after `exit`, `exit 1`, and from `mm new`) |
+| #105 | `f4fad5a`, `572c3e0` | after a join all machines connect in about 2 s with no red error; a machine that is off keeps its error while the app asks again |
 
 ### How to run it
 
