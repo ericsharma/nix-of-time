@@ -54,13 +54,20 @@ let
     fi
   '';
 
-  # Copy new .fit files from Endurain into dreeve's watch folder. Both live on
-  # this host, so this is a local copy. -n never clobbers, and dreeve silently
-  # skips activities it has already imported, so re-runs are harmless.
+  # Copy new .fit files from Endurain into dreeve's watch folder, each one time.
+  # Dreeve empties the folder after every import, so the folder cannot show what
+  # was already sent: without $STATE every run sent all files again, and dreeve
+  # parsed them all (68 s for 165 files, every 15 min).
+  #
+  # $STATE is in /srv/strava so that a restore brings it back with strava.db.
+  # Delete it to send everything again, e.g. after a dreeve update that supports
+  # more FIT sports. Dreeve skips the activities it already has.
   dreeve-sync = pkgs.writeShellScript "dreeve-sync" ''
     set -euo pipefail
     SRC=/srv/docker-services/endurain/data/activity_files/processed
     DST=/srv/strava/watch
+    STATE=/srv/strava/endurain-synced
+    TMP=/srv/strava/.dreeve-sync.tmp
     if [ ! -d "$SRC" ]; then
       echo "endurain activity_files not present at $SRC — nothing to sync"
       exit 0
@@ -68,11 +75,16 @@ let
     # Prefix with endurain- so the names can't collide with anything else
     # dropped into the watch folder by hand.
     count=0
+    touch "$STATE"
     for f in "$SRC"/*.fit; do
       [ -e "$f" ] || continue
-      target="$DST/endurain-$(basename "$f")"
-      if [ ! -e "$target" ]; then
-        cp -n "$f" "$target"
+      # Name, size and mtime: a file that changes is sent again.
+      key=$(stat -c '%n %s %Y' "$f")
+      if ! grep -qxF -- "$key" "$STATE"; then
+        # Rename into place, so dreeve never imports a half-written file.
+        cp "$f" "$TMP"
+        mv "$TMP" "$DST/endurain-$(basename "$f")"
+        echo "$key" >> "$STATE"
         count=$((count + 1))
       fi
     done
