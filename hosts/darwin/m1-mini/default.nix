@@ -45,6 +45,14 @@
   system.primaryUser = lib.mkForce "ericsharma";
   users.users.ericsharma.home = "/Users/ericsharma";
 
+  # Same reasoning as trigkey and gmktec: single-user homelab box, so
+  # passwordless sudo lets agents run `sudo darwin-rebuild switch` themselves.
+  # nix-darwin writes this to /etc/sudoers.d/10-nix-darwin-extra-config, which
+  # macOS includes after the %admin rule, so it wins.
+  security.sudo.extraConfig = ''
+    ericsharma ALL=(ALL) NOPASSWD: ALL
+  '';
+
   # No ssh key for trigkey any more (removed 2026-10-22): trigkey and the
   # E.T. app reach this machine through the etd network (./../optional/etd.nix),
   # and this machine deploys itself (darwin-rebuild here).

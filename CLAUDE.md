@@ -20,7 +20,7 @@ addresses: `deployTargets` in `inventory.nix`. m1-mini deploys itself:
 
 - `trigkey` and `gmktec` are separate `nixosConfigurations`. Editing one changes nothing elsewhere until you deploy it.
 - `git add` new files before building. The flake ignores untracked files.
-- Sudo is passwordless for `eric` on trigkey and gmktec, so `deploy`, `systemctl` and `journalctl` run non-interactively.
+- Sudo is passwordless for `eric` on trigkey and gmktec, and for `ericsharma` on m1-mini, so `deploy`, `darwin-rebuild switch`, `systemctl` and `journalctl` run non-interactively.
 
 ## Where a service goes
 
