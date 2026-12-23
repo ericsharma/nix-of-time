@@ -1,5 +1,5 @@
 # The main Prometheus: 90 days of node, cAdvisor and blackbox data for every
-# host in inventory.nix, plus the Pangolin nodes. Air quality is not here; it
+# host in inventory.nix, plus the Pangolin nodes and m1-mini. Air quality is not here; it
 # has its own 100y instance in airgradient.nix.
 {
   config,
@@ -41,6 +41,15 @@ let
         racknerd-pangolin = "10.100.0.11";
         racknerd = "10.100.0.12";
       };
+
+  # m1-mini, over the LAN. Not in inventory.hosts for the same reasons: no
+  # cAdvisor, no portless names. Exporter: hosts/darwin/m1-mini/node-exporter.nix.
+  darwinNodeTargets = [
+    {
+      targets = [ "192.168.0.5:9100" ];
+      labels.instance = "m1-mini";
+    }
+  ];
 
   # ── Portless probes ───────────────────────────────────────────────────────
   # One entry per `<alias>.local` name published anywhere in the fleet, flattened
@@ -140,7 +149,7 @@ in
       {
         job_name = "node";
         scrape_interval = "15s";
-        static_configs = mkTargets 9100 ++ pangolinNodeTargets;
+        static_configs = mkTargets 9100 ++ pangolinNodeTargets ++ darwinNodeTargets;
       }
       {
         job_name = "cadvisor";

@@ -1,13 +1,13 @@
 # Monitoring
 
-Prometheus and Grafana run on trigkey and scrape every host listed in `inventory.nix`. Modules, in `hosts/nixos/optional/monitoring/`: `prometheus.nix` (scrape targets, portless probes), `airgradient.nix` (sensor exporter, 100y instance), `grafana.nix` (datasources, dashboards), `alerts.nix` (alert rules, contact points).
+Prometheus and Grafana run on trigkey and scrape every host listed in `inventory.nix`, plus the Pangolin nodes and m1-mini (node exporter only). Modules, in `hosts/nixos/optional/monitoring/`: `prometheus.nix` (scrape targets, portless probes), `airgradient.nix` (sensor exporter, 100y instance), `grafana.nix` (datasources, dashboards), `alerts.nix` (alert rules, contact points).
 
 | Service | URL | Notes |
 |---------|-----|-------|
 | Grafana | `http://trigkey:3000` | Admin password in sops, `grafana/env` |
 | Prometheus | `http://127.0.0.1:9090` | Machine metrics, 90d, loopback |
 | Prometheus (air quality) | `http://127.0.0.1:9091` | AirGradient only, 100y, loopback |
-| node exporter | `http://<host>:9100` | From `optional/monitoring/exporters.nix`; LAN only |
+| node exporter | `http://<host>:9100` | From `optional/monitoring/exporters.nix` (m1-mini: `hosts/darwin/m1-mini/node-exporter.nix`); LAN only |
 | cAdvisor | `http://<host>:9101` | Same module |
 
 Run the commands on this page on trigkey.
