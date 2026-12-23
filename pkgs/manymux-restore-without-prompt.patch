@@ -1,0 +1,255 @@
+diff --git a/README.md b/README.md
+index 929f477..5eb108a 100644
+--- a/README.md
++++ b/README.md
+@@ -452,7 +452,8 @@ mm checkpoint restore         # start them again; --dry-run to look first
+ What is recorded is the directory each session was working in and the command
+ running in it. A program that knows how to pick up where it left off is asked
+ to: `claude` and `pi` both come back with `--continue`, resuming the
+-conversation that was open rather than starting a new one. Anything else is run
++conversation that was open rather than starting a new one (`claude` without the
++prompt it was started with, which that conversation has already). Anything else is run
+ again as it was, and a session sitting at a prompt comes back as a login shell
+ in the same directory. The file is plain TOML and is meant to be edited before
+ you restore it.
+diff --git a/src/client/checkpoint/mod.rs b/src/client/checkpoint/mod.rs
+index c553f81..36e0077 100644
+--- a/src/client/checkpoint/mod.rs
++++ b/src/client/checkpoint/mod.rs
+@@ -73,6 +73,20 @@ pub struct Resumable {
+     /// rather than guessed at from the shape, since the same position takes an
+     /// opening prompt.
+     pub subcommands: &'static [&'static str],
++    /// The flags that take a value, which is what tells an opening prompt from
++    /// one. `None` for a program whose flags are not known here: its words are
++    /// all kept.
++    pub values: Option<Values>,
++}
++
++/// The flags of a program that take the words after them.
++pub struct Values {
++    /// Those that take one word.
++    pub one: &'static [&'static str],
++    /// Those that take every word up to the next flag.
++    pub many: &'static [&'static str],
++    /// Those that make it answer once and exit. Such a run needs its prompt.
++    pub once: &'static [&'static str],
+ }
+ 
+ /// The programs worth knowing about, and how to continue them.
+@@ -100,11 +114,78 @@ const RESUMED: &[Resumable] = &[
+             "config",
+             "doctor",
+             "update",
++            "upgrade",
+             "install",
+             "migrate-installer",
+             "setup-token",
+             "plugin",
++            "plugins",
++            "agents",
++            "attach",
++            "auth",
++            "logs",
+         ],
++        // `claude --help` of 2.1.356, and the flags it leaves out.
++        values: Some(Values {
++            one: &[
++                "--agent",
++                "--agents",
++                "--append-system-prompt",
++                "--append-system-prompt-file",
++                "--autocompact",
++                "--cloud",
++                "--debug",
++                "-d",
++                "--debug-file",
++                "--effort",
++                "--environment",
++                "--fallback-model",
++                "--from-pr",
++                "--input-format",
++                "--json-schema",
++                "--max-budget-usd",
++                "--max-thinking-tokens",
++                "--max-turns",
++                "--model",
++                "--name",
++                "-n",
++                "--output-format",
++                "--permission-mode",
++                "--permission-prompt-tool",
++                "--permission-prompts",
++                "--plugin-dir",
++                "--plugin-url",
++                "--prefill",
++                "--prompt-suggestions",
++                "--remote-control",
++                "--remote-control-session-name-prefix",
++                "--resume",
++                "-r",
++                "--session-id",
++                "--setting-sources",
++                "--settings",
++                "--system-prompt",
++                "--system-prompt-file",
++                "--system-prompt-snapshot",
++                "--teleport",
++                "--worktree",
++                "-w",
++            ],
++            many: &[
++                "--add-dir",
++                "--allowedTools",
++                "--allowed-tools",
++                "--betas",
++                "--channels",
++                "--dangerously-load-development-channels",
++                "--disallowedTools",
++                "--disallowed-tools",
++                "--file",
++                "--mcp-config",
++                "--tools",
++            ],
++            once: &["-p", "--print"],
++        }),
+     },
+     Resumable {
+         program: "pi",
+@@ -128,6 +209,7 @@ const RESUMED: &[Resumable] = &[
+             "config",
+             "auth",
+         ],
++        values: None,
+     },
+ ];
+ 
+@@ -255,6 +337,9 @@ pub fn resumed(foreground: &[String]) -> Vec<String> {
+     if let Some(resumable) = resumable(&argv)
+         && !a_subcommand(resumable, &argv)
+     {
++        if let Some(values) = &resumable.values {
++            argv = without_prompt(values, argv);
++        }
+         match resuming(resumable, &argv) {
+             Resuming::Named => {}
+             Resuming::Fresh => argv.push(resumable.flag.to_string()),
+@@ -327,6 +412,42 @@ fn resuming(resumable: &Resumable, argv: &[String]) -> Resuming {
+     chooser.map_or(Resuming::Fresh, Resuming::Chosen)
+ }
+ 
++/// An argv without its opening prompt.
++///
++/// The conversation being resumed has the prompt in it already. Given again
++/// beside `--continue` it is a new message, so an agent starts over on work
++/// that may have been done for days. A word is the prompt when no flag before
++/// it takes it; a flag not in [`Values`] is read as one that takes nothing.
++fn without_prompt(values: &Values, argv: Vec<String>) -> Vec<String> {
++    // A wrapper nothing could read through has to stay one: the caller refuses
++    // it for the marker, which is in a word that would go here.
++    if still_wrapped(&argv) || argv.iter().any(|arg| values.once.contains(&arg.as_str())) {
++        return argv;
++    }
++    let mut kept = Vec::with_capacity(argv.len());
++    // How many of the next words belong to the flag before them.
++    let mut taken = 0;
++    for (at, arg) in argv.into_iter().enumerate() {
++        if at == 0 {
++            kept.push(arg);
++        } else if arg == "--" {
++            // Only a prompt can follow.
++            break;
++        } else if arg.starts_with('-') && arg.len() > 1 {
++            taken = if values.many.contains(&arg.as_str()) {
++                usize::MAX
++            } else {
++                usize::from(values.one.contains(&arg.as_str()))
++            };
++            kept.push(arg);
++        } else if taken > 0 {
++            taken -= 1;
++            kept.push(arg);
++        }
++    }
++    kept
++}
++
+ /// Whether this run is one of the program's subcommands rather than a
+ /// conversation: `claude mcp serve`, `pi install …`. Such a run has nothing to
+ /// continue, and the flag added to one is rejected rather than ignored, so the
+@@ -881,7 +1002,7 @@ mod tests {
+     fn an_opening_prompt_is_not_a_subcommand() {
+         assert_eq!(
+             resumed(&argv(&["claude", "review the PR"])),
+-            argv(&["claude", "review the PR", "--continue"])
++            argv(&["claude", "--continue"])
+         );
+         assert_eq!(
+             resumed(&argv(&["pi", "fix the parser"])),
+@@ -890,8 +1011,64 @@ mod tests {
+         // And a word that is a subcommand of the *other* program is not one
+         // of this program's.
+         assert_eq!(
+-            resumed(&argv(&["claude", "auth"])),
+-            argv(&["claude", "auth", "--continue"])
++            resumed(&argv(&["pi", "mcp"])),
++            argv(&["pi", "mcp", "--continue"])
++        );
++    }
++
++    /// The conversation has its opening prompt already. Given again beside
++    /// `--continue` it is a new message, and an agent does finished work again.
++    #[test]
++    fn a_resumed_claude_is_not_given_its_opening_prompt_again() {
++        let prompt = "You work on Board task #53: fix it\n\nThen `etd task done 53`.";
++        let continued = argv(&["claude", "--continue"]);
++        assert_eq!(resumed(&argv(&["claude", prompt])), continued);
++        // One that an older build restored has both.
++        assert_eq!(resumed(&argv(&["claude", prompt, "--continue"])), continued);
++        assert_eq!(resumed(&argv(&["claude", "--", prompt])), continued);
++
++        // The words that belong to a flag stay.
++        assert_eq!(
++            resumed(&argv(&[
++                "claude",
++                "--model",
++                "opus",
++                "--dangerously-skip-permissions",
++                prompt,
++                "--append-system-prompt",
++                "Be brief.",
++                "--allowedTools",
++                "Bash(git *)",
++                "Edit",
++            ])),
++            argv(&[
++                "claude",
++                "--model",
++                "opus",
++                "--dangerously-skip-permissions",
++                "--append-system-prompt",
++                "Be brief.",
++                "--allowedTools",
++                "Bash(git *)",
++                "Edit",
++                "--continue",
++            ])
++        );
++        assert_eq!(
++            resumed(&argv(&["claude", "--effort=high", prompt])),
++            argv(&["claude", "--effort=high", "--continue"])
++        );
++
++        // A conversation that was named is still the one resumed.
++        assert_eq!(
++            resumed(&argv(&["claude", "--resume", "7f3a-9c21", prompt])),
++            argv(&["claude", "--resume", "7f3a-9c21"])
++        );
++
++        // `-p` answers once and has nothing to do without its prompt.
++        assert_eq!(
++            resumed(&argv(&["claude", "-p", prompt])),
++            argv(&["claude", "-p", prompt, "--continue"])
+         );
+     }
+ 

@@ -11,7 +11,7 @@
 #
 # A bump changes trigkey, gmktec and m1-mini, and et-link in the etd repo must
 # move to the same commit. A new binary only takes effect after a node restart,
-# which ends every session: restart by hand with `mm update --keep-sessions`.
+# which ends every session: docs/services/manymux.md.
 rustPlatform.buildRustPackage {
   pname = "manymux";
   version = (lib.importTOML "${src}/Cargo.toml").package.version;
@@ -22,7 +22,15 @@ rustPlatform.buildRustPackage {
   # drops what a patched peer marked: the loop is gone once every machine in
   # the network runs a build with this (or the upstream fix). Drop the patch
   # when the `manymux` input moves to a release that has it.
-  patches = [ ./manymux-relayed-events.patch ];
+  #
+  # Not upstream either (Board #114). `mm checkpoint restore` ran `claude
+  # '<first prompt>' --continue`, so each restored agent got its first prompt
+  # as a new message and did finished work again. Now a checkpoint leaves the
+  # prompt out. `mm checkpoint save` decides this, so no node restart is needed.
+  patches = [
+    ./manymux-relayed-events.patch
+    ./manymux-restore-without-prompt.patch
+  ];
   cargoLock.lockFile = "${src}/Cargo.lock";
   # build.rs reads the commit from git, which the Nix sandbox does not have.
   env.MM_COMMIT = builtins.substring 0 8 src.rev;
