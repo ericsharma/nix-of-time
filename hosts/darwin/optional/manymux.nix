@@ -8,12 +8,11 @@
 # has /run/current-system/sw/bin in PATH but not the per-user profile.
 #
 # A darwin-rebuild that changes the agent (a manymux bump) reloads the agent
-# but does NOT stop a node that is already running: the new `mm daemon` exits
-# with "something is already listening" and launchd retries every 10 s (seen
-# 2026-12-22: the node had run the Oct 31 build since boot). Stop the old node
-# by its pid (`pgrep -fl 'mm --socket'`); launchd then starts the new one. A
-# node restart ends every session: `mm checkpoint save` first, `mm checkpoint
-# restore` after.
+# but does NOT stop a node that is already running with sessions: the new `mm
+# daemon` exits with "something is already listening" and launchd retries every
+# 10 s (seen 2026-12-22: the node had run the Oct 31 build since boot). It takes
+# over when that node has no sessions left. To restart now:
+# docs/services/manymux.md.
 #
 # NOT backed up — sessions live in memory; the config is empty on this host.
 let
@@ -35,7 +34,13 @@ in
 
   launchd.user.agents.manymux.serviceConfig = {
     # --no-notify: headless; bells reach the phone through etd on trigkey.
+    # `mm stop` first ends a node that some `mm` command started while this one
+    # was down; without --force it leaves a node with sessions alone (Board
+    # #113, the same as ExecStartPre in etd's systemd unit).
     ProgramArguments = [
+      "/bin/sh"
+      "-c"
+      "\"$0\" stop; exec \"$0\" \"$@\""
       "${pkgs.manymux}/bin/mm"
       "daemon"
       "--no-notify"
