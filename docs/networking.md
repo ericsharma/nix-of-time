@@ -42,7 +42,7 @@ Every one is checked from outside: an hourly SSO check on the SSO-on routes and 
 
 Each module opens what it needs, and nothing more.
 
-**trigkey** uses scoped `extraInputRules` (or a per-interface rule) for every port. `allowedTCPPorts` would open a port on every interface, including `wg-pangolin` (the public Pangolin nodes) and `incusbr0` (the LXC).
+**trigkey** uses scoped `extraInputRules` (or a per-interface rule) for every port. `allowedTCPPorts` would open a port on every interface, including `wg-pangolin` (the public Pangolin nodes) and the Incus bridges (`incusbr0`, `labbr0`).
 
 | Port | Service | Admits |
 |------|---------|--------|
@@ -123,7 +123,7 @@ HTTPS is off, because every client would need portless's CA installed. Flip `ser
 ## Internal networking
 
 - Both hosts use DHCP on `enp1s0`. Reserve the `inventory.nix` addresses by MAC in the router.
-- `incusbr0` belongs to Incus, which now only holds the stopped docker-services LXC.
+- `incusbr0` (`10.0.100.0/24`) is Incus's default bridge. Nothing is on it since the docker-services LXC was deleted on 2026-12-23.
 - `labbr0` (`10.0.101.0/24`) is the test lab: its machines reach each other and the internet, not the LAN or trigkey's ports. See `hosts/nixos/optional/incus-lab.nix`.
 - `proton-br` on gmktec (`192.168.15.0/24`) is the bridge to the `proton` namespace. Only SABnzbd runs there, and its traffic leaves through Proton. See [Proton VPN](services/proton-vpn.md).
 - Each Podman stack has its own network; Podman's DNS resolves container names on it. See [Architecture](architecture.md#when-to-use-which).

@@ -14,11 +14,11 @@
 
   users.users.eric.extraGroups = [ "incus-admin" ];
 
-  # The LXC gets DHCP and DNS from Incus's dnsmasq on the bridge, and nothing
-  # else on this host. Not trustedInterfaces: that let the LXC, which runs
-  # internet-facing containers, reach every port on trigkey (Postgres,
-  # garage-webui). trigkey's own connections into the LXC (Newt,
-  # Prometheus, deploy docker-services) are outbound and need no rule.
+  # Instances on incusbr0 (none since the docker-services LXC was deleted on
+  # 2026-12-23; the test lab has its own bridge, incus-lab.nix) get DHCP and
+  # DNS from Incus's dnsmasq, and nothing else on this host. Not
+  # trustedInterfaces: that would let them reach every port on trigkey
+  # (Postgres, garage-webui).
   networking.firewall.interfaces.incusbr0 = {
     allowedUDPPorts = [
       53
@@ -27,7 +27,7 @@
     allowedTCPPorts = [ 53 ];
   };
 
-  # New connections from the LXC go to the internet only. With NAT it would
+  # New connections from an instance go to the internet only. With NAT it would
   # otherwise reach every LAN device as trigkey (gmktec admits the LAN to
   # SABnzbd, which has no login). Own table, not extraForwardRules: those
   # are ignored while networking.firewall.filterForward is off (the default),

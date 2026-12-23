@@ -17,7 +17,7 @@ sudo nixos-rebuild test --flake .#trigkey    # try it without changing the boot 
 ## Rules
 
 - **`git add` new `.nix` files before `deploy`.** The flake skips untracked modules without any error.
-- **trigkey imports all of `hosts/nixos/optional/`.** Never copy that import block to another host.
+- **trigkey lists its `hosts/nixos/optional/` imports by hand** in `hosts/nixos/trigkey/default.nix`. A new module does nothing until you add it there.
 - **Editing `optional/` can change gmktec too.** If gmktec imports the module, deploy both.
 - **Machine-agnostic services go in `optional/`**, even if only trigkey runs them. Hardware- or storage-bound ones (Immich, Garage, backup) go in `hosts/nixos/trigkey/`.
 - **Sudo is passwordless** for `eric`. Run `systemctl` and `journalctl` directly.

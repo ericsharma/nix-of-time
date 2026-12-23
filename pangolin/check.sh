@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Compares the Pangolin cluster with pangolin/blueprints/ and tests every
 # target. Run it on trigkey: it needs the sops key for the Integration API,
-# root ssh to a Pangolin node, the LXC bridge, and ssh to gmktec.
+# root ssh to a Pangolin node, and ssh to gmktec.
 #
 #   MISSING FILE  a route in Pangolin that has no blueprint file
 #   NO ROUTE      a blueprint file whose route is not in Pangolin

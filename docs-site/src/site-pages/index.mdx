@@ -30,8 +30,7 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
 <CardGrid>
   <Card title="trigkey" icon="laptop">
     The anchor. AMD, 32 GB, about 15 W at idle, `192.168.0.202`. Runs every
-    user-facing service across all three runtime tiers, and hosts the
-    `docker-services` LXC.
+    user-facing service across all three runtime tiers.
 
     [Host notes →](/fleet/trigkey/)
   </Card>
@@ -40,12 +39,6 @@ import { Card, CardGrid, LinkCard } from '@astrojs/starlight/components';
     LLM inference, and the restic backup target on a T7 external SSD.
 
     [Host notes →](/fleet/gmktec/)
-  </Card>
-  <Card title="docker-services" icon="seti:docker">
-    A NixOS LXC inside Incus at `10.0.100.10`, with nested Docker. It exists so
-    multi-container stacks get Docker's built-in DNS.
-
-    [Host notes →](/fleet/docker-services/)
   </Card>
 </CardGrid>
 
@@ -61,16 +54,16 @@ by preference.
     Immich · Vaultwarden · Garage · Home Assistant · Prometheus · Grafana ·
     Jellyfin · Icecast · EternaTV
   </Card>
-  <Card title="Podman" icon="puzzle">
-    One container, no sidecar database, no inter-container DNS.
+  <Card title="Single Podman container" icon="puzzle">
+    One container, no sidecar database.
 
-    Kavita · Memos · Multi-Scrobbler · PiroueSync · Dreeve
+    Kavita · Memos · Multi-Scrobbler · Dreeve · City-Gifs
   </Card>
-  <Card title="Docker in LXC" icon="setting">
-    A multi-container stack that needs name resolution between containers.
+  <Card title="Podman stack" icon="setting">
+    App, database and worker on one named Podman network, where they find each
+    other by container name.
 
-    Koito · Karakeep · Dawarich · Rybbit · Endurain · Cobalt · City-Gifs ·
-    cAdvisor
+    Koito · Karakeep · Dawarich · Rybbit · Endurain
   </Card>
 </CardGrid>
 
@@ -118,6 +111,6 @@ Read it before adding anything.
 tracked files. An untracked module is skipped in silence — the closure barely
 changes and the units never appear.
 
-**trigkey globs all of `hosts/nixos/optional/`.** Those modules carry no enable
-flags and several assume trigkey's hardware. Never copy that import block to
-another host; list imports one by one, as `gmktec` does.
+**Importing a module from `hosts/nixos/optional/` turns it on.** Those modules
+carry no enable flags. Each host lists its imports by hand; a new module does
+nothing until you add it to a host's list.

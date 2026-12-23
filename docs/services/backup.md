@@ -208,7 +208,7 @@ Not backed up, on purpose:
 |------|-----|
 | `/var/lib/private/ollama` | 13 GB of re-downloadable model weights |
 | `/var/lib/containers` | Podman image cache, rebuilt from pinned tags |
-| `/var/lib/incus` | The stopped docker-services LXC; its data lives in `/srv/docker-services` |
+| `/var/lib/incus` | Throwaway test lab machines (`optional/incus-lab.nix`) |
 | `/srv/jellyfin`, `/var/lib/radio*/…` | rclone views of Garage, already in the `garage` job (skipped by `--one-file-system`) |
 
 On gmktec, only `gmktec-state` is backed up. Media in `/data` and model caches are re-downloadable. See [gmktec](../fleet/gmktec.md#storage-rules).

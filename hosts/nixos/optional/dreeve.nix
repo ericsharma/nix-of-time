@@ -5,7 +5,7 @@
 # dropped into /srv/strava/watch and picked up by the daemon, which imports and
 # rebuilds the static frontend every few minutes.
 #
-# Endurain (docker-services LXC) is the source of truth for new activities — it
+# Endurain (optional/endurain.nix) is the source of truth for new activities — it
 # pulls them from Garmin Connect and keeps the original .fit files, which the
 # dreeve-sync timer below copies into the watch folder. Strava is no longer
 # used: its API went subscription-only on 2026-06-01.

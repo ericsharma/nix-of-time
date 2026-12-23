@@ -24,7 +24,7 @@ Check in order. Take the first match.
 2. **One container, no sidecar database** → Podman through `virtualisation.oci-containers`, in `hosts/nixos/optional/`.
 3. **App + database + worker (a stack)** → Podman containers on one named network, in `hosts/nixos/optional/<svc>.nix`. Podman's DNS (`dns_enabled` in `optional/podman.nix`) lets them find each other by container name. Exemplar: `optional/koito.nix` (network made in the first container's `preStart`, bounded `podman exec` waits instead of Docker health checks).
 
-The docker-services LXC that used to hold these stacks was retired on 2026-12-18: Podman already had container DNS. Podman differs from Docker in four ways that bit during the move: image names must be fully qualified (`docker.io/library/postgres:16`), a missing bind-mount source is an error (declare it in `systemd.tmpfiles.rules`), tmpfs takes `mode=` not `uid=`, and a non-root process can bind a port below 1024 only with `--sysctl=net.ipv4.ip_unprivileged_port_start=0`. A container that fetches URLs users supply gets its own subnet and a forward drop to private networks (`optional/karakeep.nix`).
+The docker-services LXC that used to hold these stacks was retired on 2026-12-18 and deleted on 2026-12-23: Podman already had container DNS. Podman differs from Docker in four ways that bit during the move: image names must be fully qualified (`docker.io/library/postgres:16`), a missing bind-mount source is an error (declare it in `systemd.tmpfiles.rules`), tmpfs takes `mode=` not `uid=`, and a non-root process can bind a port below 1024 only with `--sysctl=net.ipv4.ip_unprivileged_port_start=0`. A container that fetches URLs users supply gets its own subnet and a forward drop to private networks (`optional/karakeep.nix`).
 
 ## More
 

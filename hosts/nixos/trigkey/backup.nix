@@ -87,7 +87,7 @@ in
 
   services.restic.backups = {
 
-    # ── 1. Databases (01:30 trigkey, 01:40 LXC) ────────────────────────────────
+    # ── 1. Databases (01:30 trigkey, 01:40 containers) ─────────────────────────
     # Logical dumps, not file copies. A copied live Postgres data directory is
     # not guaranteed to restore; a dump is.
     #
@@ -359,7 +359,7 @@ in
   # ── Deliberately not backed up ───────────────────────────────────────────────
   #   /var/lib/private/ollama  13 GB of re-downloadable model weights
   #   /var/lib/containers      Podman image cache, rebuilt from pinned tags
-  #   /var/lib/incus           the stopped docker-services LXC; its data was in /srv/docker-services
+  #   /var/lib/incus           throwaway test lab machines (optional/incus-lab.nix)
   #   /srv/jellyfin            rclone view of the Garage `guitar` bucket
   #   /srv/komodo              leftovers of a removed service; in snapshots until 2027-05
 }

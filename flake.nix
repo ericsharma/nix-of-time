@@ -241,8 +241,6 @@
           home = ./home/trigkey;
         };
 
-        # The Incus LXC on trigkey that runs the Docker stacks.
-
         # GMKtec mini PC (Ryzen 7 5825U, 32 GB, 1 TB). Imports an explicit
         # subset of hosts/nixos/optional/ — see hosts/nixos/gmktec/default.nix.
         gmktec = mkNixos {

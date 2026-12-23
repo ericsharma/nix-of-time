@@ -348,7 +348,7 @@
           "refId": "A"
         }
       ],
-      "title": "Docker Services CPU (docker-services LXC)",
+      "title": "Container CPU (all hosts)",
       "type": "timeseries"
     },
     {
@@ -438,7 +438,7 @@
           "refId": "A"
         }
       ],
-      "title": "Docker Services Memory (docker-services LXC)",
+      "title": "Container Memory (all hosts)",
       "type": "timeseries"
     },
     {

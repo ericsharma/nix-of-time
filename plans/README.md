@@ -58,7 +58,7 @@ Status values: TODO | IN PROGRESS | DONE | BLOCKED (with one-line reason) | REJE
 2026-12-18:
 
 - **ClickHouse system logs off** (`optional/rybbit.nix`): 20.7 GB and ~10% idle CPU gone; 1.9 MiB of analytics kept.
-- **docker-services LXC retired:** Cobalt removed; City-Gifs, Koito, Endurain, Karakeep, Dawarich, Rybbit moved to Podman on trigkey (data stays in `/srv/docker-services/`). The LXC is stopped, not deleted; delete it after the owner says yes (Board #31). Incus and `optional/incus.nix` stay, for the test lab (owner, 2026-12-22; plan 016). Plan 003's isolation now lives in `optional/karakeep.nix` for the one stack that fetches arbitrary URLs.
+- **docker-services LXC retired:** Cobalt removed; City-Gifs, Koito, Endurain, Karakeep, Dawarich, Rybbit moved to Podman on trigkey (data stays in `/srv/docker-services/`). The LXC was deleted on 2026-12-23 with the owner's yes (Board #31), including the unused Keeper database in it. Incus and `optional/incus.nix` stay, for the test lab (owner, 2026-12-22; plan 016). Plan 003's isolation now lives in `optional/karakeep.nix` for the one stack that fetches arbitrary URLs.
 
 ## Findings considered and rejected
 
