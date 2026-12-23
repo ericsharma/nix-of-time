@@ -281,7 +281,9 @@ let
             for path in devices:
                 device = json.loads(path.read_text())
                 # The server is the phone's own ID for this machine.
-                aps = {"alert": {"title": f"🔔 {name}", "body": body}, "sound": "default", "thread-id": name}
+                # content-available also wakes the closed app: its widget gets
+                # the news (et-ios docs/PLAN-focus.md P5).
+                aps = {"alert": {"title": f"🔔 {name}", "body": body}, "sound": "default", "thread-id": name, "content-available": 1}
                 if category:
                     aps["category"] = category
                 payload = json.dumps({"aps": aps, "server": device.get("server"), **extra})
