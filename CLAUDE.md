@@ -7,7 +7,13 @@ Conventions for working in this repo. Depth lives in `docs/`.
 `deploy` switches this machine. `deploy <host>...` deploys other hosts over
 ssh; `deploy all` does every NixOS host (run it on trigkey). Hosts and
 addresses: `deployTargets` in `inventory.nix`. m1-mini deploys itself:
-`darwin-rebuild switch --flake .#m1-mini`.
+`darwin-rebuild switch --flake .#m1-mini`. Through `etd-ssh`, start it detached
+and read its log after that: it stops the etd that carries the connection, and
+anything still tied to it ends there, before the new etd starts.
+
+```sh
+etd-ssh mac-mini -- '/usr/bin/perl -MPOSIX -e "fork and exit; setsid; exec @ARGV" /bin/sh -c "export PATH=/run/current-system/sw/bin:/nix/var/nix/profiles/default/bin:/usr/bin:/bin:/usr/sbin:/sbin; cd ~/nixos-config && sudo -n darwin-rebuild switch --flake .#m1-mini; echo exit \$?" > /tmp/m1-switch.log 2>&1 < /dev/null'
+```
 
 | Touched | Run |
 |---------|-----|
