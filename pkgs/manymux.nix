@@ -23,10 +23,11 @@ rustPlatform.buildRustPackage {
   # the network runs a build with this (or the upstream fix). Drop the patch
   # when the `manymux` input moves to a release that has it.
   #
-  # Not upstream either (Board #114). `mm checkpoint restore` ran `claude
-  # '<first prompt>' --continue`, so each restored agent got its first prompt
-  # as a new message and did finished work again. Now a checkpoint leaves the
-  # prompt out. `mm checkpoint save` decides this, so no node restart is needed.
+  # Not upstream either (Board #114, #130). `mm checkpoint restore` ran an
+  # agent with its first prompt again, so it did finished work again. Now a
+  # checkpoint leaves the prompt out for claude, codex, gemini, grok and agy,
+  # and asks each to continue its last conversation in that directory.
+  # `mm checkpoint save` decides this, so no node restart is needed.
   patches = [
     ./manymux-relayed-events.patch
     ./manymux-restore-without-prompt.patch

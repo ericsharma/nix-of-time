@@ -4,7 +4,7 @@
 
 ## Restart the node
 
-A restart ends every session on that machine. The commands below save the sessions and start them again. A Claude session continues its conversation; its current turn stops. Do it when no agent works there.
+A restart ends every session on that machine. The commands below save the sessions and start them again. An agent (Claude, Codex, Gemini, Grok, Antigravity) continues its last conversation in that folder; its current turn stops. Two sessions of the same agent in one folder come back on the same conversation. Do it when no agent works there.
 
 Keep `--host`: a checkpoint file can hold sessions of other machines, also old ones. Without it, the restore starts those too.
 

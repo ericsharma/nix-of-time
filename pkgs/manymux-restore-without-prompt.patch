@@ -1,22 +1,37 @@
 diff --git a/README.md b/README.md
-index 929f477..5eb108a 100644
+index 929f477..685906a 100644
 --- a/README.md
 +++ b/README.md
-@@ -452,7 +452,8 @@ mm checkpoint restore         # start them again; --dry-run to look first
+@@ -451,10 +451,11 @@ mm checkpoint restore         # start them again; --dry-run to look first
+ 
  What is recorded is the directory each session was working in and the command
  running in it. A program that knows how to pick up where it left off is asked
- to: `claude` and `pi` both come back with `--continue`, resuming the
+-to: `claude` and `pi` both come back with `--continue`, resuming the
 -conversation that was open rather than starting a new one. Anything else is run
-+conversation that was open rather than starting a new one (`claude` without the
-+prompt it was started with, which that conversation has already). Anything else is run
- again as it was, and a session sitting at a prompt comes back as a login shell
- in the same directory. The file is plain TOML and is meant to be edited before
+-again as it was, and a session sitting at a prompt comes back as a login shell
+-in the same directory. The file is plain TOML and is meant to be edited before
++to: `claude`, `codex`, `gemini`, `grok`, `agy` and `pi` come back on the
++conversation that was open in that directory rather than starting a new one
++(all but `pi` without the prompt they were started with, which that
++conversation has already). Anything else is run again as it was, and a session
++sitting at a prompt comes back as a login shell in the same directory. The file is plain TOML and is meant to be edited before
  you restore it.
+ 
+ One that was already resuming keeps whichever conversation it named, so
 diff --git a/src/client/checkpoint/mod.rs b/src/client/checkpoint/mod.rs
-index c553f81..36e0077 100644
+index c553f81..09808e8 100644
 --- a/src/client/checkpoint/mod.rs
 +++ b/src/client/checkpoint/mod.rs
-@@ -73,6 +73,20 @@ pub struct Resumable {
+@@ -59,7 +59,7 @@ use crate::proto::{Doing, SessionInfo, Size, SpawnSpec};
+ pub struct Resumable {
+     pub program: &'static str,
+     /// What to add to make it continue rather than start fresh.
+-    pub flag: &'static str,
++    pub add: &'static [&'static str],
+     /// Flags that already say which conversation to pick up. Adding anything
+     /// beside one of these is arguing with a choice somebody already made, and
+     /// these programs reject the combination rather than pick a winner.
+@@ -73,18 +73,35 @@ pub struct Resumable {
      /// rather than guessed at from the shape, since the same position takes an
      /// opening prompt.
      pub subcommands: &'static [&'static str],
@@ -34,10 +49,27 @@ index c553f81..36e0077 100644
 +    pub many: &'static [&'static str],
 +    /// Those that make it answer once and exit. Such a run needs its prompt.
 +    pub once: &'static [&'static str],
++    /// Those that give the opening prompt, or something to read with it. They
++    /// go where the prompt goes, with the words they take.
++    pub opening: &'static [&'static str],
  }
  
  /// The programs worth knowing about, and how to continue them.
-@@ -100,11 +114,78 @@ const RESUMED: &[Resumable] = &[
+ ///
+-/// Both resume the newest session *in the current directory*, which is the
++/// All resume the newest session *in the current directory*, which is the
+ /// whole reason the directory is the part of a checkpoint that must not be
+ /// guessed at: run in the wrong one, the flag does not fail, it picks up
+ /// somebody else's conversation.
+ const RESUMED: &[Resumable] = &[
+     Resumable {
+         program: "claude",
+-        flag: "--continue",
++        add: &["--continue"],
+         already: &[
+             "--continue",
+             "-c",
+@@ -100,15 +117,319 @@ const RESUMED: &[Resumable] = &[
              "config",
              "doctor",
              "update",
@@ -112,11 +144,253 @@ index c553f81..36e0077 100644
 +                "--tools",
 +            ],
 +            once: &["-p", "--print"],
++            opening: &[],
++        }),
++    },
++    Resumable {
++        program: "codex",
++        // A subcommand, which codex also takes after its flags. It is written
++        // down below as the flag it is for the others: `resume 7f3a…` names a
++        // conversation, and a bare `resume` opens a chooser.
++        add: &["resume", "--last"],
++        already: &["resume", "--last"],
++        picks: &["resume"],
++        subcommands: &[
++            "agents",
++            "exec",
++            "e",
++            "review",
++            "login",
++            "logout",
++            "mcp",
++            "mcp-server",
++            "plugin",
++            "app-server",
++            "remote-control",
++            "completion",
++            "update",
++            "doctor",
++            "sandbox",
++            "debug",
++            "apply",
++            "a",
++            "queue",
++            "archive",
++            "delete",
++            "migrate-rollouts",
++            "migrate-nfs-db",
++            "unarchive",
++            "fork",
++            "cloud",
++            "exec-server",
++            "features",
++            "help",
++        ],
++        // `codex --help` of 0.166.0.
++        values: Some(Values {
++            one: &[
++                "resume",
++                "--add-dir",
++                "--ask-for-approval",
++                "-a",
++                "--cd",
++                "-C",
++                "--config",
++                "-c",
++                "--disable",
++                "--enable",
++                "--local-provider",
++                "--model",
++                "-m",
++                "--profile",
++                "-p",
++                "--remote",
++                "--remote-auth-token-env",
++                "--sandbox",
++                "-s",
++            ],
++            many: &["--image", "-i"],
++            once: &[],
++            opening: &["--image", "-i"],
++        }),
++    },
++    Resumable {
++        program: "gemini",
++        add: &["--resume", "latest"],
++        already: &["--resume", "-r", "--session-file", "--session-id"],
++        // A bare `--resume` is the latest one, not a chooser.
++        picks: &[],
++        subcommands: &[
++            "mcp",
++            "extensions",
++            "extension",
++            "skills",
++            "skill",
++            "hooks",
++            "hook",
++            "gemma",
++        ],
++        // `gemini --help` of 0.66.0. Its lists take one word for each flag.
++        values: Some(Values {
++            one: &[
++                "--admin-policy",
++                "--allowed-mcp-server-names",
++                "--allowed-tools",
++                "--approval-mode",
++                "--delete-session",
++                "--extensions",
++                "-e",
++                "--include-directories",
++                "--model",
++                "-m",
++                "--output-format",
++                "-o",
++                "--policy",
++                "--prompt-interactive",
++                "-i",
++                "--resume",
++                "-r",
++                "--session-file",
++                "--session-id",
++                "--worktree",
++                "-w",
++            ],
++            many: &[],
++            once: &["-p", "--prompt"],
++            opening: &["-i", "--prompt-interactive"],
++        }),
++    },
++    Resumable {
++        program: "grok",
++        add: &["--continue"],
++        already: &["--continue", "-c", "--resume", "-r", "--session-id", "-s"],
++        // A bare `--resume` is the most recent one, not a chooser.
++        picks: &[],
++        subcommands: &[
++            "agent",
++            "clone",
++            "completions",
++            "dashboard",
++            "doctor",
++            "du",
++            "disk-usage",
++            "export",
++            "help",
++            "inspect",
++            "leader",
++            "login",
++            "logout",
++            "mcp",
++            "memory",
++            "models",
++            "plugin",
++            "sessions",
++            "setup",
++            "trace",
++            "update",
++            "usage",
++            "version",
++            "v",
++            "worker",
++            "worktree",
++            "wrap",
++        ],
++        // `grok --help` of 1.0.70.
++        values: Some(Values {
++            one: &[
++                "--add-dir",
++                "--agent",
++                "--agents",
++                "--allow",
++                "--allowedTools",
++                "--allowed-tools",
++                "--cwd",
++                "--debug-file",
++                "--deny",
++                "--disallowedTools",
++                "--disallowed-tools",
++                "--json-schema",
++                "--leader-socket",
++                "--max-turns",
++                "--model",
++                "-m",
++                "--output-format",
++                "--permission-mode",
++                "--reasoning-effort",
++                "--effort",
++                "--resume",
++                "-r",
++                "--rules",
++                "--sandbox",
++                "--session-id",
++                "-s",
++                "--system-prompt-override",
++                "--system-prompt",
++                "--tools",
++                "--worktree",
++                "-w",
++                "--worktree-ref",
++                "--ref",
++            ],
++            many: &[],
++            once: &["-p", "--single", "--prompt-file", "--prompt-json"],
++            opening: &[],
++        }),
++    },
++    // Antigravity.
++    Resumable {
++        program: "agy",
++        add: &["--continue"],
++        already: &["--continue", "-c", "--conversation"],
++        picks: &[],
++        subcommands: &[
++            "acp",
++            "agent",
++            "agents",
++            "changelog",
++            "help",
++            "install",
++            "mcp",
++            "mic-serve",
++            "models",
++            "plugin",
++            "plugins",
++            "remote-control",
++            "update",
++            "usage",
++        ],
++        // `agy --help` of 1.4.10, and which of its flags refuse to be last.
++        values: Some(Values {
++            one: &[
++                "--add-dir",
++                "--agent",
++                "--conversation",
++                "--effort",
++                "--input-format",
++                "--json-schema",
++                "--log-file",
++                "--mode",
++                "--model",
++                "--output-format",
++                "--print-timeout",
++                "--project",
++                "--prompt-interactive",
++                "-i",
++                "--settings",
++            ],
++            many: &[],
++            once: &["-p", "--print", "--prompt"],
++            opening: &["-i", "--prompt-interactive"],
 +        }),
      },
      Resumable {
          program: "pi",
-@@ -128,6 +209,7 @@ const RESUMED: &[Resumable] = &[
+-        flag: "--continue",
++        add: &["--continue"],
+         already: &[
+             "--continue",
+             "-c",
+@@ -128,6 +449,7 @@ const RESUMED: &[Resumable] = &[
              "config",
              "auth",
          ],
@@ -124,17 +398,38 @@ index c553f81..36e0077 100644
      },
  ];
  
-@@ -255,6 +337,9 @@ pub fn resumed(foreground: &[String]) -> Vec<String> {
+@@ -252,19 +574,27 @@ pub fn resumed(foreground: &[String]) -> Vec<String> {
+     if at_a_prompt(&argv) {
+         return Vec::new();
+     }
++    // A `node` in front of the program goes back in front of it.
++    let before = argv.len() - named(&argv).len();
++    let mut command: Vec<String> = argv.drain(..before).collect();
      if let Some(resumable) = resumable(&argv)
          && !a_subcommand(resumable, &argv)
      {
 +        if let Some(values) = &resumable.values {
-+            argv = without_prompt(values, argv);
++            argv = without_prompt(resumable, values, argv);
 +        }
++        let add = resumable.add.iter().map(|word| word.to_string());
          match resuming(resumable, &argv) {
              Resuming::Named => {}
-             Resuming::Fresh => argv.push(resumable.flag.to_string()),
-@@ -327,6 +412,42 @@ fn resuming(resumable: &Resumable, argv: &[String]) -> Resuming {
+-            Resuming::Fresh => argv.push(resumable.flag.to_string()),
++            Resuming::Fresh => argv.extend(add),
+             Resuming::Chosen(at) => {
+                 argv.remove(at);
+-                argv.push(resumable.flag.to_string());
++                argv.extend(add);
+             }
+         }
+     }
+-    argv
++    command.append(&mut argv);
++    command
+ }
+ 
+ /// What an argv says about picking a conversation up.
+@@ -327,6 +657,54 @@ fn resuming(resumable: &Resumable, argv: &[String]) -> Resuming {
      chooser.map_or(Resuming::Fresh, Resuming::Chosen)
  }
  
@@ -144,31 +439,43 @@ index c553f81..36e0077 100644
 +/// beside `--continue` it is a new message, so an agent starts over on work
 +/// that may have been done for days. A word is the prompt when no flag before
 +/// it takes it; a flag not in [`Values`] is read as one that takes nothing.
-+fn without_prompt(values: &Values, argv: Vec<String>) -> Vec<String> {
++fn without_prompt(resumable: &Resumable, values: &Values, argv: Vec<String>) -> Vec<String> {
++    // Up to its `=`, for a flag that has its value there.
++    let has = |list: &[&str], arg: &str| list.contains(&arg.split('=').next().unwrap_or(arg));
 +    // A wrapper nothing could read through has to stay one: the caller refuses
 +    // it for the marker, which is in a word that would go here.
-+    if still_wrapped(&argv) || argv.iter().any(|arg| values.once.contains(&arg.as_str())) {
++    if still_wrapped(&argv) || argv.iter().any(|arg| has(values.once, arg)) {
 +        return argv;
 +    }
 +    let mut kept = Vec::with_capacity(argv.len());
-+    // How many of the next words belong to the flag before them.
++    // How many of the next words belong to the flag before them, and whether
++    // they go with it.
 +    let mut taken = 0;
++    let mut opening = false;
 +    for (at, arg) in argv.into_iter().enumerate() {
 +        if at == 0 {
 +            kept.push(arg);
 +        } else if arg == "--" {
 +            // Only a prompt can follow.
 +            break;
-+        } else if arg.starts_with('-') && arg.len() > 1 {
++        } else if arg.starts_with('-') && arg.len() > 1
++            // The `resume` of codex, which has no dash.
++            || taken == 0 && resumable.already.contains(&arg.as_str())
++        {
 +            taken = if values.many.contains(&arg.as_str()) {
 +                usize::MAX
 +            } else {
 +                usize::from(values.one.contains(&arg.as_str()))
 +            };
-+            kept.push(arg);
++            opening = has(values.opening, &arg);
++            if !opening {
++                kept.push(arg);
++            }
 +        } else if taken > 0 {
 +            taken -= 1;
-+            kept.push(arg);
++            if !opening {
++                kept.push(arg);
++            }
 +        }
 +    }
 +    kept
@@ -177,7 +484,51 @@ index c553f81..36e0077 100644
  /// Whether this run is one of the program's subcommands rather than a
  /// conversation: `claude mcp serve`, `pi install …`. Such a run has nothing to
  /// continue, and the flag added to one is rejected rather than ignored, so the
-@@ -881,7 +1002,7 @@ mod tests {
+@@ -410,20 +788,35 @@ fn shell_command(argv: &[String]) -> Option<Vec<String>> {
+     (!words.is_empty()).then_some(words)
+ }
+ 
+-/// How to resume this program, if it is one that can be.
+-fn resumable(argv: &[String]) -> Option<&'static Resumable> {
+-    let program = basename(argv.first()?);
++/// The program with this name, if it is one that can be resumed.
++fn known(program: &str) -> Option<&'static Resumable> {
++    let program = basename(program);
+     RESUMED.iter().find(|known| known.program == program)
+ }
+ 
+-/// Whether a command picks up its conversation from the directory it is run
+-/// in, which is what makes two of them in one directory a collision.
++/// An argv from the program's own name on. One of these can be a script, and
++/// then what the terminal has in front is `node /usr/bin/gemini …`.
++fn named(argv: &[String]) -> &[String] {
++    match argv {
++        [node, script, ..] if basename(node) == "node" && known(script).is_some() => &argv[1..],
++        _ => argv,
++    }
++}
++
++/// How to resume this program, if it is one that can be.
++fn resumable(argv: &[String]) -> Option<&'static Resumable> {
++    known(named(argv).first()?)
++}
++
++/// The program that a command picks up its conversation with from the
++/// directory it is run in, which is what makes two of them in one directory a
++/// collision. Two different programs never have the same conversation.
+ ///
+-/// Both of the programs known here do, so this is "is it one of them" today.
++/// All of the programs known here do, so this is "is it one of them" today.
+ /// It is asked as its own question because that is the property that matters,
+ /// and a program that resumed by some other means would answer differently.
+-pub fn resumes_by_directory(command: &[String]) -> bool {
+-    resumable(command).is_some()
++pub fn resumes_by_directory(command: &[String]) -> Option<&'static str> {
++    resumable(command).map(|known| known.program)
+ }
+ 
+ /// The program out of a path, with the leading `-` a login shell is given.
+@@ -881,7 +1274,7 @@ mod tests {
      fn an_opening_prompt_is_not_a_subcommand() {
          assert_eq!(
              resumed(&argv(&["claude", "review the PR"])),
@@ -186,7 +537,7 @@ index c553f81..36e0077 100644
          );
          assert_eq!(
              resumed(&argv(&["pi", "fix the parser"])),
-@@ -890,8 +1011,64 @@ mod tests {
+@@ -890,11 +1283,144 @@ mod tests {
          // And a word that is a subcommand of the *other* program is not one
          // of this program's.
          assert_eq!(
@@ -194,9 +545,9 @@ index c553f81..36e0077 100644
 -            argv(&["claude", "auth", "--continue"])
 +            resumed(&argv(&["pi", "mcp"])),
 +            argv(&["pi", "mcp", "--continue"])
-+        );
-+    }
-+
+         );
+     }
+ 
 +    /// The conversation has its opening prompt already. Given again beside
 +    /// `--continue` it is a new message, and an agent does finished work again.
 +    #[test]
@@ -250,6 +601,147 @@ index c553f81..36e0077 100644
 +        assert_eq!(
 +            resumed(&argv(&["claude", "-p", prompt])),
 +            argv(&["claude", "-p", prompt, "--continue"])
++        );
++    }
++
++    /// The same for the other agents that take one. The first of each is what a
++    /// checkpoint saw of the real program.
++    #[test]
++    fn no_agent_is_given_its_opening_prompt_again() {
++        const PROMPT: &str = "Fix the parser in etd";
++        const CODEX: &str = "/lib/node_modules/@openai/codex/vendor/linux/bin/codex";
++        let cases: &[(&[&str], &[&str])] = &[
++            (&[CODEX, PROMPT], &[CODEX, "resume", "--last"]),
++            (&["codex"], &["codex", "resume", "--last"]),
++            (
++                &[
++                    "codex", "-m", "o3", "--yolo", PROMPT, "-i", "a.png", "b.png",
++                ],
++                &["codex", "-m", "o3", "--yolo", "resume", "--last"],
++            ),
++            (&["codex", "resume"], &["codex", "resume", "--last"]),
++            (
++                &["codex", "resume", "--last", PROMPT],
++                &["codex", "resume", "--last"],
++            ),
++            (
++                &["codex", "resume", "7f3a-9c21", PROMPT],
++                &["codex", "resume", "7f3a-9c21"],
++            ),
++            (
++                &["node", "/home/me/bin/gemini", "-i", PROMPT],
++                &["node", "/home/me/bin/gemini", "--resume", "latest"],
++            ),
++            (
++                &[
++                    "gemini",
++                    "--yolo",
++                    "--prompt-interactive=Fix it",
++                    "-m",
++                    "pro",
++                ],
++                &["gemini", "--yolo", "-m", "pro", "--resume", "latest"],
++            ),
++            (&["gemini", PROMPT], &["gemini", "--resume", "latest"]),
++            (&["gemini", "-r", "5", "-i", PROMPT], &["gemini", "-r", "5"]),
++            (&["grok", PROMPT], &["grok", "--continue"]),
++            (
++                &["grok", "--model", "code", "--always-approve", PROMPT],
++                &["grok", "--model", "code", "--always-approve", "--continue"],
++            ),
++            (&["grok", "--resume"], &["grok", "--resume"]),
++            (&["agy", "-i", PROMPT], &["agy", "--continue"]),
++            (&["agy"], &["agy", "--continue"]),
++            (
++                &["agy", "--mode", "plan", "--sandbox", "-i", PROMPT],
++                &["agy", "--mode", "plan", "--sandbox", "--continue"],
++            ),
++            (
++                &["agy", "--conversation", "85bc2b71", "-i", PROMPT],
++                &["agy", "--conversation", "85bc2b71"],
++            ),
++        ];
++        for (before, after) in cases {
++            let after = argv(after);
++            assert_eq!(resumed(&argv(before)), after);
++            // What the next checkpoint sees of the session this restored.
++            assert_eq!(resumed(&after), after);
++        }
++
++        // These are no conversation, and run again as they were.
++        for same in [
++            &["codex", "exec", PROMPT][..],
++            &["node", "/home/me/bin/gemini", "mcp", "list"],
++            &["grok", "worker"],
++            &["agy", "remote-control", "start"],
++            &["node", "server.js", "-i", "x"],
++            &["node"],
++        ] {
++            assert_eq!(resumed(&argv(same)), argv(same));
++        }
++    }
++
+     /// The snippet is the word after the flag and nothing may follow it.
+     /// Reading the *last* word instead, as this once did, takes a positional
+     /// parameter for the command: a restore would then exec a program named
+@@ -919,10 +1445,13 @@ mod tests {
+     /// warning about, and the reason the directory may never be guessed at.
+     #[test]
+     fn the_programs_that_resume_are_the_ones_that_read_the_directory() {
+-        assert!(resumes_by_directory(&argv(&["claude", "--continue"])));
+-        assert!(resumes_by_directory(&argv(&["pi"])));
+-        assert!(!resumes_by_directory(&argv(&["cargo", "watch"])));
+-        assert!(!resumes_by_directory(&[]), "a login shell resumes nothing");
++        let by = |words: &[&str]| resumes_by_directory(&argv(words));
++        assert_eq!(by(&["claude", "--continue"]), Some("claude"));
++        assert_eq!(by(&["pi"]), Some("pi"));
++        assert_eq!(by(&["node", "/usr/bin/gemini"]), Some("gemini"));
++        assert_eq!(by(&["cargo", "watch"]), None);
++        assert_eq!(by(&["node", "server.js"]), None);
++        assert_eq!(by(&[]), None, "a login shell resumes nothing");
+     }
+ 
+     #[test]
+diff --git a/src/client/checkpoint/taking.rs b/src/client/checkpoint/taking.rs
+index 9bc6268..7ccc4e4 100644
+--- a/src/client/checkpoint/taking.rs
++++ b/src/client/checkpoint/taking.rs
+@@ -291,12 +291,12 @@ pub fn take(taking: Taking<'_>) -> Taken {
+ /// written down. See [`Shared`].
+ fn shared_directories(sessions: &[Kept]) -> Vec<Shared> {
+     let mut shared = Vec::new();
+-    let mut seen: HashMap<(&str, &str), &Kept> = HashMap::new();
++    let mut seen: HashMap<(&str, &str, &str), &Kept> = HashMap::new();
+     for kept in sessions {
+-        if !resumes_by_directory(&kept.command) {
++        let Some(program) = resumes_by_directory(&kept.command) else {
+             continue;
+-        }
+-        let key = (kept.host.as_str(), kept.cwd.as_str());
++        };
++        let key = (kept.host.as_str(), kept.cwd.as_str(), program);
+         match seen.get(&key) {
+             Some(first) => shared.push(Shared {
+                 first: first.name.clone(),
+@@ -659,6 +659,21 @@ mod tests {
          );
      }
  
++    /// Each program has its own conversations, so these two share nothing.
++    #[test]
++    fn two_programs_resuming_in_one_directory_are_not_reported() {
++        let sessions = vec![hosted("box", "claude", 1), hosted("box", "agy", 2)];
++        let answering = vec!["box".to_string()];
++        let doing = answers(vec![
++            ("box", doing("claude", 1, Some("/srv/project"), &["claude"])),
++            ("box", doing("agy", 2, Some("/srv/project"), &["agy"])),
++        ]);
++        let taken = take(taking(&sessions, &answering, &doing, &Groups::default()));
++
++        assert_eq!(taken.written, 2);
++        assert!(taken.shared.is_empty(), "{:?}", taken.shared);
++    }
++
+     /// Two sessions in one directory where neither resumes by directory is
+     /// nothing worth saying: `cargo build` twice is two builds.
+     #[test]

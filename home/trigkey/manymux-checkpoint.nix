@@ -3,8 +3,10 @@
 # Sessions come back after a reboot: what tmux-resurrect and continuum did for
 # the old tmux workspace. trigkey is the client that sees every
 # machine (`mm hosts`), so the checkpoint is taken here, for all of them:
-# ~/.config/manymux/checkpoint.toml. Claude sessions come back with
-# `claude --continue` in the same directory; shells as login shells there.
+# ~/.config/manymux/checkpoint.toml. An agent comes back on its last
+# conversation in the same directory, without its first prompt (`claude
+# --continue`; the same for codex, gemini, grok and agy); shells as login
+# shells there.
 #
 # - manymux-checkpoint.timer: every 15 minutes, keep a dated copy of the last
 #   checkpoint, then save a new one. No save while no session runs anywhere
