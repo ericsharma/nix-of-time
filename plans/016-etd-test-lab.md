@@ -98,7 +98,7 @@ on the Pangolin nodes.
 | L3 | A build from a checkout in place of a release (`lab up --etd <path>`), and an upgrade from the last release | an unreleased etd runs in the lab | S | proposed |
 | L4 | The other network scenarios, with routers and the lab's own relay | `etd status` in each scenario shows direct or relay as expected | M | proposed |
 | L5 | NixOS, Arch, Alpine and the Ubuntu desktop | each row of the machine table has a result | S | proposed |
-| L6 | After L2: a clean macOS VM on mac-mini gets E.T. for Mac from the public release and joins the L2 network (details: "L6" below) | every check in "L6" passes with no terminal command on the Mac (except `install.sh` in its own column) | M | BLOCKED: tested 2026-12-22, not passed; waits for #104 (Board #95) |
+| L6 | After L2: a clean macOS VM on mac-mini gets E.T. for Mac from the public release and joins the L2 network (details: "L6" below) | every check in "L6" passes with no terminal command on the Mac (except `install.sh` in its own column) | M | BLOCKED: tested 2026-12-22, not passed; waits for a release with the fix for #104 (Board #95) |
 
 Order: L1, L2, L6 (the owner's order). L3 to L5 later, if wanted.
 
@@ -119,8 +119,9 @@ Join with a link from `etd invite --machine` on an L2 machine.
 
 ### Results, 2026-12-22 (macOS 26.6.2 guest, release `mac-202612221422`)
 
-**Not passed: on a clean Mac the app often cannot start etd (Board #104).** After a
-restart of the Mac the rest works.
+**Not passed with this release: on a clean Mac the app often cannot start etd
+(Board #104).** After a restart of the Mac the rest works. Fixed in et-ios, not
+released: see "The fix for #104".
 
 | Check | zsh account | bash account, no `~/.bash_profile` | `install.sh` run after the app |
 |---|---|---|---|
@@ -146,8 +147,22 @@ Faults it found:
 | #105 | Right after joining, the app shows every other machine as "isn't paired" for 30 s |
 | #96 | `install.sh` after the app starts a second etd (reproduced) |
 
-**To pass:** a release with #104 fixed, then several fresh Macs in a row, since it
-fails only sometimes. #96 and #103 for the last two rows.
+### The fix for #104, tested 2026-12-22 (build `202612230025`, not published)
+
+| Check | Result |
+|---|---|
+| 4 fresh Macs (2 bash, 2 zsh) | etd runs on all. 3 had the fault, E.T. repaired it in about 4 s; 1 did not have it |
+| Restart of a repaired Mac, and of the normal one | exactly one etd |
+| Repaired Mac (bash): join, then a session on the Mac itself | pass |
+| `scripts/mac-onboarding-test` | PASS |
+
+The cause: `backgroundtaskmanagementd` loses the app's location when E.T. moves
+from Downloads to Applications. Registering the login item again did not help;
+restarting that service or the Mac did. E.T. now has a second login item with
+etd's full path and switches to it.
+
+**To pass:** publish a release with the fix, then `full.sh` with it on a few fresh
+Macs. #96 for the last column.
 
 ### How to run it
 
@@ -157,6 +172,9 @@ VM at a time (6 GB of mac-mini's 16 GB).
 
 ```sh
 bash full.sh t1 tbash 555 202612221422 none  # fresh Mac, release from Safari, first open
+bash fresh.sh t1 tbash 555 <zip on mac-mini>  # the same with a build that is not published
+bash batch.sh t <zip on mac-mini>            # four fresh Macs in a row, results in fresh-t1.log to t4
+bash boot.sh t1 tbash                        # start a stopped VM, log in, wait for etd
 bash reboot.sh t1 tbash                      # restart, log in, wait for etd
 VM=et-t1 bash g.sh tbash 'etd status'        # a command in the VM
 bash s.sh t1 move 814 450 click 1 pause 2    # click, then the screen is in lab-t1.jpg
