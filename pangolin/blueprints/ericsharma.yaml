@@ -1,0 +1,14 @@
+public-resources:
+  ericsharma:
+    name: ericsharma.xyz
+    mode: http
+    full-domain: ericsharma.xyz
+    auth:
+      # Open on purpose: the personal site, static HTML with no accounts
+      # (hosts/nixos/optional/ericsharma-xyz.nix).
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 127.0.0.1
+        port: 4208
+        method: http
