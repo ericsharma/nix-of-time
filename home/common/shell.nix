@@ -48,6 +48,11 @@
       # Common shortcuts (ls/ll/la/lt are aliased to eza by programs.eza)
       cat = "bat";
 
+      # Antigravity CLI's Linux sandbox (sbox) does not mount /nix, so sandboxed
+      # commands fail on NixOS; skip the sandbox and approval prompts by default
+      # (`\agy` runs unaliased).
+      agy = "agy --dangerously-skip-permissions";
+
       # Git shortcuts
       gs = "git status";
       gd = "git diff";
