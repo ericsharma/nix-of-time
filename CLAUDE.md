@@ -35,7 +35,7 @@ one bump carries all finished work, not one bump for each feature.
 
 1. Bump only for an etd release, a fix that is needed live now, or a test that needs real machines. Else leave a note on your task: `etd task note <N> "on main, goes with the next bump"`.
 2. First run `git fetch` and `etd board`. If another agent is about to bump or deploy etd, give it your commit (`etd tell <agent> "..."`) and make no second bump.
-3. Take the newest commit of etd's main with green CI (until etd's main has CI, Board #141: the newest commit whose tests you ran). Name every Board task it brings in the commit message.
+3. Take the newest commit of etd's main with green CI on Linux and macOS (`gh run list -R ericsharma/etd --workflow ci.yml --branch main`). Name every Board task it brings in the commit message.
 
 ## Where a service goes
 
