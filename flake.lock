@@ -74,11 +74,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798068745,
-        "narHash": "sha256-HBv3BnzNZu3epd/S93CQqgJh8jZNbdaOoxJLVnjQqP8=",
+        "lastModified": 1798071665,
+        "narHash": "sha256-yq/HdeHhud2AAJv8ZjZMy0bUs1QSzoxoUmkJL+xuYog=",
         "owner": "ericsharma",
         "repo": "etd",
-        "rev": "0b1b92261ce79161363d47e660f11388747a178f",
+        "rev": "b36bb95885b61e8439612cf7a364872326ebd63f",
         "type": "github"
       },
       "original": {
