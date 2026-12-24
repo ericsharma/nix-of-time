@@ -26,9 +26,14 @@ Most clients direct-play the x265 files. VAAPI matters for the ones that can't, 
 
 ## Exposure
 
-Both are LAN only. trigkey opens 8096 with a plain rule; gmktec admits `192.168.0.0/24` only. `openFirewall` is off on both, because it would also open the DLNA ports.
+Both are public through Pangolin, without SSO because Jellyfin apps such as Infuse cannot pass it. Jellyfin's own login is the only gate, so every account needs a strong password:
 
-If you ever add a Pangolin route, name it after the machine, not "jellyfin".
+- gmktec: `https://flix.ericsharma.xyz`
+- trigkey: `https://guitar.ericsharma.xyz`
+
+The direct ports stay LAN only. trigkey opens 8096 with a plain rule; gmktec admits `192.168.0.0/24` only. `openFirewall` is off on both, because it would also open the DLNA ports.
+
+Do not name a Pangolin route "jellyfin": there are two servers.
 
 ## The mDNS name collision
 

@@ -7,7 +7,8 @@ public-resources:
     mode: http
     full-domain: flix.ericsharma.xyz
     auth:
-      sso-enabled: true
+      # Jellyfin has its own login, and its apps (Infuse) cannot pass SSO.
+      sso-enabled: false
     targets:
       - site: lustrous-trinidad-worm-snake
         hostname: localhost

@@ -2,7 +2,9 @@
 
 {
   # ── Jellyfin (media server for the /data library) ────────────────────────────
-  # Port: 8096 (LAN only, see the nftables rule below)
+  # Port: 8096 (direct access is LAN only, see the nftables rule below)
+  # Public: https://flix.ericsharma.xyz through Pangolin, no SSO (Infuse cannot
+  # pass it), so Jellyfin accounts are the only gate.
   # Config: this module + the first-run setup wizard (see below)
   # Data: /var/lib/jellyfin — metadata, users, watch state
   # NOT backed up. The library itself is re-downloadable, and the database is
