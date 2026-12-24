@@ -102,6 +102,17 @@
     "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIO5VwnSo02kL3IXOVayB8NGXykpqML1aysXuxX5iLhjS trigkey"
   ];
 
+  # ── SSH to trigkey ───────────────────────────────────────────────────────────
+  # Lets `ssh trigkey` pass the host key check without a first-use prompt, which
+  # agents cannot answer. The name comes from ../optional/adguardhome.nix.
+  programs.ssh.knownHosts.trigkey = {
+    hostNames = [
+      "trigkey"
+      "192.168.0.202"
+    ];
+    publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIMoMyAGzPHm8w0Qy6ehsrX4j+AJfgQQfU9X7fBcWgPfj";
+  };
+
   # ── Remote deploys from trigkey ──────────────────────────────────────────────
   # `nixos-rebuild --target-host eric@gmktec` pushes an unsigned closure, which
   # the daemon refuses unless the SSH user is trusted. eric already has

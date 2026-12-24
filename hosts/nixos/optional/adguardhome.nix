@@ -1,22 +1,19 @@
 { config, lib, ... }:
 
 let
+  # DHCP reservations on the router.
+  lanAddresses = {
+    trigkey = "192.168.0.202";
+    gmktec = "192.168.0.51";
+  };
+
   # Not 0.0.0.0: dnsmasq (incusbr0 on trigkey) and aardvark-dns (podman bridges
   # on both hosts) already hold :53 on their bridge addresses, and a wildcard
-  # bind collides with them. Both LAN addresses are DHCP reservations on the
-  # router.
-  bindHosts =
-    {
-      trigkey = [
-        "127.0.0.1"
-        "192.168.0.202"
-      ];
-      gmktec = [
-        "127.0.0.1"
-        "192.168.0.51"
-      ];
-    }
-    .${config.networking.hostName};
+  # bind collides with them.
+  bindHosts = [
+    "127.0.0.1"
+    lanAddresses.${config.networking.hostName}
+  ];
 in
 {
   # ── AdGuard Home (network-wide DNS ad blocker) ───────────────────────────────
@@ -61,10 +58,20 @@ in
         # DHCP hostnames. This is what puts names instead of IPs in the query log.
         use_private_ptr_resolvers = true;
         local_ptr_upstreams = [ "192.168.0.1" ];
+        # On by default: AdGuard then answers from this host's /etc/hosts, where
+        # NixOS puts `127.0.0.2 <hostName>`. The whole LAN got 127.0.0.2 for
+        # `trigkey`, so each client reached itself. `rewrites` below has the
+        # real addresses.
+        hostsfile_enabled = false;
       };
       filtering = {
         protection_enabled = true;
         filtering_enabled = true;
+        # Bare host names, the same answer from both instances.
+        rewrites = lib.mapAttrsToList (domain: answer: {
+          inherit domain answer;
+          enabled = true;
+        }) lanAddresses;
       };
       # iCloud Private Relay sends Safari's lookups to Apple, past this
       # blocker. Apple's documented network opt-out is an NXDOMAIN for these
