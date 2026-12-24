@@ -70,9 +70,24 @@ let
         fi
       fi
 
+      # One deploy at a time per target, whichever machine starts it: the
+      # flock above sees only this machine's deploys. `etd lock run` waits
+      # for the lock <host>/deploy on the Board, runs the switch and gives it
+      # back (etd Board #143); a Board that does not answer never stops it.
+      # An etd without `etd lock`, or none: the switch runs as before.
+      locked() {
+        local h=$1
+        shift
+        if [ ''${#dry[@]} -eq 0 ] && command -v etd >/dev/null 2>&1 && etd lock help >/dev/null 2>&1; then
+          etd lock run "$h/deploy" -- "$@"
+        else
+          "''${dry[@]}" "$@"
+        fi
+      }
+
       for h in "''${hosts[@]}"; do
         if [ "$h" = "$self" ]; then
-          "''${dry[@]}" nh os switch "$flake"
+          locked "$h" nh os switch "$flake"
           continue
         fi
         if [[ ! -v target[$h] ]]; then
@@ -88,7 +103,7 @@ let
         if [[ $t == root@* ]]; then
           sudo=()
         fi
-        "''${dry[@]}" nixos-rebuild switch --flake "$flake#$h" --target-host "$t" "''${sudo[@]}"
+        locked "$h" nixos-rebuild switch --flake "$flake#$h" --target-host "$t" "''${sudo[@]}"
       done
     '';
   };
