@@ -11,6 +11,7 @@ AdGuard Home is the DNS server for the LAN. It blocks ads, trackers, malware dom
 - Web UI: `127.0.0.1:3010` on each host, put on the LAN by portless. No login.
 - Data: `/var/lib/AdGuardHome` on each host. It holds only the query log and stats. Not backed up.
 - Each instance has its own query log. To see all queries from a device, look in both web UIs.
+- No rate limit (`ratelimit = 0`). The AdGuard default is 20 queries per second for the whole LAN together, and it drops the rest without an answer. Keep it off: clients then wait 5 s and lookups fail, `.local` names included.
 
 ## Settings outside this repo
 

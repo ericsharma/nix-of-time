@@ -43,6 +43,13 @@ in
       dns = {
         bind_hosts = bindHosts;
         port = 53;
+        # Off. The default is 20 queries per second for each /24, so the whole LAN
+        # shared one limit and AdGuard dropped the rest without an answer. A
+        # client then waits 5 s and fails (2026-12-24: 1810 seconds at the limit
+        # in 4.5 days). `.local` names failed too, because nss-mdns first asks
+        # DNS for the `local` SOA. The limit is for public resolvers; the
+        # firewall rule below admits the LAN only.
+        ratelimit = 0;
         upstream_dns = [
           "https://dns.quad9.net/dns-query"
           "https://cloudflare-dns.com/dns-query"

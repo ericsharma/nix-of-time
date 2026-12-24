@@ -117,6 +117,7 @@ The key is the mDNS name, so keep it a slug. `name` is only the dashboard label.
 - **A host reaches its own names on port 80.** An output nat rule (`fib daddr type local`) redirects the host's own port-80 requests to portless, so `curl -sI http://<alias>.local/` works on the host too.
 - **Is it up?** Check the Grafana **Portless Services** dashboard. See [Monitoring](services/monitoring.md#portless-probes).
 - **App is up but every name fails to resolve?** Run `pgrep -c avahi-publish`. If it prints 0, the publishers died. Fix: `sudo systemctl restart portless`. Why: a comment on `requires` in the module.
+- **A name fails only sometimes, after 5 s?** On the hosts, each `.local` lookup first asks DNS for the `local` SOA (nss-mdns does this), so it needs AdGuard to answer. See [AdGuard Home](services/adguardhome.md).
 
 HTTPS is off, because every client would need portless's CA installed. Flip `services.portless.tls` to change that. `/var/lib/portless` is not backed up: routes are declared in config, and the CA regenerates.
 
