@@ -196,6 +196,17 @@ let
           entryPoints = [ "web" ];
           middlewares = [ "redirect-to-https" ];
         };
+        # Pangolin writes a node only the routes of the sites connected to that
+        # node. Gerbil relays :443 for the others by SNI, but nothing relays
+        # :80, so plain http gave a 404 on the other node. Lowest priority:
+        # every more exact router wins.
+        fallback-redirect = {
+          rule = "PathPrefix(`/`)";
+          priority = 1;
+          service = "next-service";
+          entryPoints = [ "web" ];
+          middlewares = [ "redirect-to-https" ];
+        };
         dashboard-next = dashboardRouter "Host(`${dashboard}`) && !PathPrefix(`/api/v1`)" "next-service";
         dashboard-api = dashboardRouter "Host(`${dashboard}`) && PathPrefix(`/api/v1`)" "api-service";
         dashboard-ws = dashboardRouter "Host(`${dashboard}`)" "api-service";
