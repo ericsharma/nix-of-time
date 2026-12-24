@@ -22,11 +22,20 @@ etd-ssh mac-mini -- '/usr/bin/perl -MPOSIX -e "fork and exit; setsid; exec @ARGV
 | `hosts/nixos/optional/` | `deploy`, plus `deploy gmktec` if gmktec imports the changed module |
 | `hosts/nixos/gmktec/` | `deploy gmktec` |
 | `hosts/nixos/pangolin-node/`, `hosts/nixos/racknerd*/` | `deploy racknerd-pangolin racknerd` |
-| `flake.lock` | Every host that uses the changed input. `nixpkgs`: `deploy all`. `ace-typer`: gmktec, plus trigkey while NXBT is on |
+| `flake.lock` | Every host that uses the changed input. `nixpkgs`: `deploy all`. `ace-typer`: gmktec, plus trigkey while NXBT is on. `etd`: read [Bumping etd](#bumping-etd) first |
 
 - `trigkey` and `gmktec` are separate `nixosConfigurations`. Editing one changes nothing elsewhere until you deploy it.
 - `git add` new files before building. The flake ignores untracked files.
 - Sudo is passwordless for `eric` on trigkey and gmktec, and for `ericsharma` on m1-mini, so `deploy`, `darwin-rebuild switch`, `systemctl` and `journalctl` run non-interactively.
+
+## Bumping etd
+
+Each etd deploy restarts etd and cuts other agents' `etd-ssh` connections. So
+one bump carries all finished work, not one bump for each feature.
+
+1. Bump only for an etd release, a fix that is needed live now, or a test that needs real machines. Else leave a note on your task: `etd task note <N> "on main, goes with the next bump"`.
+2. First run `git fetch` and `etd board`. If another agent is about to bump or deploy etd, give it your commit (`etd tell <agent> "..."`) and make no second bump.
+3. Take the newest commit of etd's main with green CI (until etd's main has CI, Board #141: the newest commit whose tests you ran). Name every Board task it brings in the commit message.
 
 ## Where a service goes
 
