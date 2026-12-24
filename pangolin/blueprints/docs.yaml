@@ -5,9 +5,7 @@ public-resources:
     mode: http
     full-domain: docs.ericsharma.xyz
     auth:
-      # Open on purpose: static docs built only from this public repository
-      # (docs/, README.md, CLAUDE.md). ericsharma.xyz links here.
-      sso-enabled: false
+      sso-enabled: true
     targets:
       - site: zany-damaraland-mole-rat
         hostname: 127.0.0.1
