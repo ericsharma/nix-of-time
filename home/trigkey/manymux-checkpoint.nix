@@ -42,7 +42,18 @@ let
         # Dated names sort by time: newest first, remove all after the first ${toString copies}.
         find "$dir" -maxdepth 1 -name '*.toml' | sort -r | tail -n +${toString (copies + 1)} | xargs -r rm -f
       fi
-      mm checkpoint save
+      # `mm` exits 1 when it cannot describe one session, although it wrote the
+      # others: a shell in a deleted worktree kept this unit red for 15 hours
+      # (2026-12-24). That is a warning. Only a file that was not written fails.
+      before=$(stat -c %y "$file" 2>/dev/null || true)
+      status=0
+      mm checkpoint save || status=$?
+      [ "$status" -eq 0 ] && exit 0
+      if [ "$(stat -c %y "$file" 2>/dev/null || true)" = "$before" ]; then
+        echo "error: the checkpoint was not written" >&2
+        exit "$status"
+      fi
+      echo "warning: the checkpoint was written without the sessions named above" >&2
     '';
   };
   restore = pkgs.writeShellApplication {
