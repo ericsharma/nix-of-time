@@ -20,7 +20,9 @@
 # Data: ~/Library/Application Support/etd (iroh key, network document, network
 # key). NOT backed up — a lost key only means `etd join` again.
 let
-  package = etd.packages.${pkgs.stdenv.hostPlatform.system}.etd;
+  # Without etd's tests: they run in etd's own CI, on macOS each night. Here
+  # they doubled the build, and one that hangs stopped the deploy (2026-12-26).
+  package = etd.packages.${pkgs.stdenv.hostPlatform.system}.etd.overrideAttrs { doCheck = false; };
   home = config.users.users.${config.system.primaryUser}.home;
 in
 {
