@@ -3,6 +3,7 @@
 {
   imports = [
     ../common
+    ../optional/cargo-target-cap.nix
     ../optional/claude-adhd.nix
     ../optional/claude-skills.nix
     ../optional/manymux.nix

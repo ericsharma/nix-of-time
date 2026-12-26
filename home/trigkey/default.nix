@@ -18,7 +18,7 @@
     # key) and the one that sends pushes (./et-notify.nix sets
     # ETD_NOTIFY_COMMAND).
     ../optional/etd.nix
-    (import ../optional/cargo-target-cap.nix { limitGB = 40; })
+    (import ../optional/cargo-target-cap.nix { limitGB = 20; })
     ./fleet-agent.nix # alert -> Claude diagnosis -> E.T. push
     ../optional/manymux.nix
   ];

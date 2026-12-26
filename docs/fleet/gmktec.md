@@ -54,7 +54,7 @@ LAN ports admit `192.168.0.0/24` only. LAN names: [Portless](../networking.md#po
 - **Media services share group `media`.** `/data` is mode 2775 with setgid. Give a new media service the same absolute paths, `media` as its primary group, `UMask = 0002`, and no private bind mount or second disk.
 - **`/mnt/backup` is only for the restic repository** (trigkey and gmktec-state snapshots). No media, no model caches.
 - **`/` keeps only a 1% ext4 reserve** (about 9 GiB, not the default 5%). Set by hand on 2026-12-22 with `sudo tune2fs -m 1 /dev/nvme0n1p2`; it is not in Nix and survives reboots. A reinstall goes back to 5%, which takes 37 GiB off the free space the disk alerts see.
-- **Rust build caches are capped at 10 GB.** Board task agents build etd in `~/etd-task-<n>` checkouts on `/`. A full test build is about 8 GB (it was about 30 GB before etd got line tables only in its dev profile, 2026-12-23). Every hour any `~/<project>/target` over 10 GB loses its `debug/` folder, unless a build wrote there in the last 30 minutes. Module: `home/optional/cargo-target-cap.nix`.
+- **Only the newest Rust build of each repo stays, up to 10 GB.** Board task agents build etd in `~/etd-task-<n>` checkouts on `/`; a full test build is about 8 GB. Details: [trigkey](trigkey.md) and `pkgs/cargo-target-cap.nix`.
 - **Only service state is backed up**, by `gmktec-state` at 05:45 (`hosts/nixos/gmktec/backup.nix`). `/data` can be re-downloaded. See [Backup](../services/backup.md).
 
 ## Local inference
