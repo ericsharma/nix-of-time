@@ -1,6 +1,8 @@
 { pkgs, ... }:
 
 {
+  imports = [ ../../common/codex.nix ];
+
   # ── Nix daemon ───────────────────────────────────────────────────────────────
   # Flakes + nix-command are on for every other host in this repo. Keep parity
   # so darwin-rebuild doesn't need --extra-experimental-features on every call.

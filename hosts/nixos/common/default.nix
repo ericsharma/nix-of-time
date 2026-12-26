@@ -7,6 +7,7 @@
 
 {
   imports = [
+    ../../common/codex.nix
     ./sops.nix
   ];
 
