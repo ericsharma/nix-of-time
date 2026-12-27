@@ -20,8 +20,8 @@ in
   # Runs on trigkey (primary DNS) and gmktec (secondary DNS), with the same
   # settings. Each instance keeps its own query log and stats.
   # DNS: 53 on the LAN and loopback addresses
-  # Web UI: 127.0.0.1:3010, on the LAN as http://adguard.local (trigkey) and
-  #   http://gmktec.adguard.local (gmktec), via inventory.nix
+  # Web UI: 127.0.0.1:3010, on the LAN as https://adguard.local (trigkey) and
+  #   https://gmktec.adguard.local (gmktec), via inventory.nix
   # Data: /var/lib/AdGuardHome (query log + stats only, not backed up — the
   #   config that matters is below)
   #
@@ -30,6 +30,10 @@ in
   #
   # The web UI has no login. It is LAN-only through portless. Anyone on the
   # LAN can pause blocking; nothing more.
+
+  # mdns4_minimal skips multi-label names. Preserve the existing Avahi
+  # alias for Apple clients and make it work on both hosts (including etd).
+  networking.hosts.${lanAddresses.gmktec} = [ "gmktec.adguard.local" ];
 
   services.adguardhome = {
     enable = true;

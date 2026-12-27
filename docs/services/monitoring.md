@@ -16,7 +16,7 @@ Run the commands on this page on trigkey.
 
 1. Add the host to `inventory.nix`. `mkTargets` creates a `node` and a `cadvisor` target for every host.
 2. Import `hosts/nixos/optional/monitoring/exporters.nix` on that host.
-3. `rebuild` trigkey, then check:
+3. Deploy trigkey, then check the probes.
 
 ```bash
 curl -s 'http://127.0.0.1:9090/api/v1/targets?state=active' \
@@ -28,8 +28,8 @@ curl -s 'http://127.0.0.1:9090/api/v1/targets?state=active' \
 Every `*.local` alias gets a blackbox probe (job `portless`, every 30 s) and a row on the **Portless Services** dashboard.
 
 1. Add the alias to the host's `portlessAliases` in `inventory.nix`: `<alias> = { port = <port>; name = "<Display Name>"; };`
-2. Rebuild the host that publishes it.
-3. `rebuild` trigkey, then check:
+2. [Renew the certificate](../networking.md#renew-a-certificate) and deploy the host that publishes it.
+3. Deploy trigkey, then check the probes.
 
 ```bash
 curl -s -G 'http://127.0.0.1:9090/api/v1/query' --data-urlencode 'query=probe_success{job="portless"}' \
@@ -38,7 +38,8 @@ curl -s -G 'http://127.0.0.1:9090/api/v1/query' --data-urlencode 'query=probe_su
 
 Reading the results:
 
-- The probe goes through the portless proxy, so it catches a dead backend (502) and a lost route (404).
+- Blackbox connects by inventory IP on 443 and checks the certificate against the LAN root and alias name. Grafana warns 30 days before expiry.
+- The probe goes through the Portless proxy, so it catches a dead backend (502) and a lost route (404).
 - `401` and `403` count as up. `502` does not.
 - Redirects aren't followed, because blackbox can't resolve `*.local` names.
 - `finance.local` is red whenever the dev server isn't running. That's expected.

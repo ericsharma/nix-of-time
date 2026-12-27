@@ -48,7 +48,19 @@ creation_rules:
           - *racknerd
           - *racknerd-pangolin
 
-  # Per-host secrets (for future expansion)
+  # Only the operator issues Portless certificates. Neither host's SSH
+  # identity can decrypt the CA key or the other host's server key.
+  - path_regex: secrets/portless-ca\.yaml$
+    key_groups:
+      - age:
+          - *personal
+
+  - path_regex: secrets/gmktec/.*\.yaml$
+    key_groups:
+      - age:
+          - *personal
+          - *gmktec
+
   - path_regex: secrets/trigkey/.*\.yaml$
     key_groups:
       - age:

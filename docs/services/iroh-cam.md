@@ -2,7 +2,7 @@
 
 An ESP32-CAM on Wi-Fi streams JPEG frames over iroh (encrypted QUIC, dialed
 by endpoint id). The viewer service on trigkey dials it and serves the stream
-as MJPEG on the LAN at **http://cam.local**.
+as MJPEG on the LAN at **https://cam.local**.
 
 - Source: `~/iroh-cam` (firmware, viewer, flash script). Its README has the
   protocol, the build settings and the flash steps.
@@ -14,9 +14,9 @@ as MJPEG on the LAN at **http://cam.local**.
 
 | URL | What |
 |-----|------|
-| `http://cam.local/` | Full-window live view |
-| `http://cam.local/stream` | Raw MJPEG, for VLC or another player |
-| `http://cam.local/snapshot.jpg` | One fresh frame |
+| `https://cam.local/` | Full-window live view |
+| `https://cam.local/stream` | Raw MJPEG, for VLC or another player |
+| `https://cam.local/snapshot.jpg` | One fresh frame |
 
 The viewer dials the camera only while a page is open, and hangs up 10 s after
 the last one closes. The first frame takes about 5 s.
@@ -27,7 +27,7 @@ the last one closes. The first frame takes about 5 s.
   `ALLOWED_VIEWERS`. trigkey's viewer key (`~/.config/iroh-cam/viewer.key`,
   id `01764596…0982`) is the only one now. Another viewer (a phone app, a
   laptop) needs its id added and a reflash.
-- **LAN side:** plain HTTP with no login. Anyone on the LAN can watch. Do not
+- **LAN side:** HTTPS with no login. Anyone on the LAN can watch. Do not
   expose it through Pangolin.
 
 ## Fix

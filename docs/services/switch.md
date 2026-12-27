@@ -6,7 +6,7 @@ One physical Switch sits in its dock. HDMI goes into a USB capture card on gmkte
 |------------|-----|
 | Play from a laptop | Moonlight → **Switch**. The keyboard drives the Switch. See [Sunshine](sunshine.md) |
 | Run a shiny hunt | Moonlight → **Automation**. See [Pokémon Automation](pokemon-automation.md) |
-| Type FireRed ACE box codes | `http://ace.local` ([ACE Typer](https://github.com/ericsharma/ace-typer)) |
+| Type FireRed ACE box codes | `https://ace.local` ([ACE Typer](https://github.com/ericsharma/ace-typer)) |
 | Use a Bluetooth controller | [NXBT](nxbt.md) on trigkey, off since 2026-10-08 |
 
 ## Who holds what

@@ -5,7 +5,7 @@ There are two separate Jellyfin servers, one per machine, with different librari
 | | trigkey | gmktec |
 |---|---------|--------|
 | Use for | Guitar DVDs | TV and films |
-| Address | `http://trigkey:8096` | `http://jellyfin.local` or `http://192.168.0.51:8096` |
+| Address | `http://trigkey:8096` | `https://jellyfin.local` or `http://192.168.0.51:8096` |
 | Module | `hosts/nixos/optional/jellyfin.nix` | `hosts/nixos/gmktec/jellyfin.nix` |
 | Library | `guitar` bucket, read-only rclone mount at `/srv/jellyfin/media` | `/data/media/{tv,movies}` on the NVMe |
 | Filled by | `/dvd-rip` | Sonarr, Radarr |

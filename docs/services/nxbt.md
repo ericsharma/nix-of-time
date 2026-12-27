@@ -10,7 +10,7 @@ Time: about 15 minutes, plus a kernel build of about 1.5 h and a reboot.
 
 1. In `hosts/nixos/trigkey/default.nix`, add `./nxbt.nix` to `imports`.
 2. In `inventory.nix`, under trigkey's `portlessAliases`, add `nxbt = { port = 8170; name = "NXBT (Switch controller)"; };`.
-3. Run `rebuild`, then reboot trigkey. The kernel patch works only after the reboot.
+3. [Renew the certificate](../networking.md#renew-a-certificate) and deploy, then reboot trigkey. The kernel patch works only after the reboot.
 4. Pair the Switch again: [Test it with a Switch 2](#test-it-with-a-switch-2).
 
 While NXBT is on:
@@ -21,7 +21,7 @@ While NXBT is on:
 
 | Item | Value |
 |------|-------|
-| Web app | `http://nxbt.local` on the LAN (keyboard, ACE panel). A browser gamepad needs the SSH tunnel to `127.0.0.1:8170`. No auth. |
+| Web app | `https://nxbt.local` on the LAN with the LAN CA trusted. No auth. |
 | Module | `hosts/nixos/trigkey/nxbt.nix` |
 | Upstream | [Brikwerk/nxbt](https://github.com/Brikwerk/nxbt) at `ec4b800` (2023-07-04), Python 3.13, current nixpkgs dependencies |
 | Adapter | `hci0`, Intel AX200, in trigkey |
@@ -45,7 +45,7 @@ On the laptop:
 ssh -N -L 8170:127.0.0.1:8170 eric@192.168.0.202
 ```
 
-Keep it open. In a browser on the laptop, open `http://localhost:8170`. Use `localhost`, not the LAN IP. Browsers permit the Gamepad API only on a secure origin, and `localhost` is one. For the keyboard only, open `http://nxbt.local` instead; you need no tunnel.
+Keep it open. In a browser on the laptop, open `http://localhost:8170`. Use `localhost`, not the LAN IP. Browsers permit the Gamepad API only on a secure origin, and `localhost` is one. With the LAN CA trusted you can also use `https://nxbt.local` directly.
 
 ### 2. Open "Change Grip/Order" on the Switch 2
 

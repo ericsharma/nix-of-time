@@ -74,7 +74,7 @@ Loopback only, no rule: Prometheus (9090), garage-webui (3909).
 | 8081 | `llama-server`, when started by hand with `--host 0.0.0.0` | LAN |
 | 47984, 47989, 47990, 48010; UDP 47998-48000, 48002, 48010 | Sunshine (pairing, web UI, RTSP, streams) | LAN |
 
-Portless adds TCP 1355 and UDP 5353, scoped to the LAN, on both hosts.
+Portless adds TCP 443 (HTTPS), TCP 80 (redirect only) and UDP 5353 (mDNS), scoped to the LAN, on both hosts.
 
 **Don't use `openFirewall = true` on gmktec.** It opens the port on every interface, and some modules open extra ports (Jellyfin adds DLNA). One scoped `extraInputRules` line opens exactly one thing.
 
@@ -82,13 +82,48 @@ Portless adds TCP 1355 and UDP 5353, scoped to the LAN, on both hosts.
 
 [Portless](https://portless.sh) gives LAN services a `<alias>.local` name, so nobody needs a port number. Both hosts run it. Module: `hosts/nixos/optional/portless.nix`.
 
+### Trust HTTPS on a client
+
+Install the public root `certs/portless/ca.crt` from this checkout on each client.
+Both NixOS hosts already trust it. Verify its SHA-256 fingerprint over a trusted
+channel before installing it. On an iPhone or iPad, install the profile and
+[enable full trust](https://support.apple.com/en-us/102390) for **Portless LAN Root**.
+
+```bash
+openssl x509 -in certs/portless/ca.crt -noout -sha256 -fingerprint
+curl --cacert certs/portless/ca.crt -I https://adguard.local/
+```
+
+Portless redirects old HTTP links to HTTPS. TLS ends at the proxy. Loopback
+connections to backends and any direct LAN ports keep their own protocols.
+Services without a login still admit anyone on the LAN.
+
 ### Add a name
 
 1. In `inventory.nix`, under the host's `portlessAliases`, add `<alias> = { port = <port>; name = "<Display Name>"; };`
-2. Rebuild that host.
-3. Rebuild trigkey. This adds the probe to the **Portless Services** dashboard.
+2. Reissue that host's certificate as described below and deploy the host.
+3. Deploy trigkey if the alias is on gmktec. This updates the **Portless Services** dashboard and E.T. bookmarks.
 
 The key is the mDNS name, so keep it a slug. `name` is only the dashboard label.
+
+### Renew a certificate
+
+Grafana warns 30 days before expiry. From the repository root with the personal
+SOPS identity, run the following for the affected host. Use the same procedure
+after adding or removing names. A build checks all declared names against the
+certificate.
+
+```bash
+host=gmktec  # or trigkey
+nix shell nixpkgs#openssl nixpkgs#jq nixpkgs#sops -c scripts/portless-cert.sh "$host"
+deploy "$host"
+```
+
+Keep the updated `certs/portless/<host>.crt` and `secrets/<host>/portless.yaml`
+together. Each proxy receives only its own server key through systemd.
+`secrets/portless-ca.yaml` is encrypted to the personal identity only. Preserve
+that identity for renewals. Replacing the root requires updating all clients.
+`/var/lib/portless` holds disposable route state.
 
 ### Current names
 
@@ -97,6 +132,8 @@ The key is the mDNS name, so keep it a slug. `name` is only the dashboard label.
 | `sonarr.local` | gmktec | 8989 | Sonarr |
 | `radarr.local` | gmktec | 7878 | Radarr |
 | `prowlarr.local` | gmktec | 9696 | Prowlarr |
+| `chaptarr.local` | gmktec | 8789 | Chaptarr |
+| `ace.local` | gmktec | 8171 | ACE Typer |
 | `sabnzbd.local` | gmktec | 8080 | SABnzbd |
 | `jellyfin.local` | gmktec | 8096 | Jellyfin |
 | `seerr.local` | gmktec | 5055 | Seerr |
@@ -107,19 +144,18 @@ The key is the mDNS name, so keep it a slug. `name` is only the dashboard label.
 | `adguard.local` | trigkey | 3010 | AdGuard Home web UI |
 | `nam-shub.local` | trigkey | 4220 | nam-shub wisdom index |
 | `resume.local` | trigkey | 4208 | ericsharma.xyz personal site |
+| `daybook.local` | trigkey | 4240 | Daybook |
 | `cam.local` | trigkey | 4230 | iroh-cam viewer (ESP32-CAM) |
 
 ### Rules
 
 - **One host per name.** mDNS renames a duplicate (`jellyfin-2.local`), and which host wins changes across reboots. The host you develop on owns the bare name; the other prefixes its host name with a hyphen (`trigkey-finance`).
 - **`.local` is required.** mDNS answers only for `.local` ([RFC 6762](https://www.rfc-editor.org/rfc/rfc6762)), and portless forces it in LAN mode.
-- **No dots in alias names.** A multi-label name like `a.b.local` resolves on Apple devices, but not through the hosts' own `mdns4_minimal` or Windows' built-in mDNS. `trigkey.finance.local` failed on trigkey itself, so etd and E.T.'s Browser could not open it.
-- **A host reaches its own names on port 80.** An output nat rule (`fib daddr type local`) redirects the host's own port-80 requests to portless, so `curl -sI http://<alias>.local/` works on the host too.
+- **No dots in alias names.** A multi-label name like `a.b.local` resolves on Apple devices, but not through the hosts' own `mdns4_minimal` or Windows' built-in mDNS. Both NixOS hosts pin the existing exception `gmktec.adguard.local` to gmktec in `adguardhome.nix` for E.T. and local clients.
 - **Is it up?** Check the Grafana **Portless Services** dashboard. See [Monitoring](services/monitoring.md#portless-probes).
 - **App is up but every name fails to resolve?** Run `pgrep -c avahi-publish`. If it prints 0, the publishers died. Fix: `sudo systemctl restart portless`. Why: a comment on `requires` in the module.
 - **A name fails only sometimes, after 5 s?** On the hosts, each `.local` lookup first asks DNS for the `local` SOA (nss-mdns does this), so it needs AdGuard to answer. See [AdGuard Home](services/adguardhome.md).
 
-HTTPS is off, because every client would need portless's CA installed. Flip `services.portless.tls` to change that. `/var/lib/portless` is not backed up: routes are declared in config, and the CA regenerates.
 
 ## Internal networking
 

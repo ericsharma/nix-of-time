@@ -4,7 +4,7 @@
 # the ESP32-S3 board that Pokémon Automation uses as a wired Pro Controller
 # (./pokemon-automation.nix). https://github.com/ericsharma/ace-typer
 #
-# Port: 8171 on 127.0.0.1; the LAN reaches it as http://ace.local through
+# Port: 8171 on 127.0.0.1; the LAN reaches it as https://ace.local through
 #       portless (inventory.nix). No auth: anyone on the LAN can type on the
 #       Switch.
 # Also: live keys for the Moonlight "Switch" app (./sunshine.nix turns them

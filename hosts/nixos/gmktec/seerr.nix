@@ -67,7 +67,7 @@ let
     # reconcile: say so and succeed, so a fresh deploy does not show a failed
     # unit.
     if ! api GET /settings/main >/dev/null 2>&1; then
-      echo "seerr has no owner yet: sign in at http://seerr.local with a Jellyfin admin," >&2
+      echo "seerr has no owner yet: sign in at https://seerr.local with a Jellyfin admin," >&2
       echo "then run: systemctl restart seerr-reconcile" >&2
       exit 0
     fi
@@ -152,16 +152,16 @@ let
     # Seerr talks to Jellyfin on 127.0.0.1, but builds its "Play on Jellyfin"
     # links from externalHostname. Empty, those links send the browser to its
     # own loopback. Both routes merge a partial body into the stored settings.
-    api POST /settings/jellyfin -d '{"externalHostname": "http://jellyfin.local"}' >/dev/null
-    api POST /settings/main -d '{"applicationUrl": "http://seerr.local"}' >/dev/null
-    echo "links point at http://jellyfin.local, app URL http://seerr.local"
+    api POST /settings/jellyfin -d '{"externalHostname": "https://jellyfin.local"}' >/dev/null
+    api POST /settings/main -d '{"applicationUrl": "https://seerr.local"}' >/dev/null
+    echo "links point at https://jellyfin.local, app URL https://seerr.local"
 
     api POST /settings/initialize >/dev/null
   '';
 in
 {
   # ── Seerr (request front end for Jellyfin, Sonarr and Radarr) ────────────────
-  # Port: 5055 (loopback; LAN reaches it as http://seerr.local through portless)
+  # Port: 5055 (loopback; LAN reaches it as https://seerr.local through portless)
   # Config: the setup wizard once (Jellyfin admin sign-in), then this module.
   #   seerr-reconcile.service writes the Sonarr and Radarr links and the
   #   Jellyfin library selection through the REST API on every deploy.

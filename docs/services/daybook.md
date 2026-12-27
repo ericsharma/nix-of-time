@@ -4,7 +4,7 @@ One searchable page per day, built from services already running on trigkey: whe
 
 | | |
 |---|---|
-| LAN | http://daybook.local |
+| LAN | https://daybook.local |
 | Away | https://daybook.ericsharma.xyz (Pangolin SSO on every path) |
 | Module | `hosts/nixos/optional/daybook.nix` |
 | Data | Postgres database `daybook`, role `daybook` (peer auth) |

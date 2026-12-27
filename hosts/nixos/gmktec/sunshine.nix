@@ -177,7 +177,7 @@ in
   # in ../common already starts eric's systemd user instance at boot, so this
   # works with nobody logged in.
   #
-  # No portless alias on purpose. Portless runs with `tls = false` and proxies
+  # No portless alias on purpose. Portless terminates TLS and proxies
   # plain HTTP to localhost:<port>; Sunshine's 47990 speaks TLS only, so a
   # `sunshine.local` name would serve a protocol error rather than the UI.
   # Reach it at https://192.168.0.51:47990 and accept the self-signed cert.

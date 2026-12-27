@@ -4,8 +4,8 @@ AdGuard Home is the DNS server for the LAN. It blocks ads, trackers, malware dom
 
 | Instance | DNS | Web UI | Role |
 |----------|-----|--------|------|
-| trigkey | `192.168.0.202:53` | `http://adguard.local` | Primary DNS for the LAN |
-| gmktec | `192.168.0.51:53` | `http://gmktec.adguard.local` | Secondary DNS for the LAN |
+| trigkey | `192.168.0.202:53` | `https://adguard.local` | Primary DNS for the LAN |
+| gmktec | `192.168.0.51:53` | `https://gmktec.adguard.local` | Secondary DNS for the LAN |
 
 - Module: `hosts/nixos/optional/adguardhome.nix`. trigkey and gmktec import it.
 - Web UI: `127.0.0.1:3010` on each host, put on the LAN by portless. No login.

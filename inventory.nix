@@ -122,12 +122,6 @@
     };
   };
 
-  # The port the portless daemon really listens on. `services.portless.
-  # internalPort` defaults to the same value; nftables redirects 80 to it on
-  # each host (prerouting for the LAN, output for the host itself). Probes
-  # name it explicitly anyway.
-  portlessPort = 1355;
-
   # Where `deploy <host>` (home/common/deploy.nix) sends each
   # nixosConfiguration. null: deploy only on the host itself — trigkey does
   # not trust pushed closures. A user other than root gets --sudo.

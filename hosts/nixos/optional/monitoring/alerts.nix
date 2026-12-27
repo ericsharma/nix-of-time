@@ -594,6 +594,20 @@ in
           rules = [
             (
               (backupRule {
+                uid = "portless-cert-expiry";
+                title = "Portless certificate expires within 30 days";
+                # One certificate per host, shared by all of its aliases.
+                expr = "time() + 30 * 86400 - min by (instance) (probe_ssl_earliest_cert_expiry{job=\"portless\"})";
+                forDuration = "10m";
+                summary = "Renew the Portless certificate on {{ index .Labels \"instance\" }} with scripts/portless-cert.sh and deploy that host.";
+              })
+              // {
+                ruleGroup = "security";
+                labels.severity = "warning";
+              }
+            )
+            (
+              (backupRule {
                 uid = "pangolin-sso-unenforced";
                 title = "Pangolin SSO not enforced";
                 expr = "pangolin_sso_enforced == 0";

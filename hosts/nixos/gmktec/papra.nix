@@ -45,7 +45,7 @@
     ];
   };
 
-  sops.secrets."papra/env" = { };
+  sops.secrets."papra/env".restartUnits = [ "podman-papra.service" ];
 
   # The papra image runs as `nonroot` (uid/gid 999), NOT root, and the uidmap
   # above shifts that to host 300999. The bind mount must be owned by that ID,

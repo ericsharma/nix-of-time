@@ -88,6 +88,12 @@ let
             http = {
               method = "GET";
               headers.Host = p.fqdn;
+              # Dial the inventory IP, but send SNI and verify the alias.
+              fail_if_not_ssl = true;
+              tls_config = {
+                server_name = p.fqdn;
+                ca_file = "${../../../../certs/portless/ca.crt}";
+              };
               # A LAN UI behind a login answers 401/403 and is still up; the
               # *arrs and Jellyfin answer 200 or a redirect. 502 is left out on
               # purpose — that is portless reporting its backend is gone, which
@@ -221,7 +227,7 @@ in
         scrape_interval = "30s";
         metrics_path = "/probe";
         static_configs = map (p: {
-          targets = [ "http://${p.address}:${toString inventory.portlessPort}/" ];
+          targets = [ "https://${p.address}/" ];
           labels = {
             instance = p.host;
             alias = p.fqdn;

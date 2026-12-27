@@ -16,7 +16,7 @@
 # Why 0.13.0 and not the newest tag: from v0.13.1 upstream sets
 # `packageManager: pnpm@11` and `engines.node >=24`, which nixpkgs 25.11 could
 # not build. 0.13.0 has everything this module uses: `proxy start --lan`,
-# `alias`, `list --json`, and `--no-tls`. nixpkgs 26.05 ships pnpm 11, so a
+# `alias`, `list`, and custom TLS certificates. nixpkgs 26.05 ships pnpm 11, so a
 # newer tag is possible now; that is a separate, tested upgrade.
 #
 # Built with pnpm 11 although the tag was made with pnpm 9: nixpkgs 26.05
@@ -71,6 +71,15 @@ stdenv.mkDerivation (finalAttrs: {
     runHook preBuild
     pnpm --filter portless build
     runHook postBuild
+  '';
+
+  # The service has CAP_NET_BIND_SERVICE. Let the kernel decide whether it
+  # can bind 443 instead of prompting for sudo just because its UID isn't 0.
+  # Using 443 also keeps the built-in HTTP redirects free of a port suffix.
+  postPatch = ''
+    substituteInPlace packages/portless/src/cli.ts \
+      --replace-fail 'proxyPort < PRIVILEGED_PORT_THRESHOLD &&' \
+                     'proxyPort < PRIVILEGED_PORT_THRESHOLD && process.env.PORTLESS_SYSTEMD_BIND !== "1" &&'
   '';
 
   # `pnpm deploy` is not used, and is not needed.
