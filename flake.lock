@@ -363,11 +363,11 @@
     "pirousync": {
       "flake": false,
       "locked": {
-        "lastModified": 1791941887,
-        "narHash": "sha256-93UTiuoy419TlHLMYhAWWWPVehDkI4FIR8FQNmm72dw=",
+        "lastModified": 1798495532,
+        "narHash": "sha256-faoQEmY5RLLV22nLby4W2u3NU0rHOY8+/he337IA8vg=",
         "ref": "refs/heads/main",
-        "rev": "9668270fc8822db303c968ca447835b5381550c8",
-        "revCount": 91,
+        "rev": "6b174c34faaf66c5db8d830d505d671b6fb40c89",
+        "revCount": 93,
         "type": "git",
         "url": "ssh://git@github.com/ericsharma/PiroueSync"
       },
