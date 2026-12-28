@@ -51,11 +51,11 @@
     "ericsharma-xyz": {
       "flake": false,
       "locked": {
-        "lastModified": 1798307228,
-        "narHash": "sha256-FrAJy3nwJJvM59knaB807myIyTQcPQzvxNs3BPTuPCQ=",
+        "lastModified": 1798381862,
+        "narHash": "sha256-tPjo8DJsLiwLvS6+A2VO73fRZ1xi/UHIdNCOmgw+8SI=",
         "ref": "refs/heads/main",
-        "rev": "316165629eb24901a8a8382d743fab99deba301e",
-        "revCount": 53,
+        "rev": "4fa23b29ab542d7848996c9b81a2b99fd88d2ac6",
+        "revCount": 54,
         "type": "git",
         "url": "ssh://git@github.com/ericsharma/ericsharma.xyz"
       },
@@ -363,11 +363,11 @@
     "pirousync": {
       "flake": false,
       "locked": {
-        "lastModified": 1798495532,
-        "narHash": "sha256-faoQEmY5RLLV22nLby4W2u3NU0rHOY8+/he337IA8vg=",
+        "lastModified": 1798495731,
+        "narHash": "sha256-QNKtY1npFlvTVQDmEcnK9C9ewxr9L/6j1Sh1hBz49tg=",
         "ref": "refs/heads/main",
-        "rev": "6b174c34faaf66c5db8d830d505d671b6fb40c89",
-        "revCount": 93,
+        "rev": "0d1436a884e61396ffd7f6f89147c05835d506cc",
+        "revCount": 94,
         "type": "git",
         "url": "ssh://git@github.com/ericsharma/PiroueSync"
       },
