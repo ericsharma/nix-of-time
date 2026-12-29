@@ -70,6 +70,12 @@ CREATE TABLE IF NOT EXISTS votes (
 CREATE INDEX IF NOT EXISTS votes_section_model_idx ON votes (section, model_id);
 CREATE INDEX IF NOT EXISTS votes_section_fp_idx ON votes (section, fp_hash);
 CREATE INDEX IF NOT EXISTS votes_section_email_idx ON votes (section, email_hash) WHERE email_hash IS NOT NULL;
+DO $$
+BEGIN
+  IF EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'grafana') THEN
+    GRANT SELECT ON TABLE votes TO "grafana";
+  END IF;
+END $$;
 """
 
 

@@ -31,6 +31,9 @@
     "pgweb/bookmarks/pirousync.toml".text = ''
       url = "postgres:///pirousync?host=/run/postgresql&sslmode=disable"
     '';
+    "pgweb/bookmarks/ericsharma-votes.toml".text = ''
+      url = "postgres:///ericsharma-votes?host=/run/postgresql&sslmode=disable"
+    '';
   };
 
   systemd.services.pgweb = {

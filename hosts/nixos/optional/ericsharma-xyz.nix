@@ -86,6 +86,12 @@
         ensureDBOwnership = true;
         ensureClauses.login = true;
       }
+      {
+        # Read-only role used by Grafana's Unix-socket datasource (SELECT granted
+        # on `votes` by ericsharma-votes.py at startup).
+        name = "grafana";
+        ensureClauses.login = true;
+      }
     ];
   };
 

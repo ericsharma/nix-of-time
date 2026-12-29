@@ -1,0 +1,245 @@
+{
+  "uid": "ericsharma-votes",
+  "title": "ericsharma.xyz — Votes",
+  "description": "Pixel art and claymation rendition votes from ericsharma.xyz (read-only view of PostgreSQL ericsharma-votes).",
+  "tags": ["ericsharma-xyz", "votes", "postgres"],
+  "timezone": "browser",
+  "editable": false,
+  "schemaVersion": 39,
+  "refresh": "1m",
+  "time": { "from": "now-30d", "to": "now" },
+  "templating": { "list": [] },
+  "annotations": { "list": [] },
+  "panels": [
+    {
+      "id": 1,
+      "title": "Total Votes",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 0, "y": 0 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "EricsharmaVotesPG" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "blue", "value": null }] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "none", "textMode": "value" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*)::int AS total FROM votes;"
+        }
+      ]
+    },
+    {
+      "id": 2,
+      "title": "Pixel Art Votes",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 6, "y": 0 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "EricsharmaVotesPG" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "purple", "value": null }] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "none", "textMode": "value" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*)::int AS pixels FROM votes WHERE section = 'pixels';"
+        }
+      ]
+    },
+    {
+      "id": 3,
+      "title": "Claymation Votes",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 12, "y": 0 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "EricsharmaVotesPG" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "orange", "value": null }] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "none", "textMode": "value" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*)::int AS clay FROM votes WHERE section = 'clay';"
+        }
+      ]
+    },
+    {
+      "id": 4,
+      "title": "With Email",
+      "type": "stat",
+      "gridPos": { "h": 4, "w": 6, "x": 18, "y": 0 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "EricsharmaVotesPG" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "color": { "mode": "thresholds" },
+          "thresholds": { "mode": "absolute", "steps": [{ "color": "green", "value": null }] }
+        },
+        "overrides": []
+      },
+      "options": { "colorMode": "value", "graphMode": "none", "textMode": "value" },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT COUNT(*)::int AS with_email FROM votes WHERE email IS NOT NULL;"
+        }
+      ]
+    },
+    {
+      "id": 5,
+      "title": "Pixel Art Standings",
+      "type": "barchart",
+      "gridPos": { "h": 8, "w": 12, "x": 0, "y": 4 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "EricsharmaVotesPG" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": { "mode": "fixed", "fixedColor": "purple" },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "xField": "model",
+        "legend": { "displayMode": "hidden", "placement": "bottom" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT m.label AS model, COUNT(v.id)::int AS votes FROM (VALUES ('opus-5.5','Opus 5.5'),('opus-5.6','Opus 5.6'),('helium','Helium'),('gpt-6.3-astra','GPT-6.3-Astra')) AS m(id, label) LEFT JOIN votes v ON v.section = 'pixels' AND v.model_id = m.id GROUP BY m.label ORDER BY votes DESC, m.label ASC;"
+        }
+      ]
+    },
+    {
+      "id": 6,
+      "title": "Claymation Standings",
+      "type": "barchart",
+      "gridPos": { "h": 8, "w": 12, "x": 12, "y": 4 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "EricsharmaVotesPG" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "color": { "mode": "fixed", "fixedColor": "orange" },
+          "min": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "orientation": "horizontal",
+        "showValue": "always",
+        "xField": "model",
+        "legend": { "displayMode": "hidden", "placement": "bottom" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT m.label AS model, COUNT(v.id)::int AS votes FROM (VALUES ('clay-opus-5.6','Opus 5.6'),('clay-gpt-6.3-astra','Codex Astra 6.3'),('clay-helium','Gemini Helium')) AS m(id, label) LEFT JOIN votes v ON v.section = 'clay' AND v.model_id = m.id GROUP BY m.label ORDER BY votes DESC, m.label ASC;"
+        }
+      ]
+    },
+    {
+      "id": 7,
+      "title": "Votes Over Time (by day)",
+      "type": "timeseries",
+      "gridPos": { "h": 8, "w": 16, "x": 0, "y": 12 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "EricsharmaVotesPG" },
+      "fieldConfig": {
+        "defaults": {
+          "unit": "short",
+          "decimals": 0,
+          "min": 0,
+          "custom": { "drawStyle": "bars", "fillOpacity": 70, "stacking": { "mode": "normal" } }
+        },
+        "overrides": []
+      },
+      "options": { "legend": { "displayMode": "list", "placement": "bottom" } },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "time_series",
+          "rawQuery": true,
+          "rawSql": "SELECT date_trunc('day', updated_at) AS time, section AS metric, COUNT(*)::int AS value FROM votes WHERE $__timeFilter(updated_at) GROUP BY 1, 2 ORDER BY 1;"
+        }
+      ]
+    },
+    {
+      "id": 8,
+      "title": "Anonymous vs Email",
+      "type": "piechart",
+      "gridPos": { "h": 8, "w": 8, "x": 16, "y": 12 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "EricsharmaVotesPG" },
+      "fieldConfig": {
+        "defaults": { "unit": "short" },
+        "overrides": []
+      },
+      "options": {
+        "pieType": "donut",
+        "legend": { "displayMode": "table", "placement": "bottom", "values": ["value", "percent"] },
+        "tooltip": { "mode": "single" }
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT CASE WHEN email IS NULL THEN 'Anonymous' ELSE 'Email provided' END AS voter_type, COUNT(*)::int AS votes FROM votes GROUP BY 1 ORDER BY 2 DESC;"
+        }
+      ]
+    },
+    {
+      "id": 9,
+      "title": "Recent Votes",
+      "type": "table",
+      "gridPos": { "h": 9, "w": 24, "x": 0, "y": 20 },
+      "datasource": { "type": "grafana-postgresql-datasource", "uid": "EricsharmaVotesPG" },
+      "fieldConfig": {
+        "defaults": {},
+        "overrides": [
+          { "matcher": { "id": "byName", "options": "updated_at" }, "properties": [{ "id": "custom.width", "value": 180 }] },
+          { "matcher": { "id": "byName", "options": "created_at" }, "properties": [{ "id": "custom.width", "value": 180 }] },
+          { "matcher": { "id": "byName", "options": "section" }, "properties": [{ "id": "custom.width", "value": 100 }] },
+          { "matcher": { "id": "byName", "options": "model_id" }, "properties": [{ "id": "custom.width", "value": 160 }] }
+        ]
+      },
+      "options": { "showHeader": true, "sortBy": [{ "displayName": "updated_at", "desc": true }] },
+      "targets": [
+        {
+          "refId": "A",
+          "format": "table",
+          "rawQuery": true,
+          "rawSql": "SELECT updated_at, section, model_id, COALESCE(email, '(anonymous)') AS voter, created_at FROM votes ORDER BY updated_at DESC LIMIT 100;"
+        }
+      ]
+    }
+  ]
+}

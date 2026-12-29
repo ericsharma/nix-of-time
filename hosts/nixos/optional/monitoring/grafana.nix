@@ -13,6 +13,7 @@ let
     trigkey-overview = ../dashboards/trigkey-overview.json;
     media-storage = ../dashboards/media-storage.json;
     portless-services = ../dashboards/portless-services.json;
+    ericsharma-votes = ../dashboards/ericsharma-votes.json;
   };
 
   airgradientPort = import ./airgradient-port.nix;
@@ -86,6 +87,22 @@ in
           url = "http://127.0.0.1:${toString airgradientPort}";
           isDefault = false;
         }
+        {
+          # Read-only Unix-socket connection (peer auth as user `grafana`) to
+          # the ericsharma.xyz rendition votes table.
+          name = "PostgreSQL (ericsharma-votes)";
+          uid = "EricsharmaVotesPG";
+          type = "postgres";
+          url = "/run/postgresql";
+          user = "grafana";
+          access = "proxy";
+          isDefault = false;
+          jsonData = {
+            database = "ericsharma-votes";
+            sslmode = "disable";
+            postgresVersion = 1700;
+          };
+        }
       ];
 
       # ── Dashboards ────────────────────────────────────────────────────────
@@ -114,6 +131,10 @@ in
   };
 
   systemd.services.grafana = {
+    after = [
+      "postgresql.service"
+      "postgresql-setup.service"
+    ];
     serviceConfig.EnvironmentFile = config.sops.secrets."grafana/env".path;
   };
 }
