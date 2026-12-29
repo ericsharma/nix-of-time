@@ -226,9 +226,32 @@ let
                  f"{name} ({window_id} in {session})")
 
 
+        def file_main():
+            # A file waits on a machine for one device (`etd send <path>
+            # <device>`, etd crates/etd/src/inbox.rs): ETD_TARGET is the
+            # device's endpoint id, ETD_FILE the file's hash. etd has looked
+            # already whether E.T. is open there; FOREGROUND is any device's.
+            target = os.environ.get("ETD_TARGET", "")
+            machine = os.environ.get("ETD_MACHINE", "")
+            file = os.environ.get("ETD_FILE", "")
+            what = f"file on {machine} for {target[:10]}"
+            if not target:
+                log(f"skip {what}: no ETD_TARGET")
+                return
+            if rate_limited(f"file-{target[:32]}", what):
+                return
+            body = os.environ.get("ETD_BODY") or os.environ.get("ETD_TITLE") or "A file"
+            # machine/file let a tap fetch this exact file.
+            extra = {"kind": "file", "machine": machine, "file": file}
+            push(machine, body[:160], extra, f"file-{file[:32]}", what, target=target)
+
+
         def manymux_main():
             # Run by etd for a manymux session that wants someone while nobody
             # is attached (etd crates/etd/src/events.rs sets these).
+            if os.environ.get("ETD_KIND") == "file":
+                file_main()
+                return
             machine = os.environ.get("ETD_MACHINE", "")
             session = os.environ.get("ETD_SESSION", "")
             name = f"{machine}/{session}"
@@ -272,10 +295,14 @@ let
             push(name, body[:160], extra, key, name, category)
 
 
-        def push(name, body, extra, collapse, what, category=None):
+        def push(name, body, extra, collapse, what, category=None, target=None):
             devices = sorted(DEVICES.glob("*.json")) if DEVICES.exists() else []
+            if target is not None:
+                # For one device: the record in which E.T. wrote its endpoint
+                # id. A record without one is never it: nothing goes there.
+                devices = [p for p in devices if json.loads(p.read_text()).get("endpoint_id") == target]
             if not devices:
-                log("no registered devices")
+                log("no registered devices" if target is None else f"skip {what}: no device record has this endpoint_id")
                 return
             token = apns_token()
             for path in devices:
