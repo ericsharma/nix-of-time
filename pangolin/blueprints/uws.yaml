@@ -1,0 +1,14 @@
+public-resources:
+  uws:
+    name: Upper West Side in clay
+    mode: http
+    full-domain: uws.ericsharma.xyz
+    auth:
+      # Open on purpose: a static 3D page from public NYC data, no accounts.
+      # Served by the user unit uws-clay.service (~/uws-clay/public) on trigkey.
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 127.0.0.1
+        port: 4212
+        method: http

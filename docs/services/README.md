@@ -32,6 +32,7 @@ Host pages: [trigkey](../fleet/trigkey.md) · [gmktec](../fleet/gmktec.md) · [P
 | Belle Watson Studios | Static SPA | 4204 | `optional/belle-watson-studios.nix` | — |
 | ericsharma.xyz | Personal site: Pangolin route `ericsharma.xyz` (no login), LAN `resume.local` | 4208 | `optional/ericsharma-xyz.nix` | — |
 | Polygon Dynamics | Outer billiards WebGL renderer, `polygons.ericsharma.xyz` | 4211 | `optional/polygon-dynamics.nix` | — |
+| Upper West Side in clay | Static 3D page, `uws.ericsharma.xyz` (no login) | 4212 | none: user unit `uws-clay.service`, repo `~/uws-clay` | — |
 | [Synths](https://github.com/ericsharma/synths) | Browser synth engines (FM-1 firmwares), EternaTV audio sources, `synths.ericsharma.xyz` | 4241 | `optional/synths.nix` | — |
 | Docs site | This documentation | 4209 | `optional/docs-site.nix` | — |
 | nam-shub | Wisdom index, `nam-shub.local`; `nam-shub.ericsharma.xyz` (Pangolin SSO) | 4220 | `optional/nam-shub.nix` | `~/nam-shub/data/` |
