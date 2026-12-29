@@ -496,7 +496,7 @@ def make_handler(dsn, salt, limiter, ntfy_url="", cookie_secure=True, notify=sen
 def main():
     host = os.environ.get("HOST", "127.0.0.1")
     port = int(os.environ.get("PORT", "4219"))
-    dsn = os.environ.get("DATABASE_URL", "dbname=ericsharma_votes user=ericsharma-votes host=/run/postgresql")
+    dsn = os.environ.get("DATABASE_URL", "dbname=ericsharma-votes user=ericsharma-votes host=/run/postgresql")
     cookie_secure = os.environ.get("COOKIE_SECURE", "1") != "0"
 
     raw_salt = read_credential("vote-salt", "VOTE_SALT")

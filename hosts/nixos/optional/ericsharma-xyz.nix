@@ -79,7 +79,7 @@
 
   services.postgresql = {
     enable = true;
-    ensureDatabases = [ "ericsharma_votes" ];
+    ensureDatabases = [ "ericsharma-votes" ];
     ensureUsers = [
       {
         name = "ericsharma-votes";
@@ -102,7 +102,7 @@
     environment = {
       HOST = "127.0.0.1";
       PORT = "4219";
-      DATABASE_URL = "dbname=ericsharma_votes user=ericsharma-votes host=/run/postgresql";
+      DATABASE_URL = "dbname=ericsharma-votes user=ericsharma-votes host=/run/postgresql";
     };
     serviceConfig = {
       ExecStart = "${
