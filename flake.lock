@@ -51,11 +51,11 @@
     "ericsharma-xyz": {
       "flake": false,
       "locked": {
-        "lastModified": 1798576297,
-        "narHash": "sha256-KgfPHB8+uW/eqkPLtyQAIx7UoihxLfGxtHIgKLbwi6s=",
+        "lastModified": 1798578406,
+        "narHash": "sha256-6LutseALUN9R9aSe6jNt1e9IkhFXdiwGldY+/re0Oz4=",
         "ref": "refs/heads/main",
-        "rev": "e92c0bdc0558d944a61efe640a6c9abf39c2d4ef",
-        "revCount": 57,
+        "rev": "c090dc6e4e4a89fb947c4b8b30a1afed8484ed9c",
+        "revCount": 58,
         "type": "git",
         "url": "ssh://git@github.com/ericsharma/ericsharma.xyz"
       },
