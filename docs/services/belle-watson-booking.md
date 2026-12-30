@@ -1,6 +1,6 @@
 # Belle Watson Studio booking
 
-Students book and pay for ballet sessions at `book.bellewatsonstudio.com`. Runs on trigkey, port 4222 (loopback), database `bellebooking`. Module: `hosts/nixos/optional/belle-watson-booking.nix`. The code, the credit rules and the Stripe setup steps are in `booking/README.md` of the `Belle-Watson-Studios` repo.
+Students book and pay for ballet sessions at `book.bellewatsonstudio.com`. Runs on trigkey, port 4222 (loopback), database `bellebooking`. Module: `hosts/nixos/optional/belle-watson-booking.nix`. The code, the payment rules and the Stripe setup steps are in `booking/README.md` of the `Belle-Watson-Studios` repo.
 
 ## Make an admin
 
@@ -39,5 +39,7 @@ When mail goes on, new accounts must confirm their email. An older account that 
 
 ## Fix
 
-- **A student paid and has no credits:** in Stripe, open the webhook endpoint and send the failed event again. An event that arrives twice gives credits only once.
+- **A card did not work:** the Studio page shows it. The student saves another card in the account page, and it is charged at once.
+- **A charge or refund does not finish:** the service tries again each minute and logs the reason (`journalctl -u belle-watson-booking | grep -E "charge|refund"`). A repeated try cannot charge twice.
+- **A member paid and has no sessions:** in Stripe, open the webhook endpoint and send the failed event again. An event that arrives twice counts once.
 - **A student cannot sign in:** Studio → Students → the student → Make a password link.

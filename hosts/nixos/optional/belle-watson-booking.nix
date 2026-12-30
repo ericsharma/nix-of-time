@@ -60,8 +60,6 @@ let
     # postgres.js reads this through src/db/connection.ts, which knows `?host=`.
     DATABASE_URL = "postgres://${user}@/${user}?host=/run/postgresql";
     STUDIO_TZ = "America/New_York";
-    # Later than this many hours before the start, a cancelled credit is used.
-    CANCEL_HOURS = "24";
   };
 
   secrets = config.sops.secrets."belle-watson-booking/env".path;

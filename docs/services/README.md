@@ -29,7 +29,7 @@ Host pages: [trigkey](../fleet/trigkey.md) · [gmktec](../fleet/gmktec.md) · [P
 | [Radio](../media/eternatv.md) | Icecast stream | 8000 Icecast, 8001 public edge | `optional/radio.nix` | `/var/lib/radio/` |
 | [Radio Video](../media/eternatv.md) | HLS video channels | 8088 HLS, 8089 API (no auth) | `optional/radio-video.nix` | `/var/lib/radio-video/` |
 | [EternaTV sidecar](../media/eternatv.md) | Session gate for captures | 8090 | `optional/eternatv-sidecar.nix` | Postgres `eternatv` |
-| [Belle Watson booking](belle-watson-booking.md) | Ballet session booking and passes, `book.bellewatsonstudio.com` (own login) | 4222 | `optional/belle-watson-booking.nix` | Postgres `bellebooking` |
+| [Belle Watson booking](belle-watson-booking.md) | Ballet session booking and payment, `book.bellewatsonstudio.com` (own login) | 4222 | `optional/belle-watson-booking.nix` | Postgres `bellebooking` |
 | Belle Watson Studios | Static SPA | 4204 | `optional/belle-watson-studios.nix` | — |
 | ericsharma.xyz | Personal site: Pangolin route `ericsharma.xyz` (no login), LAN `resume.local` | 4208 | `optional/ericsharma-xyz.nix` | — |
 | Polygon Dynamics | Outer billiards WebGL renderer, `polygons.ericsharma.xyz` | 4211 | `optional/polygon-dynamics.nix` | — |
