@@ -40,6 +40,7 @@ Host pages: [trigkey](../fleet/trigkey.md) · [gmktec](../fleet/gmktec.md) · [P
 | [Daybook](daybook.md) | One timeline per day from Dawarich, Koito, Endurain, Immich, nam-shub; `daybook.local`; `daybook.ericsharma.xyz` (Pangolin SSO) | 4240 | `optional/daybook.nix` | Postgres `daybook` |
 | [iroh-cam](iroh-cam.md) | ESP32-CAM viewer over iroh, `cam.local`, no auth | 4230 | `optional/iroh-cam.nix` | `~/.config/iroh-cam/` (viewer key, not backed up) |
 | [etd](https://github.com/ericsharma/etd) | E.T. reaches tmux over iroh (user service) | — (iroh, no open port) | `home/optional/etd.nix` (repo root) | `~/.config/etd/` |
+| [Bedrock for Pi](bedrock.md) | Open-weight models from Amazon Bedrock for the Pi agent; the key ends 2027-03-30 | — | none: `~/.pi/agent/auth.json` | — |
 | [NXBT](nxbt.md) | Bluetooth Switch controller. **Off** since 2026-10-08 | — | `trigkey/nxbt.nix` (not imported) | — |
 
 ## trigkey — Podman
