@@ -1,0 +1,14 @@
+public-resources:
+  book:
+    name: Belle Watson Booking
+    mode: http
+    full-domain: book.bellewatsonstudio.com
+    auth:
+      # The app has its own sign-in (better-auth); students book without a
+      # Pangolin account, and Stripe posts its webhook here.
+      sso-enabled: false
+    targets:
+      - site: zany-damaraland-mole-rat
+        hostname: 127.0.0.1
+        port: 4222
+        method: http
