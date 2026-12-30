@@ -27,7 +27,7 @@ sudo systemctl start daybook-backfill       # all history, ~10 min; safe to repe
 sudo -u daybook psql daybook                # the data
 ```
 
-An import that fails for one source logs `<source>: FAILED: …` and the other sources still run. The alert **Daybook import failing** fires when a source has not imported without error for 6 h.
+An import that fails for one source logs `<source>: FAILED: …` and the other sources still run. The unit then tries again after 2 minutes, 3 tries at most, because a deploy can stop a source for some seconds. The alert **Daybook import failing** fires when a source has not imported without error for 6 h.
 
 ## Sources
 

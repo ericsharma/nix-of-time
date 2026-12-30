@@ -157,9 +157,15 @@ in
   systemd.services.daybook-ingest = {
     description = "Daybook: import the last 3 hours from every source";
     after = [ "daybook.service" ];
+    # A deploy can stop a source during the import (Immich, 2026-12-29). Try 3
+    # times, then stay failed so the unit-failed alert fires.
+    startLimitIntervalSec = 600;
+    startLimitBurst = 3;
     inherit environment;
     serviceConfig = common // {
       Type = "oneshot";
+      Restart = "on-failure";
+      RestartSec = "2m";
       ExecStart = "${package}/bin/daybook ingest --since 3h";
       ExecStopPost = "+${publishMetric}";
     };
