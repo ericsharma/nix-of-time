@@ -1,10 +1,15 @@
 # Rust build caches must not fill a disk: keeps only the newest build of each
 # repo, in one target/ folder of at most limitGB.
 #
-# Why: etd's Autopilot and other agents build each task in a checkout of its
-# own (~/etd-task-<n>, ~/etd-<n>), with a full target/ of 12 to 31 GB each. A
-# limit per folder did not see that: on 2026-12-26 nine etd checkouts held
-# 158 GB on trigkey, all under the 40 GB limit of then, and / was 90% full.
+# Why: agents build etd in more than one checkout, with a full target/ of 12 to
+# 31 GB each. A limit per folder did not see that: on 2026-12-26 nine etd
+# checkouts held 158 GB on trigkey, all under the 40 GB limit of then, and /
+# was 90% full.
+#
+# etd's checkout slots (~/etd-slot-<n>, since 2026-12-26) do not replace this.
+# etd empties a slot over 20 GB only when the next agent takes it, and never
+# empties the main checkout ~/etd. In the first 4 days with slots, this script
+# emptied five builds of 21 to 27 GB on trigkey. One grew to 24 GB in 6 hours.
 #
 # Each run looks at every ~/<project>/target next to a Cargo.toml:
 #   1. Checkouts with the same origin URL are one repo. The target/ written
