@@ -13,6 +13,7 @@
   imports = [
     # ── Shared modules (../optional), alphabetical ──
     ../optional/adguardhome.nix # primary DNS ad blocker (gmktec runs the secondary)
+    ../optional/belle-watson-booking.nix # book.bellewatsonstudio.com: sessions, passes, Stripe
     ../optional/belle-watson-studios.nix # bellewatsonstudio.com, static (nginx)
     ../optional/daybook.nix # Daybook: one timeline from five services (plan 014)
     ../optional/dawarich.nix # Dawarich location history + PostGIS (Podman), LAN proxy :3030

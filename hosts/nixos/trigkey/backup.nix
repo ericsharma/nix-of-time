@@ -104,7 +104,7 @@ in
         Persistent = true;
       };
       # trigkey's own Postgres: immich, pangolin, eternatv, pirousync,
-      # eric_portfolio, options-ledger. --clean makes the dump self-contained
+      # eric_portfolio, options-ledger, bellebooking. --clean makes the dump self-contained
       # on restore. Any failure fails the unit before restic runs.
       backupPrepareCommand = ''
         set -euo pipefail

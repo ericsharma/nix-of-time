@@ -19,11 +19,11 @@
     "belle-watson-studios": {
       "flake": false,
       "locked": {
-        "lastModified": 1777140915,
-        "narHash": "sha256-pstGZ+UwnsEDthC7PwZZbakTPN9zrHsWb1/PKTwhuDU=",
+        "lastModified": 1798596537,
+        "narHash": "sha256-vDGiAgGAXdTeTmm5bzrKh9B3MKR8qJMQmjTMXlEh2Qw=",
         "ref": "refs/heads/main",
-        "rev": "6b80842a9d038ac84b65dbd728c2199e124bdc42",
-        "revCount": 12,
+        "rev": "07a7ad9fdc9d2c18a6fb75dc7a8dbb657483f3d4",
+        "revCount": 14,
         "type": "git",
         "url": "ssh://git@github.com/ericsharma/Belle-Watson-Studios"
       },
