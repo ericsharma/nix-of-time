@@ -20,6 +20,12 @@
   imports = [ etd.homeManagerModules.default ];
 
   services.etd.enable = true;
+  # No test phase: it compiles 172 crates a second time (the tests need
+  # iroh-relay's `server` feature), which was half of a 12 min build. etd's CI
+  # runs the same tests, so bump only to a commit with green CI (CLAUDE.md).
+  services.etd.package = etd.packages.${pkgs.stdenv.hostPlatform.system}.etd.overrideAttrs {
+    doCheck = false;
+  };
   # Our relays on the Pangolin nodes first. etd >= 0.0.27 keeps n0's address
   # lookup and falls back to n0's relays when neither of ours answers.
   services.etd.relays = inventory.etdRelays;
